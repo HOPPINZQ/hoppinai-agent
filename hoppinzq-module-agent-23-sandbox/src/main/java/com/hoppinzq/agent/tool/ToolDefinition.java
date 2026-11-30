@@ -101,16 +101,16 @@ public class ToolDefinition {
         String apply(Object input) throws Exception;
     }
 
-public static ToolDefinition GlobDefinition = new ToolDefinition(
-            "glob",
-            "使用glob模式查找匹配的文件和目录。\n\n支持通配符匹配文件路径，类似Python的glob.glob()功能。\n支持的glob模式：\n- *: 匹配当前目录下所有文件和目录\n- *.ext: 匹配当前目录下所有.ext文件\n- **/*.ext: 递归匹配所有.ext文件\n- test_*.py: 匹配以test_开头的Python文件\n- */: 只匹配目录\n\n列目录或按模式查找文件时优先使用本工具（而不是 bash 的 dir / ls），输出更干净、可直接过滤。",
-            createInputSchema(
-                    Map.of(
-                            "pattern", createProperty("string", "Glob匹配模式，支持通配符。例如：*.java, **/*.json, test_*.py")
-                    ),
-                    List.of("pattern")
-            ),
-            GlobInput.class,
-            Tools::glob
+public static ToolDefinition GlobDefinition = new ToolDefinition(
+            "glob",
+            "使用glob模式查找匹配的文件和目录。\n\n支持通配符匹配文件路径，类似Python的glob.glob()功能。\n支持的glob模式：\n- *: 匹配当前目录下所有文件和目录\n- *.ext: 匹配当前目录下所有.ext文件\n- **/*.ext: 递归匹配所有.ext文件\n- test_*.py: 匹配以test_开头的Python文件\n- */: 只匹配目录\n\n列目录或按模式查找文件时优先使用本工具（而不是 bash 的 dir / ls），输出更干净、可直接过滤。",
+            createInputSchema(
+                    Map.of(
+                            "pattern", createProperty("string", "Glob匹配模式，支持通配符。例如：*.java, **/*.json, test_*.py")
+                    ),
+                    List.of("pattern")
+            ),
+            GlobInput.class,
+            Tools::glob
     );
 }

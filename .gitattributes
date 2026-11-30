@@ -1,0 +1,37 @@
+# 换行符统一为 LF（入库与检出一致）。
+# 为什么：内核同步校验（bin/check-kernel-sync.sh）用 cmp 做字节比较，
+# 若依赖各机器的 core.autocrlf，CRLF/LF 转换会让"逐字节一致"在不同机器上误报漂移。
+* text=auto
+
+*.java        text eol=lf
+*.md          text eol=lf
+*.sh          text eol=lf
+*.py          text eol=lf
+*.json        text eol=lf
+*.xml         text eol=lf
+*.yml         text eol=lf
+*.yaml        text eol=lf
+*.properties  text eol=lf
+*.txt         text eol=lf
+*.ts          text eol=lf
+*.tsx         text eol=lf
+*.js          text eol=lf
+*.mjs         text eol=lf
+*.css         text eol=lf
+*.toml        text eol=lf
+.gitattributes text eol=lf
+.gitignore     text eol=lf
+
+# Windows 脚本保持 CRLF（cmd.exe 对 LF 的 .bat 处理不稳定）
+*.bat         text eol=crlf
+*.cmd         text eol=crlf
+
+# 二进制：禁止任何转换
+*.png         binary
+*.jpg         binary
+*.jpeg        binary
+*.gif         binary
+*.ico         binary
+*.jar         binary
+*.zip         binary
+bin/ripgrep*  binary
