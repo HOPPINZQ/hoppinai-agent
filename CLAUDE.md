@@ -22,12 +22,14 @@ mvn spring-boot:run -pl hoppinzq-module-agent-web
 # CLI visual agent (run from inside hoppinzq-module-agent-cli/)
 mvn compile && mvn exec:java -Dexec.mainClass="com.hoppinzq.agent.AgentCLI"
 
-# Tests (JUnit 5; only 06-compact and 25-goaloop currently have src/test)
+# Tests (JUnit 5; every module 01-25 has a KernelSmokeTest driving the real tool loop via FakeLlmProvider)
 mvn test -pl hoppinzq-module-agent-06-compact
 mvn test -pl hoppinzq-module-agent-25-goaloop -Dtest=ClassName#method
 
-# Kernel sync check — MUST pass after touching any kernel file
-bash bin/check-kernel-sync.sh
+# Sync/quality gates — MUST pass after touching kernel files, capability packages, or printing code
+bash bin/check-kernel-sync.sh        # kernel files byte-identical; also runs the two gates below
+bash bin/check-capability-sync.sh    # shared capability packages byte-identical (todo←03 / subagent←04 / skill←05 / task←07)
+bash bin/check-raw-esc.sh            # no raw ESC (0x1B) bytes in any .java source
 ```
 
 LLM credentials live in each module's `constant/AIConstants.java`: `PROVIDER` (`openai` default / `anthropic`), base URLs, `MODEL`, and `API_KEY` (newer modules read env `DEEPSEEK_API_KEY`). Any Anthropic-compatible or OpenAI-compatible endpoint works (DeepSeek, GLM, proxies).

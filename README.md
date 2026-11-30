@@ -64,32 +64,38 @@ HoppinZQ Agent 是一个基于 Anthropic Claude API 构建的 AI Agent 演进式
 
 ## 模块总览
 
-```
-s01 ──→ s02 ──→ s03 ──→ s04 ──→ s05 ──→ s06 ──→ s07 ──→ s08
- │       │       │       │       │       │       │       │
- Bash   文件    Todo   SubAgent  Skill  压缩    任务    后台
- 执行    操作    管理    子Agent   技能   管理    DAG    任务
-                                                      │
-                                                      ▼
-s13 ◄─── s14 ◄── agent-web ────────────────────────────┘
- │        │         │
- MCP     ReAct   Web服务
- 协议    推理    集成
-```
+25 个教学模块各自独立可运行；后续模块大体包含前面模块的能力并新增一项核心功能。
+06-compact 是内核权威源（冻结内核 + 能力包两层架构，见 `docs/capability-rollout-guide.md`）。
 
-| 模块 | 编号 | 核心能力 | 工具数 | 关键类 |
-|------|------|----------|--------|--------|
-| [agent-01](hoppinzq-module-agent-01/README.md) | s01 | Bash 执行器 | 1 | `ZQAgent`, `Tools`, `BashInput` |
-| [agent-02](hoppinzq-module-agent-02/README.md) | s02 | 文件操作 + 内容搜索 | 7 | `Tools`, `EditFileInput`, `ContentSearchInput` |
-| [agent-03](hoppinzq-module-agent-03/README.md) | s03 | Todo 待办管理 | 8 | `TodoManager`, `TodoInput`, `TodoItem` |
-| [agent-04](hoppinzq-module-agent-04/README.md) | s04 | SubAgent 子 Agent | 9 | `SubAgent`, `SubAgentInput` |
-| [agent-05](hoppinzq-module-agent-05/README.md) | s05 | Skill 技能系统 | 10 | `SkillLoader`, `LoadSkillInput` |
-| [agent-06](hoppinzq-module-agent-06/README.md) | s06 | 上下文压缩 | 11 | `ContextCompactor`, `CompactInput` |
-| [agent-07](hoppinzq-module-agent-07/README.md) | s07 | 任务管理 DAG | 14 | `TaskManager`, `TaskCreateInput` |
-| [agent-08](hoppinzq-module-agent-08/README.md) | s08 | 后台任务执行 | 15 | `BackgroundManager`, `BackgroundRunInput` |
-| [agent-13-mcp](hoppinzq-module-agent-13-mcp/README.md) | s13 | MCP 协议集成 | 6+MCP | `MCPAgent`, `McpLoader`, `McpSetting` |
-| [agent-14-react](hoppinzq-module-agent-14-react/README.md) | s14 | ReAct 推理模式 | 7 | `Agent14`, `ReActInput` |
-| [agent-web](hoppinzq-module-agent-web/README.md) | web | Web 服务集成 | 15+ | `WebZQAgent`, `AgentChatController` |
+| 模块目录 | 编号 | 核心能力 | 入口类 | 设计文档 |
+|----------|------|----------|--------|----------|
+| `hoppinzq-module-agent-01-baseloop` | s01 | 最小 Agent 循环 + Bash 执行器 | `Agent01` | [docs](docs/modules/agent-01-baseloop.md) |
+| `hoppinzq-module-agent-02-tooluse` | s02 | 文件读写/编辑 + ripgrep 内容搜索 | `Agent02` | [docs](docs/modules/agent-02-tooluse.md) |
+| `hoppinzq-module-agent-03-todo` | s03 | Todo 待办管理 | `Agent03` | [docs](docs/modules/agent-03-todo.md) |
+| `hoppinzq-module-agent-04-subagent` | s04 | SubAgent 子代理委派 | `Agent04` | [docs](docs/modules/agent-04-subagent.md) |
+| `hoppinzq-module-agent-05-skill` | s05 | 两层注入的技能系统 | `Agent05` | [docs](docs/modules/agent-05-skill.md) |
+| `hoppinzq-module-agent-06-compact` | s06 | 三层上下文压缩（内核权威源） | `Agent06` | [docs](docs/modules/agent-06-compact.md) |
+| `hoppinzq-module-agent-07-task` | s07 | DAG 任务图 | `Agent07` | [docs](docs/modules/agent-07-task.md) |
+| `hoppinzq-module-agent-08-background` | s08 | 后台任务 + 通知注入 | `Agent08` | [docs](docs/modules/agent-08-background.md) |
+| `hoppinzq-module-agent-09-permission` | s09 | 工具权限拦截 | `AgentPermission` | [docs](docs/modules/agent-09-permission.md) |
+| `hoppinzq-module-agent-10-hooks` | s10 | 生命周期钩子 | `AgentHooks` | [docs](docs/modules/agent-10-hooks.md) |
+| `hoppinzq-module-agent-11-memory` | s11 | 持久记忆 | `AgentMemory` | [docs](docs/modules/agent-11-memory.md) |
+| `hoppinzq-module-agent-12-errorrecovery` | s12 | 错误恢复 | `AgentErrorRecovery` | [docs](docs/modules/agent-12-errorrecovery.md) |
+| `hoppinzq-module-agent-13-mcp` | s13 | MCP 协议（STDIO/SSE/Streamable HTTP） | `Agent13` | [docs](docs/modules/agent-13-mcp.md) |
+| `hoppinzq-module-agent-14-react` | s14 | ReAct 推理循环 | `Agent14` | [docs](docs/modules/agent-14-react.md) |
+| `hoppinzq-module-agent-15-sysprompt` | s15 | 系统提示词工程 | `AgentSysPrompt` | [docs](docs/modules/agent-15-sysprompt.md) |
+| `hoppinzq-module-agent-16-cron` | s16 | 定时任务 | `AgentCron` | [docs](docs/modules/agent-16-cron.md) |
+| `hoppinzq-module-agent-17-teams` | s17 | 智能体团队 | `AgentTeams` | [docs](docs/modules/agent-17-teams.md) |
+| `hoppinzq-module-agent-18-protocols` | s18 | 团队协作协议 | `AgentProtocols` | [docs](docs/modules/agent-18-protocols.md) |
+| `hoppinzq-module-agent-19-autonomous` | s19 | 自主运行 | `AgentAutonomous` | [docs](docs/modules/agent-19-autonomous.md) |
+| `hoppinzq-module-agent-20-worktree` | s20 | 工作区隔离（Git worktree） | `AgentWorktree` | [docs](docs/modules/agent-20-worktree.md) |
+| `hoppinzq-module-agent-21-comprehensive` | s21 | 综合集成（全能力单体） | `AgentComprehensive` | [docs](docs/modules/agent-21-comprehensive.md) |
+| `hoppinzq-module-agent-22-multimodal` | s22 | 多模态 | `Agent22` | [docs](docs/modules/agent-22-multimodal.md) |
+| `hoppinzq-module-agent-23-sandbox` | s23 | 沙箱 | `Agent23` | [docs](docs/modules/agent-23-sandbox.md) |
+| `hoppinzq-module-agent-24-harness` | s24 | 执行骨架（Harness） | `AgentHarness` | [docs](docs/modules/agent-24-harness.md) |
+| `hoppinzq-module-agent-25-goaloop` | s25 | 目标循环（Goal Loop，独立 judge 门控） | `Agent25` | [docs](docs/modules/agent-25-goaloop.md) |
+| `hoppinzq-module-agent-web` | web | Spring Boot + SSE Web 服务 | `WebZQAgent` | [README](hoppinzq-module-agent-web/README.md) |
+| `hoppinzq-module-agent-cli` | cli | 终端可视化 Agent | `AgentCLI` | [README](hoppinzq-module-agent-cli/README.md) |
 
 ## 系统架构
 
@@ -185,32 +191,51 @@ public static final String MODEL = "deepseek-v4-flash";
 ```
 hoppinzq-agent/
 ├── pom.xml                              # 父 POM（统一依赖管理）
-├── hoppinzq-module-agent-01/            # s01 - Bash 执行器
+├── bin/                                 # 门禁脚本（kernel/capability 同步、裸 ESC 检查）+ ripgrep
+├── docs/                                # 设计文档（docs/modules/ 下每个模块一篇）
+├── hoppinzq-module-agent-01-baseloop/   # s01 - Bash 执行器
 │   ├── src/main/java/.../agent/
 │   │   ├── Agent01.java                 # 入口
 │   │   ├── base/ZQAgent.java            # Agent 基类
 │   │   ├── tool/Tools.java              # 工具定义
 │   │   └── constant/AIConstants.java    # 常量配置
-│   ├── README.md                        # 模块文档
-│   └── s1.md                            # 教程文档
-├── hoppinzq-module-agent-02/            # s02 - 文件操作
-│   └── ...（新增 EditFile, ReadFile, WriteFile, ListFiles, ContentSearch）
-├── hoppinzq-module-agent-03/            # s03 - Todo 管理
+│   └── ...
+├── hoppinzq-module-agent-02-tooluse/    # s02 - 文件操作
+│   └── ...（新增 EditFile, ReadFile, WriteFile, ContentSearch）
+├── hoppinzq-module-agent-03-todo/       # s03 - Todo 管理
 │   └── ...（新增 TodoManager, TodoInput, TodoItem）
-├── hoppinzq-module-agent-04/            # s04 - SubAgent
+├── hoppinzq-module-agent-04-subagent/   # s04 - SubAgent
 │   └── ...（新增 SubAgent, SubAgentInput）
-├── hoppinzq-module-agent-05/            # s05 - Skill 技能系统
+├── hoppinzq-module-agent-05-skill/      # s05 - Skill 技能系统
 │   └── ...（新增 SkillLoader, LoadSkillInput）
-├── hoppinzq-module-agent-06/            # s06 - 上下文压缩
-│   └── ...（新增 ContextCompactor, CompactInput）
-├── hoppinzq-module-agent-07/            # s07 - 任务管理 DAG
+├── hoppinzq-module-agent-06-compact/    # s06 - 上下文压缩（内核权威源）
+│   └── ...（新增 CompactCapability；client/session/base 为冻结内核）
+├── hoppinzq-module-agent-07-task/       # s07 - 任务管理 DAG
 │   └── ...（新增 TaskManager, TaskCreateInput 等）
-├── hoppinzq-module-agent-08/            # s08 - 后台任务
+├── hoppinzq-module-agent-08-background/ # s08 - 后台任务
 │   └── ...（新增 BackgroundManager, BackgroundRunInput 等）
+├── hoppinzq-module-agent-09-permission/ # s09 - 权限拦截
+├── hoppinzq-module-agent-10-hooks/      # s10 - 生命周期钩子
+├── hoppinzq-module-agent-11-memory/     # s11 - 持久记忆
+├── hoppinzq-module-agent-12-errorrecovery/ # s12 - 错误恢复
 ├── hoppinzq-module-agent-13-mcp/        # s13 - MCP 协议
 │   └── ...（新增 MCPAgent, McpLoader, McpSetting）
 ├── hoppinzq-module-agent-14-react/      # s14 - ReAct 推理
 │   └── ...（新增 ReActInput）
+├── hoppinzq-module-agent-15-sysprompt/  # s15 - 系统提示词工程
+├── hoppinzq-module-agent-16-cron/       # s16 - 定时任务
+├── hoppinzq-module-agent-17-teams/      # s17 - 智能体团队
+├── hoppinzq-module-agent-18-protocols/  # s18 - 团队协作协议
+├── hoppinzq-module-agent-19-autonomous/ # s19 - 自主运行
+├── hoppinzq-module-agent-20-worktree/   # s20 - 工作区隔离
+├── hoppinzq-module-agent-21-comprehensive/ # s21 - 综合集成（全能力单体）
+├── hoppinzq-module-agent-22-multimodal/ # s22 - 多模态
+├── hoppinzq-module-agent-23-sandbox/    # s23 - 沙箱
+├── hoppinzq-module-agent-24-harness/    # s24 - 执行骨架（Harness）
+├── hoppinzq-module-agent-25-goaloop/    # s25 - 目标循环
+├── hoppinzq-module-agent-cli/           # CLI 可视化 Agent（web 内核去 Spring）
+├── hoppinzq-module-agent-openclaw/      # web 风格变体
+├── hoppinzq-module-agent-demo/          # 实验性 demo
 └── hoppinzq-module-agent-web/           # Web 服务集成
     └── ...（新增 WebZQAgent, Controller, Service, Mapper, Entity）
 ```
@@ -220,12 +245,15 @@ hoppinzq-agent/
 | 类别 | 技术 | 版本 |
 |------|------|------|
 | 语言 | Java | 17 |
-| AI SDK | Anthropic Java | 2.17.0 |
+| AI SDK | Anthropic Java（anthropic-java） | 2.30.0 |
+| AI SDK | OpenAI Java（openai-java） | 4.69.2 |
+| MCP SDK | io.modelcontextprotocol:mcp | 0.12.1 |
 | 序列化 | Jackson | 2.15.2 |
 | HTTP | OkHttp | 4.12.0 |
+| token 计数 | jtokkit | 1.1.0 |
 | 日志 | SLF4J | 2.0.17 |
 | 代码简化 | Lombok | 1.18.30 |
-| MCP SDK | io.modelcontextprotocol | 0.10.0 |
+| 测试 | JUnit 5 | 5.10.2 |
 | Web 框架 | Spring Boot | 3.4.0 |
 | ORM | MyBatis-Plus | 3.5.5 |
 | 数据库 | MySQL | 8.0.33 |
@@ -252,6 +280,13 @@ s01  Bash 执行器
 - **s13 (MCP)**：独立分支，基于 s02 的工具集，引入 MCP 协议实现外部工具动态发现与调用
 - **s14 (ReAct)**：独立分支，基于 s02 的工具集，实现 Thought → Action → Observation 推理模式
 - **web**：集大成模块，基于 s08 全部能力 + s14 ReAct + Spring Boot Web 服务 + MyBatis-Plus 持久化
+
+### 进阶（s09 → s25）
+
+在 s08 全能力基座上按教学主题逐层加深：工程化（s09 权限 / s10 钩子 / s11 记忆 / s12 错误恢复）、
+协议与推理（s13 MCP / s14 ReAct / s15 系统提示词）、多智能体与运行形态（s16 定时 / s17 团队 /
+s18 协作协议 / s19 自主运行 / s20 工作区隔离）、产品化收束（s21 综合集成 / s22 多模态 / s23 沙箱 /
+s24 Harness / s25 目标循环）。各模块详见上表设计文档。
 
 ## 设计理念
 

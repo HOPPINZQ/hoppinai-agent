@@ -58,3 +58,7 @@ if [ "$drift" -gt 0 ]; then
     exit 1
 fi
 echo "[OK] 内核同步校验通过（权威源: $REF_MODULE）"
+
+# 挂接其余两道门禁：能力包同步 + 裸 ESC 字节（任一失败则整体失败）
+bash bin/check-capability-sync.sh || exit 1
+bash bin/check-raw-esc.sh || exit 1
