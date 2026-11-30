@@ -35,6 +35,7 @@
         <module>hoppinzq-module-agent-web</module>
         <module>hoppinzq-module-agent-cli</module>
         <module>hoppinzq-module-agent-demo</module>
+        <module>hoppinzq-module-agent-openclaw</module>
     </modules>
     <groupId>com.hoppinzq</groupId>
     <version>1.0-SNAPSHOT</version>

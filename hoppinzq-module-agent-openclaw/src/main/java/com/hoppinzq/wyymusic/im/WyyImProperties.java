@@ -27,6 +27,13 @@ public class WyyImProperties {
     /** 是否开启私信自动回复 */
     private boolean enabled = true;
 
+    /**
+     * agent 模式：私信自动回复由主对话 agent 执行（内核循环 + wyy_im_* 工具，见 WyyImCapability），
+     * 替代「WyyImService + WyyImAi」的独立小 AI 链路；开启后旧链路自动让位。
+     * 默认 false，行为与之前一致。
+     */
+    private boolean agentAutoReply = false;
+
     /** NeteaseCloudMusicApi 服务地址 */
     private String baseUrl = "https://hoppinzq.com:3003/";
 

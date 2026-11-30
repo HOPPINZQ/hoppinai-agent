@@ -92,6 +92,11 @@ public class WyyImService {
             result.getDetails().add("未配置 Cookie，跳过");
             return result;
         }
+        if (properties.isAgentAutoReply()) {
+            // 已切换 agent 模式：由 WyyImCapability 驱动主 agent 执行，旧链路让位（避免同一条消息被回两次）
+            result.getDetails().add("已切换 agent 模式（wyy.im.agent-auto-reply=true），旧链路不执行；手动触发请用 POST /agent/wyy/im/reply");
+            return result;
+        }
         if (!runLock.tryLock()) {
             result.getDetails().add("上一轮仍在执行，跳过本次");
             return result;
@@ -272,12 +277,9 @@ public class WyyImService {
         return false;
     }
 
+    /** 去重键的公式只有一处定义：{@link ImMessage#dedupeKey(long)}（入库与查重必须一致） */
     private String messageKey(long peerUid, ImMessage message) {
-        if (message.getMsgId() > 0) {
-            return "msg:" + message.getMsgId();
-        }
-        String text = message.getText() == null ? "" : message.getText();
-        return "peer:" + peerUid + ":" + message.getTime() + ":" + Integer.toHexString(text.hashCode());
+        return message.dedupeKey(peerUid);
     }
 
     private void markProcessed(String key) {

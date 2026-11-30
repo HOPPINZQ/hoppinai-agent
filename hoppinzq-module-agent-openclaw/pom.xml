@@ -24,7 +24,8 @@
         <okhttp.version>4.12.0</okhttp.version>
         <mybatis-plus.version>3.5.5</mybatis-plus.version>
         <mybatis-spring.version>3.0.4</mybatis-spring.version>
-        <mysql-connector.version>8.0.33</mysql-connector.version>
+        <dynamic-datasource.version>4.5.0</dynamic-datasource.version>
+        <postgresql.version>42.7.5</postgresql.version>
         <fastjson.version>1.2.68</fastjson.version>
         <retrofit2.version>2.9.0</retrofit2.version>
         <maven-compiler-plugin.version>3.11.0</maven-compiler-plugin.version>
@@ -58,10 +59,15 @@
             <artifactId>mybatis-plus-core</artifactId>
             <version>${mybatis-plus.version}</version>
         </dependency>
+        <!-- 数据库：PostgreSQL + 多数据源（master/slave，配置见 application.yml 的 spring.datasource.dynamic） -->
         <dependency>
-            <groupId>mysql</groupId>
-            <artifactId>mysql-connector-java</artifactId>
-            <version>${mysql-connector.version}</version>
+            <groupId>com.baomidou</groupId>
+            <artifactId>dynamic-datasource-spring-boot3-starter</artifactId>
+            <version>${dynamic-datasource.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
         </dependency>
 
         <!-- AI SDK -->

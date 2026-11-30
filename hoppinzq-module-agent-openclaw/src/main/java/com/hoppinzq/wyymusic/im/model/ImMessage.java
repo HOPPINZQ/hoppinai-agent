@@ -30,4 +30,19 @@ public class ImMessage {
     private long time;
     /** 消息类型（接口原始 type 字段） */
     private int type;
+
+    /**
+     * 去重键：入库的唯一键，也是「这条消息处理过没有」的查询依据。
+     * <p>有消息 id 时 {@code msg:<id>}；接口不返回 id 时退回「会话 + 时间 + 正文哈希」。
+     * 入库与查重必须用同一个公式，所以放在模型上、只此一处。
+     *
+     * @param peerUid 对方用户 id（消息属于哪个会话）
+     */
+    public String dedupeKey(long peerUid) {
+        if (msgId > 0) {
+            return "msg:" + msgId;
+        }
+        String body = text == null ? "" : text;
+        return "peer:" + peerUid + ":" + time + ":" + Integer.toHexString(body.hashCode());
+    }
 }

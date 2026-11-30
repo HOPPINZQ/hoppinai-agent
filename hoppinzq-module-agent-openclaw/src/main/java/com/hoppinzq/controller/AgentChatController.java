@@ -9,17 +9,20 @@ import com.hoppinzq.agent.context.SessionContextHolder;
 import com.hoppinzq.agent.base.WebZQAgent;
 import com.hoppinzq.agent.service.ChatMessageService;
 import com.hoppinzq.agent.service.ChatSessionService;
+import com.hoppinzq.agent.service.ChatToolMarker;
+import com.hoppinzq.agent.service.ChatTranscriptService;
 import com.hoppinzq.agent.tool.background.BackgroundManager;
 import com.hoppinzq.agent.tool.compact.ContextCompactor;
 import com.hoppinzq.agent.tool.manager.TodoManager;
 import com.hoppinzq.agent.tool.skill.SkillLoader;
 import com.hoppinzq.agent.tool.task.TaskManager;
 import com.hoppinzq.agent.tool.ToolDefinition;
+import com.hoppinzq.agent.capability.wyyim.WyyImCapability;
 import com.hoppinzq.agent.tool.Tools;
 import com.hoppinzq.wyymusic.im.WyyImProperties;
 import com.hoppinzq.wyymusic.im.service.WyyImClient;
 import com.hoppinzq.wyymusic.im.service.WyyImService;
-import com.hoppinzq.wyymusic.im.tool.WyyImTools;
+import com.hoppinzq.wyymusic.im.store.WyyImMessageStore;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
@@ -51,6 +54,9 @@ public class AgentChatController {
     private final WebZQAgent zqAgent;
     private final ExecutorService executorService = Executors.newCachedThreadPool();
     private final SkillLoader skillLoader = new SkillLoader();
+    /** 网易云私信能力：工具 / 提示片段由它在装配时注册；这里留着是为了手动触发一轮 agent 模式回复 */
+    private final WyyImCapability wyyImCapability;
+    private final WyyImProperties wyyImProperties;
 
     @Autowired
     private ChatSessionService chatSessionService;
@@ -59,10 +65,12 @@ public class AgentChatController {
     private ChatMessageService chatMessageService;
 
     public AgentChatController(WyyImClient wyyImClient, WyyImService wyyImService,
-                               WyyImProperties wyyImProperties) {
+                               WyyImProperties wyyImProperties, WyyImMessageStore wyyImMessageStore,
+                               ChatTranscriptService chatTranscriptService) {
         this.provider = LlmProviders.create();
+        this.wyyImProperties = wyyImProperties;
 
-        // 工具表先行构建：内核 ZQAgent 的 tools 是 final，构造时注入（案例 AgentNN 同一模式）
+        // 基座工具：内核 ZQAgent 的 tools 是 final，构造时注入（案例 AgentNN 同一模式）
         List<ToolDefinition> addTools = new ArrayList<>();
         // 添加基础工具
         addTools.add(BashDefinition);
@@ -85,22 +93,43 @@ public class AgentChatController {
         addTools.add(BackgroundRunDefinition);
         addTools.add(CheckBackgroundDefinition);
 
-        // 网易云私信 / 点歌工具
-        addTools.addAll(WyyImTools.create(wyyImClient, wyyImService, wyyImProperties));
-
-        this.tools = addTools;
+        // 网易云私信 / 点歌工具改由 WyyImCapability 提供（见下方能力装配）
 
         BackgroundManager backgroundManager = new BackgroundManager();
         TaskManager taskManager = new TaskManager();
         ContextCompactor compactor = new ContextCompactor(provider, MODEL);
         TodoManager todoManager = new TodoManager();
 
+        // 内核 ZQAgent 的 tools 是 final，基座工具在构造时注入（案例 AgentNN 同一模式）
         this.zqAgent = new WebZQAgent(provider, MODEL, addTools);
         this.zqAgent.initManagers(backgroundManager, taskManager, compactor, skillLoader, todoManager);
-        this.zqAgent.setSystemPrompt(buildSystemPrompt());
+
+        // 持久化两个挂钩（都挂在 agent 上，与走哪种循环无关）：
+        //   1) 一轮 runTask 结束后把往返记录写进 chat_message——/agent/runTask 与网易云私信的每一轮自动回复；
+        //   2) 会话第一次被触及时从 chat_message 恢复上下文——进程重启后对话能接着聊
+        //      （streamChat 走的是同一个 getMessageParams，所以网页对话同样受益）
+        this.zqAgent.setTurnListener(chatTranscriptService::saveTurn);
+        this.zqAgent.setHistoryLoader(chatTranscriptService::restore);
+
+        // 网易云私信：工具 / 提示片段 / 定时轮询全部由能力提供（案例的 capability 装配方式）。
+        // 系统提示必须在能力注册之前组装完——onStart 可能立刻启动轮询，不能让第一轮拿到半截提示词，
+        // 所以工具清单显式传入（基座 + 能力工具），最后一步才 capability(...)。
+        this.wyyImCapability = new WyyImCapability(wyyImClient, wyyImProperties, wyyImService, wyyImMessageStore);
+        List<ToolDefinition> allTools = new ArrayList<>(addTools);
+        allTools.addAll(this.wyyImCapability.tools());
+        this.zqAgent.setSystemPrompt(buildSystemPrompt(allTools)
+                + "\n\n" + String.join("\n\n", this.wyyImCapability.promptFragments()));
+        this.zqAgent.capability(this.wyyImCapability);
+        // SSE 循环按名字查找工具用：与内核共享同一张表（含能力注册的工具）
+        this.tools = this.zqAgent.getTools();
     }
 
-    private String buildSystemPrompt() {
+    /**
+     * 基础系统提示词（不含能力片段；网易云私信的片段由 WyyImCapability.promptFragments 提供）。
+     *
+     * @param tools 基座 + 能力工具的完整清单——本方法在能力注册之前调用，不能读字段 this.tools
+     */
+    private String buildSystemPrompt(List<ToolDefinition> tools) {
         if (REACT_ENABLE) {
             StringBuilder toolDescriptions = new StringBuilder();
             for (ToolDefinition tool : tools) {
@@ -244,10 +273,6 @@ public class AgentChatController {
                 - 对于复杂任务，使用sub_agent委托处理
                 - 遇到问题时，使用content_search查找相关代码
                 
-                # 网易云私信
-
-%s
-
 # 技能系统
 
 ## 可用技能
@@ -259,18 +284,8 @@ public class AgentChatController {
                 1. **主动学习**：遇到不熟悉的领域时，主动使用 load_skill 工具获取专业知识
                 2. **何时加载技能**：遇到不熟悉的编程概念、需要遵循特定最佳实践、执行标准化工作流程时
                 3. **技能加载流程**：识别知识缺口 → 使用 load_skill 加载 → 阅读理解 → 应用知识解决问题
-                """.formatted(ROOT, System.getProperty("os.name"), buildWyyToolPrompt(), skillLoader.getDescriptions());
+                """.formatted(ROOT, System.getProperty("os.name"), skillLoader.getDescriptions());
         }
-    }
-
-    private String buildWyyToolPrompt() {
-        StringBuilder sb = new StringBuilder();
-        for (ToolDefinition tool : tools) {
-            if (tool.getName() != null && tool.getName().startsWith("wyy_")) {
-                sb.append("- ").append(tool.getName()).append(": ").append(tool.getDescription()).append("\n");
-            }
-        }
-        return sb.isEmpty() ? "（未启用网易云私信工具）" : sb.toString();
     }
 
     @PostMapping(value = "/runTask")
@@ -291,6 +306,20 @@ public class AgentChatController {
         } finally {
             SessionContextHolder.clear();
         }
+    }
+
+    /**
+     * 立即执行一轮 agent 模式的网易云私信自动回复（主 agent + wyy_im_* 工具），返回 agent 的汇报文本。
+     * <p>注意：未开启 wyy.im.dry-run 时会真实发送私信。建议在 wyy.im.agent-auto-reply=true 时使用——
+     * 此时旧链路自动让位；两种模式同时跑，可能对同一条消息各回一次。
+     */
+    @PostMapping("/wyy/im/reply")
+    public Map<String, Object> wyyImReply() {
+        Map<String, Object> body = new java.util.LinkedHashMap<>();
+        body.put("agentAutoReply", wyyImProperties.isAgentAutoReply());
+        body.put("dryRun", wyyImProperties.isDryRun());
+        body.put("result", wyyImCapability.runRound());
+        return body;
     }
 
     @PostMapping(value = "/streamChat", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
@@ -341,7 +370,8 @@ public class AgentChatController {
         if (toolResult != null) {
             toolCall.put("tool_result", toolResult);
         }
-        assistantResponse.append("\n<!--TOOL:").append(JSON.toJSONString(toolCall)).append("-->\n");
+        // 标记格式的唯一定义处：runTask 落库、恢复上下文都按同一套编解码
+        assistantResponse.append(ChatToolMarker.encode(toolCall));
     }
 
     private void persistAssistantResponse(String sessionId, StringBuilder assistantResponse, long token) {

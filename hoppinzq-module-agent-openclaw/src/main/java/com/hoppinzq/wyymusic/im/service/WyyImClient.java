@@ -2,10 +2,12 @@ package com.hoppinzq.wyymusic.im.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.hoppinzq.agent.context.SessionContextHolder;
 import com.hoppinzq.wyymusic.im.WyyImProperties;
 import com.hoppinzq.wyymusic.im.model.ImConversation;
 import com.hoppinzq.wyymusic.im.model.ImMessage;
 import com.hoppinzq.wyymusic.im.model.ImSong;
+import com.hoppinzq.wyymusic.im.store.WyyImMessageStore;
 import com.hoppinzq.wyymusic.service.WyyService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -31,13 +33,16 @@ public class WyyImClient {
 
     private final WyyService wyyService;
     private final WyyImProperties properties;
+    /** 网易云私信留档；null = 不落库（离线工具/测试用） */
+    private final WyyImMessageStore messageService;
 
     /** 当前登录账号 uid，首次使用时解析后缓存 */
     private volatile Long selfUid;
 
-    public WyyImClient(WyyService wyyService, WyyImProperties properties) {
+    public WyyImClient(WyyService wyyService, WyyImProperties properties, WyyImMessageStore messageService) {
         this.wyyService = wyyService;
         this.properties = properties;
+        this.messageService = messageService;
     }
 
     // ============================== 账号 ==============================
@@ -207,6 +212,7 @@ public class WyyImClient {
             }
         }
         messages.sort(Comparator.comparingLong(ImMessage::getTime));
+        persistIncoming(peerUid, messages);
         return messages;
     }
 
@@ -311,17 +317,58 @@ public class WyyImClient {
         if (!ok) {
             log.warn("发送私信文本失败, uid={}, 响应={}", userId, root);
         }
+        if (ok) {
+            persistOutgoing(WyyImMessageStore.DIRECTION_OUT_TEXT, userId, text, null, null);
+        }
         return ok;
     }
 
     public boolean sendSong(long userId, long songId, String msg) {
-        JsonNode root = wyyService.sendSong(String.valueOf(userId), String.valueOf(songId),
+        return sendSong(userId, ImSong.builder().id(songId).build(), msg);
+    }
+
+    /** 发送歌曲私信；传入 {@link ImSong} 时歌名会一并留档 */
+    public boolean sendSong(long userId, ImSong song, String msg) {
+        JsonNode root = wyyService.sendSong(String.valueOf(userId), String.valueOf(song.getId()),
                 msg == null ? "" : msg);
         boolean ok = isOk(root);
         if (!ok) {
-            log.warn("发送私信歌曲失败, uid={}, songId={}, 响应={}", userId, songId, root);
+            log.warn("发送私信歌曲失败, uid={}, songId={}, 响应={}", userId, song.getId(), root);
+        }
+        if (ok) {
+            persistOutgoing(WyyImMessageStore.DIRECTION_OUT_SONG, userId, msg, song.getId(), song.getName());
         }
         return ok;
+    }
+
+    // ============================== 留档 ==============================
+
+    /**
+     * 网关层留档：所有经过这里的私信（旧链路、agent 模式、对话里手动调用工具）都落库，与走哪条业务链路无关。
+     * 留档是旁路——失败只记日志，不影响读取/发送本身。
+     */
+    void persistIncoming(long peerUid, List<ImMessage> messages) {
+        if (messageService == null || messages.isEmpty()) {
+            return;
+        }
+        try {
+            messageService.saveIncoming(peerUid, messages);
+        } catch (Exception e) {
+            log.warn("[wyy-im] 私信入库失败（不影响读取）uid={}: {}", peerUid, e.getMessage());
+        }
+    }
+
+    void persistOutgoing(String direction, long peerUid, String content, Long songId, String songName) {
+        if (messageService == null) {
+            return;
+        }
+        try {
+            // 当前线程所属的 agent 会话（自动轮次里是 wyy-im，对话里是用户会话）
+            messageService.saveOutgoing(direction, peerUid, content, songId, songName, false,
+                    SessionContextHolder.get());
+        } catch (Exception e) {
+            log.warn("[wyy-im] 私信发送记录入库失败（消息已发出）uid={}: {}", peerUid, e.getMessage());
+        }
     }
 
     // ============================== 搜歌 ==============================
