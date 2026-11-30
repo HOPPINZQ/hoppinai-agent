@@ -213,11 +213,15 @@ public class ZQAgent {
             // 能力拦截（如权限拒绝）：以拦截文本作为工具结果，不再执行
             String intercepted = dispatchBeforeToolCall(call);
             if (intercepted != null) {
-                System.out.printf("拦截: %s%n", intercepted);
+                if (!QUIET_ENABLE) {
+                    System.out.printf("拦截: %s%n", intercepted);
+                }
                 toolResults.add(LlmMessage.tool(callId, intercepted));
                 continue;
             }
-            System.out.printf("\u001b[96m工具\u001b[0m: %s(%s)%n", toolName, arguments);
+            if (!QUIET_ENABLE) {
+                System.out.printf("\u001b[96m工具\u001b[0m: %s(%s)%n", toolName, arguments);
+            }
 
             String toolResult = null;
             Exception toolError = null;
@@ -234,7 +238,9 @@ public class ZQAgent {
             } else {
                 try {
                     toolResult = invokeTool(matched, arguments);
-                    System.out.printf("\u001b[92m结果\u001b[0m: %s%n", toolResult);
+                    if (!QUIET_ENABLE) {
+                        System.out.printf("\u001b[92m结果\u001b[0m: %s%n", toolResult);
+                    }
                 } catch (Exception e) {
                     toolError = e;
                     System.out.printf("\u001b[91m错误\u001b[0m: %s%n", e.getMessage());

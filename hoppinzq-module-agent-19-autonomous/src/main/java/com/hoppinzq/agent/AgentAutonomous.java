@@ -94,7 +94,7 @@ public class AgentAutonomous extends ZQAgent {
         // teammate 的工具子集：基础文件工具 + 任务板工具（认领/完成），
         // 任务板工具实例直接取自 TaskCapability，保证与 lead 侧是同一个 TaskManager
         List<ToolDefinition> teammateTools = new ArrayList<>(List.of(
-                BashDefinition, ReadFileDefinition, WriteFileDefinition));
+                BashDefinition, ReadFileDefinition, GlobDefinition, WriteFileDefinition));
         for (ToolDefinition t : task.tools()) {
             if ("claim_task".equals(t.getName()) || "complete_task".equals(t.getName())
                     || "list_tasks".equals(t.getName()) || "get_task".equals(t.getName())) {

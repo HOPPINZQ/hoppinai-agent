@@ -60,6 +60,22 @@ public final class StaticAnalyzer {
         // rm -rf /usr, /var, /boot, /lib
         add("rm-system-dirs", "rm\\s+-rf\\s+/(usr|var|boot|lib|lib64|bin|sbin|etc|root|home)(/|\\s|$)",
                 "尝试 rm -rf 系统关键目录");
+        // ===== Windows 等价命令 =====
+        // rd/rmdir /s /q 盘符根（递归强制删除整个盘）
+        add("rd-drive-root", "\\b(rd|rmdir)\\s+(/s\\s+)?(/q\\s+)?[a-z]:\\s*(\\||&|$)",
+                "尝试递归强制删除整个盘符");
+        // del /f /s /q 盘符根
+        add("del-drive-root", "\\bdel\\s+([^|&]*\\s)?[a-z]:\\s*(\\||&|$)",
+                "尝试强制删除整个盘符");
+        // format X:
+        add("format-drive", "\\bformat\\s+[a-z]:", "尝试格式化磁盘");
+        // diskpart
+        add("diskpart", "\\bdiskpart\\b", "尝试使用 diskpart 操作磁盘");
+        // reg delete HKLM
+        add("reg-delete-hklm", "\\breg\\s+delete\\s+.*hklm", "尝试删除系统注册表项");
+        // Remove-Item -Recurse C:\
+        add("remove-item-drive-root", "remove-item\\s+[^|;&]*-recurse\\s+[a-z]:\\\\?\\s*$",
+                "尝试递归删除整个盘符（PowerShell）");
     }
 
     private StaticAnalyzer() {

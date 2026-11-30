@@ -95,7 +95,7 @@ public class AgentWorktree extends ZQAgent {
 
         // teammate 工具子集：文件工具 + 任务板认领/完成
         List<ToolDefinition> teammateTools = new ArrayList<>(List.of(
-                BashDefinition, ReadFileDefinition, EditFileDefinition, WriteFileDefinition));
+                BashDefinition, ReadFileDefinition, EditFileDefinition, GlobDefinition, WriteFileDefinition));
         for (ToolDefinition t : task.tools()) {
             if ("claim_task".equals(t.getName()) || "complete_task".equals(t.getName())
                     || "list_tasks".equals(t.getName()) || "get_task".equals(t.getName())) {

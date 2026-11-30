@@ -93,6 +93,7 @@ public class AgentHarness {
         List<ToolDefinition> teammateTools = new ArrayList<>();
         teammateTools.add(ToolDefinition.BashDefinition);
         teammateTools.add(ToolDefinition.ReadFileDefinition);
+        teammateTools.add(ToolDefinition.GlobDefinition);
         teammateTools.add(ToolDefinition.WriteFileDefinition);
         teammateTools.add(ToolDefinition.EditFileDefinition);
         teammateTools.add(ToolDefinition.ClaimTaskDefinition);

@@ -14,6 +14,7 @@ import java.util.List;
 
 import static com.hoppinzq.agent.constant.AIConstants.ENVIRONMENT_PROMPT;
 import static com.hoppinzq.agent.constant.AIConstants.MAX_TOKENS;
+import static com.hoppinzq.agent.constant.AIConstants.QUIET_ENABLE;
 import static com.hoppinzq.agent.constant.AIConstants.OBJECT_MAPPER;
 import static com.hoppinzq.agent.constant.AIConstants.THINK_BUDGET_TOKENS;
 import static com.hoppinzq.agent.constant.AIConstants.THINK_ENABLED;
@@ -86,7 +87,9 @@ public final class SubAgentRunner {
 
             List<LlmMessage> toolResults = new ArrayList<>();
             for (LlmMessage.ToolCall call : message.getToolCalls()) {
-                System.out.printf("\u001b[96m（子）工具\u001b[0m: %s(%s)%n", call.getName(), call.getArgumentsJson());
+                if (!QUIET_ENABLE) {
+                    System.out.printf("\u001b[96m（子）工具\u001b[0m: %s(%s)%n", call.getName(), call.getArgumentsJson());
+                }
 
                 // task_completed 是子代理的收工契约：模型宣告任务完成并交回结果
                 if ("task_completed".equals(call.getName())) {
@@ -142,7 +145,9 @@ public final class SubAgentRunner {
                     Object pojo = OBJECT_MAPPER.treeToValue(input, tool.getType());
                     result = tool.invoke(pojo);
                 }
-                System.out.printf("\u001b[92m（子）结果\u001b[0m: %s%n", result);
+                if (!QUIET_ENABLE) {
+                    System.out.printf("\u001b[92m（子）结果\u001b[0m: %s%n", result);
+                }
                 return result;
             } catch (Exception e) {
                 System.out.printf("\u001b[91m（子）错误\u001b[0m: %s%n", e.getMessage());

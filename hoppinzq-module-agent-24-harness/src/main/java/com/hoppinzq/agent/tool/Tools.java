@@ -261,7 +261,10 @@ public class Tools {
      */
     /** bash 危险命令黑名单：最后一道底线（与 permission 能力的可配置规则互补，参考 Python s01） */
     private static final String[] DANGEROUS_COMMANDS = {
-            "rm -rf /", "sudo", "shutdown", "reboot", "> /dev/"
+            "rm -rf /", "sudo", "shutdown", "reboot", "> /dev/",
+            // Windows 等价命令（原先只有 Unix 条目，Windows 上黑名单几乎为空）
+            "rd /s /q c:", "rmdir /s /q c:", "del /f /s /q c:", "remove-item -recurse c:",
+            "format c:", "format d:", "format e:", "diskpart", "reg delete hklm"
     };
     /** 单条命令最大执行时长（秒）：超时强杀子进程，防止交互式命令把 Agent 挂死 */
     private static final long BASH_TIMEOUT_SECONDS = 120;
@@ -277,9 +280,10 @@ public class Tools {
             if (command == null || command.isBlank()) {
                 return "错误: command 不能为空";
             }
-            // 危险命令黑名单：命中直接拦截，不执行
+            // 危险命令黑名单：命中直接拦截，不执行（统一小写比较，避免 Rd /S /Q C: 这类大小写绕过）
+            String commandLower = command.toLowerCase();
             for (String dangerous : DANGEROUS_COMMANDS) {
-                if (command.contains(dangerous)) {
+                if (commandLower.contains(dangerous)) {
                     return "Error: Dangerous command blocked";
                 }
             }
