@@ -1,4 +1,4 @@
-package com.hoppinzq.agent.tool.goal;
+package com.hoppinzq.agent.capability.goal;
 
 import com.hoppinzq.agent.client.LlmMessage;
 
@@ -12,7 +12,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * <pre>
  *   mvn -pl hoppinzq-module-agent-25-goaloop test-compile
  *   mvn -pl hoppinzq-module-agent-25-goaloop dependency:build-classpath -Dmdep.outputFile=target/cp.txt
- *   java -cp "target/test-classes;target/classes;$(cat target/cp.txt)"  *        com.hoppinzq.agent.tool.goal.GoalSmoke
+ *   java -cp "target/test-classes;target/classes;$(cat target/cp.txt)"  *        com.hoppinzq.agent.capability.goal.GoalSmoke
  * </pre>
  */
 public class GoalSmoke {
