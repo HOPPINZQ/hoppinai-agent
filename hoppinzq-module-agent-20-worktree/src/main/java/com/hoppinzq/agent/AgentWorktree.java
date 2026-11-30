@@ -69,7 +69,7 @@ public class AgentWorktree extends ZQAgent {
         SessionManager sessionManager = SessionManager.bootstrap(args);
 
         List<ToolDefinition> baseTools = new ArrayList<>(Arrays.asList(
-                BashDefinition, ReadFileDefinition, EditFileDefinition, WriteFileDefinition,
+                BashDefinition, ReadFileDefinition, EditFileDefinition, WriteFileDefinition, GlobDefinition,
                 ListFilesDefinition, ContentSearchDefinition));
 
         AgentWorktree agent = new AgentWorktree(provider, MODEL, baseTools);

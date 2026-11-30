@@ -34,4 +34,9 @@ public class SessionMessage {
      * 结构化内容；非空表示块消息
      */
     private List<SessionBlock> blocks;
+    /**
+     * 本条消息对应的 LLM 调用序号（仅 assistant 消息有值，1 起；与 usage 数组的
+     * {@code TokenUsage.callIndex} 一一对应）。旧会话文件没有该字段，读取时为 null。
+     */
+    private Integer callIndex;
 }

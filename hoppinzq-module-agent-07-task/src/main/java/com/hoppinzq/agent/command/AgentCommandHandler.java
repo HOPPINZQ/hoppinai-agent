@@ -119,8 +119,10 @@ public class AgentCommandHandler {
             totalCache += cache;
 
             String time = u.getTimestamp() != null ? u.getTimestamp().substring(11, 19) : "--:--:--";
-            System.out.printf("\u001b[90m[%d]\u001b[0m %s  输入:\u001b[90m%d\u001b[0m  输出:\u001b[90m%d\u001b[0m  缓存:\u001b[90m%d\u001b[0m%n",
-                    idx++, time, input, output, cache);
+            // callIndex 与 assistant 消息的 callIndex 对应，可直接定位到会话里的第几条回复
+            String call = u.getCallIndex() != null ? "调用#" + u.getCallIndex() : "调用#" + idx;
+            System.out.printf("\u001b[90m[%d]\u001b[0m %s %s  输入:\u001b[90m%d\u001b[0m  输出:\u001b[90m%d\u001b[0m  缓存:\u001b[90m%d\u001b[0m%n",
+                    idx++, time, call, input, output, cache);
         }
         System.out.println("\u001b[90m==================================\u001b[0m");
         System.out.printf("\u001b[90m总计\u001b[0m: 输入:\u001b[90m%d\u001b[0m  输出:\u001b[90m%d\u001b[0m  缓存:\u001b[90m%d\u001b[0m%n",

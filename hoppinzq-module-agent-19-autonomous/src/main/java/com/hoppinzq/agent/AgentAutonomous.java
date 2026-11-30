@@ -70,7 +70,7 @@ public class AgentAutonomous extends ZQAgent {
         SessionManager sessionManager = SessionManager.bootstrap(args);
 
         List<ToolDefinition> baseTools = new ArrayList<>(Arrays.asList(
-                BashDefinition, ReadFileDefinition, EditFileDefinition, WriteFileDefinition,
+                BashDefinition, ReadFileDefinition, EditFileDefinition, WriteFileDefinition, GlobDefinition,
                 ListFilesDefinition, ContentSearchDefinition));
 
         AgentAutonomous agent = new AgentAutonomous(provider, MODEL, baseTools);

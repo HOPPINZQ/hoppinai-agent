@@ -67,6 +67,7 @@ public class Agent23 extends ZQAgent {
 
         // 基座工具列表为空：bash 是沙箱特性的载体，由能力注册
         List<ToolDefinition> baseTools = new ArrayList<>();
+        baseTools.add(ToolDefinition.GlobDefinition);
 
         // 插拔式集成：复制 capability/sandbox/ 目录 + 这一行注册
         SandboxCapability sandbox = new SandboxCapability();

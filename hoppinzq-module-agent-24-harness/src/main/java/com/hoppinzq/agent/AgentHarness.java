@@ -105,6 +105,7 @@ public class AgentHarness {
         // 6 base
         tools.add(ToolDefinition.BashDefinition);
         tools.add(ToolDefinition.ReadFileDefinition);
+        tools.add(ToolDefinition.GlobDefinition);
         tools.add(ToolDefinition.WriteFileDefinition);
         tools.add(ToolDefinition.EditFileDefinition);
         tools.add(ToolDefinition.ListFilesDefinition);

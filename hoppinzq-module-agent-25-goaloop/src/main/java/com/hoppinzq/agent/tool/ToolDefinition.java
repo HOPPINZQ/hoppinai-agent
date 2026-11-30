@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.function.Function;
 
 import static com.hoppinzq.agent.constant.AIConstants.OBJECT_MAPPER;
+import com.hoppinzq.agent.tool.schema.GlobInput;
 
 /**
  * ToolDefinition 工具定义类
@@ -68,7 +69,9 @@ public class ToolDefinition {
      */
     public static ToolDefinition BashDefinition = new ToolDefinition(
             "bash",
-            "执行 Shell 命令并返回其输出结果。适用于需要运行各种 Shell 命令的场景，可用于文件操作、程序执行、系统信息查询等多种任务。比如：如果用户让你打开网站，直接使用 start [url]；你要进入目录，如果返回系统找不到指定的路径，则尝试一下绝对路径。始终记住，你处于 " + System.getProperty("os.name").toLowerCase() + " 操作系统。",
+            "执行 Shell 命令并返回其输出结果。适用于需要运行各种 Shell 命令的场景，可用于文件操作、程序执行、系统信息查询等多种任务。比如：如果用户让你打开网站，直接使用 start [url]；你要进入目录，如果返回系统找不到指定的路径，则尝试一下绝对路径。始终记住，你处于 " + System.getProperty("os.name").toLowerCase() + " 操作系统。"
+                    + "列目录或按模式查找文件，优先使用 glob 工具（输出干净、可直接过滤）；确需用命令时，Windows 用 dir /b、Unix 用 ls -1，"
+                    + "避免卷标、目录统计头部等噪声占用上下文。",
             createInputSchema(
                     Map.of(
                             "command", createProperty("string", "要执行的命令字符串。"),
@@ -78,6 +81,19 @@ public class ToolDefinition {
             ),
             BashInput.class,
             Tools::executeBash
+    );
+
+public static ToolDefinition GlobDefinition = new ToolDefinition(
+            "glob",
+            "使用glob模式查找匹配的文件和目录。\n\n支持通配符匹配文件路径，类似Python的glob.glob()功能。\n支持的glob模式：\n- *: 匹配当前目录下所有文件和目录\n- *.ext: 匹配当前目录下所有.ext文件\n- **/*.ext: 递归匹配所有.ext文件\n- test_*.py: 匹配以test_开头的Python文件\n- */: 只匹配目录\n\n列目录或按模式查找文件时优先使用本工具（而不是 bash 的 dir / ls），输出更干净、可直接过滤。",
+            createInputSchema(
+                    Map.of(
+                            "pattern", createProperty("string", "Glob匹配模式，支持通配符。例如：*.java, **/*.json, test_*.py")
+                    ),
+                    List.of("pattern")
+            ),
+            GlobInput.class,
+            Tools::glob
     );
 
     public static ToolDefinition ReadFileDefinition = new ToolDefinition(

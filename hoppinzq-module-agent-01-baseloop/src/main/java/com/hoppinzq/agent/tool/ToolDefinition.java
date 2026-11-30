@@ -30,7 +30,8 @@ public class ToolDefinition {
      */
     public static ToolDefinition BashDefinition = new ToolDefinition(
             "bash",
-            "执行 Shell 命令并返回其输出结果。适用于需要运行各种 Shell 命令的场景，可用于文件操作、程序执行、系统信息查询等多种任务。比如：如果用户让你打开网站，直接使用 start [url]；你要进入目录，如果返回系统找不到指定的路径，则尝试一下绝对路径。始终记住，你处于 " + System.getProperty("os.name").toLowerCase() + " 操作系统。",
+            "执行 Shell 命令并返回其输出结果。适用于需要运行各种 Shell 命令的场景，可用于文件操作、程序执行、系统信息查询等多种任务。比如：如果用户让你打开网站，直接使用 start [url]；你要进入目录，如果返回系统找不到指定的路径，则尝试一下绝对路径。始终记住，你处于 " + System.getProperty("os.name").toLowerCase() + " 操作系统。"
+                    + "列目录时使用 dir /b（Windows）或 ls -1（Unix），避免卷标、目录统计头部等噪声占用上下文。",
             createInputSchema(
                     Map.of(
                             "command", createProperty("string", "要执行的命令字符串。"),

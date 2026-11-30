@@ -46,6 +46,13 @@ public class TokenUsage {
     private String timestamp;
 
     /**
+     * 该次 LLM 调用在会话内的序号（1 起，单调递增）。
+     * 与同序号 assistant 消息的 {@code SessionMessage.callIndex} 对应，
+     * 用于把 token 账本回连到具体对话消息；压缩重写消息后仍保持原序号。
+     */
+    private Integer callIndex;
+
+    /**
      * 计算本次调用的总 token 数
      */
     public long getTotalTokens() {

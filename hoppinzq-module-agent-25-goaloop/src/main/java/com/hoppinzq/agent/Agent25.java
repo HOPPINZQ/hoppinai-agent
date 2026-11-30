@@ -143,7 +143,7 @@ public class Agent25 extends ZQAgent {
 
         // 基座工具（不含任何能力工具）
         List<ToolDefinition> baseTools = new ArrayList<>(List.of(
-                BashDefinition, ReadFileDefinition, WriteFileDefinition,
+                BashDefinition, ReadFileDefinition, GlobDefinition, WriteFileDefinition,
                 ListFilesDefinition, EditFileDefinition, ContentSearchDefinition));
 
         // 插拔式集成：复制 capability/goal/ 目录 + 这一行注册

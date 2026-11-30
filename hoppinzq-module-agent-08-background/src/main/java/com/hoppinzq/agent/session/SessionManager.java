@@ -173,9 +173,15 @@ public class SessionManager {
 
     /**
      * 每当 agent 追加一条新消息时调用：转成 {@link SessionMessage} 并落盘。
+     * <p>assistant 消息会带上 {@code callIndex}（= 会话内 assistant 消息序号），
+     * 与该次 LLM 调用记入 usage 数组的 {@code TokenUsage.callIndex} 对齐。
      */
     public void onMessageAppended(LlmMessage message) {
-        sessionData.getMessages().add(converter.toSessionMessage(message));
+        SessionMessage sm = converter.toSessionMessage(message);
+        if (sm.getRole() != null && "assistant".equals(sm.getRole())) {
+            sm.setCallIndex(assistantCount() + 1);
+        }
+        sessionData.getMessages().add(sm);
         sessionData.setUpdatedAt(LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
         persist();
     }
@@ -200,8 +206,15 @@ public class SessionManager {
      */
     public void replaceMessages(List<LlmMessage> messages) {
         List<SessionMessage> msgs = new ArrayList<>(messages.size());
+        int index = 0;
         for (LlmMessage message : messages) {
-            msgs.add(converter.toSessionMessage(message));
+            SessionMessage sm = converter.toSessionMessage(message);
+            // 重排 assistant 序号：压缩后消息列表形态变化，但"第几次调用"语义不变，
+            // 与 usage 数组的 callIndex 仍能按序对应
+            if (sm.getRole() != null && "assistant".equals(sm.getRole())) {
+                sm.setCallIndex(++index);
+            }
+            msgs.add(sm);
         }
         sessionData.setMessages(msgs);
         sessionData.setUpdatedAt(LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
@@ -221,9 +234,20 @@ public class SessionManager {
                 .cacheReadTokens(usage.getCacheReadTokens())
                 .cacheCreationTokens(usage.getCacheCreationTokens())
                 .timestamp(LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME))
+                // 调用序号 = 当前已落盘的 assistant 消息数（内核先 appendMessage 再 recordUsage）
+                .callIndex(assistantCount())
                 .build();
         sessionData.getUsage().add(tokenUsage);
         persist();
+    }
+
+    /**
+     * 当前会话消息（只读快照）。
+     * <p>assistant 消息带 {@code callIndex}，与 {@link #getUsageList()} 的
+     * {@code TokenUsage.callIndex} 一一对应，便于把 token 账本回连到具体消息。
+     */
+    public List<SessionMessage> getMessages() {
+        return new ArrayList<>(sessionData.getMessages());
     }
 
     /**
@@ -231,6 +255,19 @@ public class SessionManager {
      */
     public int historySize() {
         return sessionData.getMessages().size();
+    }
+
+    /**
+     * 已落盘 assistant 消息数量（= 已完成并记账的 LLM 调用数）。
+     */
+    private int assistantCount() {
+        int count = 0;
+        for (SessionMessage m : sessionData.getMessages()) {
+            if ("assistant".equals(m.getRole())) {
+                count++;
+            }
+        }
+        return count;
     }
 
     public String getSessionId() {

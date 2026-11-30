@@ -14,6 +14,7 @@ import java.util.List;
 import static com.hoppinzq.agent.constant.AIConstants.MODEL;
 import static com.hoppinzq.agent.constant.AIConstants.ROOT;
 import static com.hoppinzq.agent.tool.ToolDefinition.BashDefinition;
+import static com.hoppinzq.agent.tool.ToolDefinition.GlobDefinition;
 
 /**
  * s22 多模态输入智能体。
@@ -92,7 +93,7 @@ public class Agent22 extends ZQAgent {
         SessionManager sessionManager = SessionManager.bootstrap(args);
 
         // 基座工具（不含任何能力工具）
-        List<ToolDefinition> baseTools = new ArrayList<>(List.of(BashDefinition));
+        List<ToolDefinition> baseTools = new ArrayList<>(List.of(BashDefinition, GlobDefinition));
 
         // 插拔式集成：复制 capability/multimodal/ 目录 + 这一行注册
         MultimodalCapability multimodal = new MultimodalCapability();

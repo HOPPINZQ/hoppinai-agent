@@ -61,7 +61,7 @@ public class AgentMemory extends ZQAgent {
 
         // 基座工具（不含任何能力工具）
         List<ToolDefinition> baseTools = new ArrayList<>(List.of(
-                BashDefinition, ReadFileDefinition, WriteFileDefinition, EditFileDefinition,
+                BashDefinition, ReadFileDefinition, GlobDefinition, WriteFileDefinition, EditFileDefinition,
                 ContentSearchDefinition, ListFilesDefinition));
 
         // 会话启动交互已收拢到 SessionManager.bootstrap

@@ -67,7 +67,9 @@ public class SandboxCapability implements Capability {
                 "bash",
                 "执行 Shell 命令并返回其输出结果。适用于需要运行各种 Shell 命令的场景，可用于文件操作、程序执行、系统信息查询等多种任务。"
                         + "比如：如果用户让你打开网站，直接使用 start [url]；你要进入目录，如果返回系统找不到指定的路径，则尝试一下绝对路径。"
-                        + "始终记住，你处于 " + System.getProperty("os.name").toLowerCase() + " 操作系统。",
+                        + "始终记住，你处于 " + System.getProperty("os.name").toLowerCase() + " 操作系统。"
+                        + "列目录或按模式查找文件，优先使用 glob 工具（输出干净、可直接过滤）；确需用命令时，Windows 用 dir /b、Unix 用 ls -1，"
+                        + "避免卷标、目录统计头部等噪声占用上下文。",
                 ToolDefinition.createInputSchema(
                         Map.of(
                                 "command", ToolDefinition.createProperty("string", "要执行的命令字符串。"),

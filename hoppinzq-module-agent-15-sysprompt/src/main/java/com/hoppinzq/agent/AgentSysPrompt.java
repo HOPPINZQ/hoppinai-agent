@@ -50,7 +50,7 @@ public class AgentSysPrompt extends ZQAgent {
         LlmProvider provider = LlmProviders.create();
 
         List<ToolDefinition> baseTools = new ArrayList<>(List.of(
-                BashDefinition, ReadFileDefinition, WriteFileDefinition,
+                BashDefinition, ReadFileDefinition, GlobDefinition, WriteFileDefinition,
                 EditFileDefinition, ListFilesDefinition));
 
         AgentSysPrompt agent = new AgentSysPrompt(provider, MODEL, baseTools);
