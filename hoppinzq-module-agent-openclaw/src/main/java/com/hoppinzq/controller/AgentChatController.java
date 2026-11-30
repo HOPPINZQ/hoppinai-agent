@@ -62,22 +62,15 @@ public class AgentChatController {
                                WyyImProperties wyyImProperties) {
         this.provider = LlmProviders.create();
 
-        BackgroundManager backgroundManager = new BackgroundManager();
-        TaskManager taskManager = new TaskManager();
-        ContextCompactor compactor = new ContextCompactor(provider, MODEL);
-        TodoManager todoManager = new TodoManager();
-
-
-        this.zqAgent = new WebZQAgent(provider, MODEL);
-        this.zqAgent.initManagers(backgroundManager, taskManager, compactor, skillLoader, todoManager);
-
-        // 添加基础工具
+        // 工具表先行构建：内核 ZQAgent 的 tools 是 final，构造时注入（案例 AgentNN 同一模式）
         List<ToolDefinition> addTools = new ArrayList<>();
+        // 添加基础工具
         addTools.add(BashDefinition);
         addTools.add(EditFileDefinition);
         addTools.add(WriteFileDefinition);
         addTools.add(ReadFileDefinition);
         addTools.add(ListFilesDefinition);
+        addTools.add(GlobDefinition);
         addTools.add(ContentSearchDefinition);
 
         // 补充demo中的额外工具
@@ -96,7 +89,14 @@ public class AgentChatController {
         addTools.addAll(WyyImTools.create(wyyImClient, wyyImService, wyyImProperties));
 
         this.tools = addTools;
-        this.zqAgent.setTools(addTools);
+
+        BackgroundManager backgroundManager = new BackgroundManager();
+        TaskManager taskManager = new TaskManager();
+        ContextCompactor compactor = new ContextCompactor(provider, MODEL);
+        TodoManager todoManager = new TodoManager();
+
+        this.zqAgent = new WebZQAgent(provider, MODEL, addTools);
+        this.zqAgent.initManagers(backgroundManager, taskManager, compactor, skillLoader, todoManager);
         this.zqAgent.setSystemPrompt(buildSystemPrompt());
     }
 

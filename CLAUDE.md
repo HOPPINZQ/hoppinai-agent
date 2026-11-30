@@ -56,7 +56,7 @@ Modules 01–25 are each standalone runnable lessons; later ones largely *contai
 - 21 comprehensive / 24 harness are full-accumulation modules (29 tools, all subsystems on one loop); 25 goalloop adds an independent tool-less "judge" that gates the loop's exit condition
 - `hoppinzq-module-agent-web`: Spring Boot 3.4 + MyBatis-Plus/MySQL + SSE. Its `WebZQAgent` is deliberately **independent** of ZQAgent (legacy fork — do not "fix" casually). Also integrates a Buff (buff.163.com) trading-data layer.
 - `hoppinzq-module-agent-cli`: web's agent core stripped of Spring, ANSI box-drawing terminal rendering.
-- `hoppinzq-module-agent-openclaw`: another web-style variant with its own provider copy.
+- `hoppinzq-module-agent-openclaw`: web-style variant (Spring Boot + 网易云 IM 自动回复). Its kernel files (`client/`, `session/`, `base/ZQAgent`, capability contracts) are byte-identical copies of 06-compact; `WebZQAgent extends ZQAgent` adds multi-session context, SSE streaming, and a ReAct text-protocol loop (`REACT_ENABLE=true`). Tool managers inject via `Tools.setManagers` (21-style), not static entry-class fields.
 
 Per-module design docs are in `docs/modules/agent-NN-*.md`; `super_agent.md` is the Super-agent architecture essay (Router/Worker dual-layer, event-driven) that informs later modules. `web/` (Next.js static teaching site) and `hoppinzq-ui/` (unrelated Vite dashboard) are separate apps — `web/` has its own CLAUDE.md. `bin/ripgrep` is the bundled ripgrep used by the content-search tool.
 

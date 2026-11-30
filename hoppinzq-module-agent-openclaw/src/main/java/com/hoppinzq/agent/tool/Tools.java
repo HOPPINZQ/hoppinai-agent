@@ -41,6 +41,54 @@ import static com.hoppinzq.agent.constant.AIConstants.*;
  */
 @Slf4j
 public class Tools {
+    // ============================== manager 注入 ==============================
+    // 21-comprehensive 风格：manager 实例由宿主（Spring 装配处）注入，工具经 getter 惰性获取。
+    // 替代旧版 WebZQAgent 静态字段直连——工具定义（静态字段）解引用 null 接收者会在
+    // <clinit> 直接 NPE，注入式获取把依赖推迟到工具真正被调用时。
+
+    private static volatile com.hoppinzq.agent.tool.manager.TodoManager TODO_MANAGER;
+    private static volatile com.hoppinzq.agent.tool.task.TaskManager TASK_MANAGER;
+    private static volatile com.hoppinzq.agent.tool.background.BackgroundManager BACKGROUND_MANAGER;
+    private static volatile com.hoppinzq.agent.tool.compact.ContextCompactor COMPACTOR;
+    private static volatile com.hoppinzq.agent.tool.skill.SkillLoader SKILL_LOADER;
+
+    /** 手动压缩请求标记：compact 工具置位，agent 循环消费后清零 */
+    public static volatile boolean manualCompactRequested = false;
+
+    /** 宿主装配入口：一次注入全部 manager（任一可为 null，对应工具调用时返回错误提示） */
+    public static void setManagers(com.hoppinzq.agent.tool.manager.TodoManager todo,
+                                   com.hoppinzq.agent.tool.task.TaskManager task,
+                                   com.hoppinzq.agent.tool.background.BackgroundManager background,
+                                   com.hoppinzq.agent.tool.compact.ContextCompactor compactor,
+                                   com.hoppinzq.agent.tool.skill.SkillLoader skillLoader) {
+        TODO_MANAGER = todo;
+        TASK_MANAGER = task;
+        BACKGROUND_MANAGER = background;
+        COMPACTOR = compactor;
+        SKILL_LOADER = skillLoader;
+    }
+
+    public static com.hoppinzq.agent.tool.manager.TodoManager getTodoManager() {
+        return TODO_MANAGER;
+    }
+
+    public static com.hoppinzq.agent.tool.task.TaskManager getTaskManager() {
+        return TASK_MANAGER;
+    }
+
+    public static com.hoppinzq.agent.tool.background.BackgroundManager getBackgroundManager() {
+        return BACKGROUND_MANAGER;
+    }
+
+    public static com.hoppinzq.agent.tool.compact.ContextCompactor getCompactor() {
+        return COMPACTOR;
+    }
+
+    public static com.hoppinzq.agent.tool.skill.SkillLoader getSkillLoader() {
+        return SKILL_LOADER;
+    }
+
+    // ============================== 基座工具（06 权威源字节同步） ==============================
 
     /**
      * 读取指定文件内容，支持./../相对路径
@@ -50,19 +98,15 @@ public class Tools {
      */
     public static String readFile(String input) {
         try {
-            ObjectMapper mapper = new ObjectMapper();
-            ReadFileInput readFileInput = mapper.readValue(input, ReadFileInput.class);
+            ReadFileInput readFileInput = OBJECT_MAPPER.readValue(input, ReadFileInput.class);
 
             if (LOG_ENABLE) {
                 log.info("读取文件: {}", readFileInput.getPath());
             }
-            Path currentPath = Path.of(ROOT);
-            if (LOG_ENABLE) {
-                log.info("当前工作目录: {}", currentPath);
-            }
-            Path fullPath = currentPath.resolve(readFileInput.getPath()).normalize();
+
+            Path fullPath = resolvePath(readFileInput.getPath());
             byte[] bytes = Files.readAllBytes(fullPath);
-            String content = new String(bytes);
+            String content = new String(bytes, java.nio.charset.StandardCharsets.UTF_8);
 
             if (LOG_ENABLE) {
                 log.info("读取文件成功 {} ({} bytes)", readFileInput.getPath(), content.length());
@@ -85,14 +129,13 @@ public class Tools {
      */
     public static String writeFile(String input) {
         try {
-            ObjectMapper mapper = new ObjectMapper();
-            WriteFileInput writeFileInput = mapper.readValue(input, WriteFileInput.class);
+            WriteFileInput writeFileInput = OBJECT_MAPPER.readValue(input, WriteFileInput.class);
 
             if (LOG_ENABLE) {
                 log.info("写入文件: {}", writeFileInput.getPath());
             }
-            Path currentPath = Path.of(ROOT);
-            Path fullPath = currentPath.resolve(writeFileInput.getPath()).normalize();
+
+            Path fullPath = resolvePath(writeFileInput.getPath());
 
             // Ensure parent directories exist
             if (fullPath.getParent() != null) {
@@ -119,12 +162,12 @@ public class Tools {
      * 该函数接收一个JSON格式的输入字符串，解析出要执行的命令和命令类型，
      * 根据指定的类型（cmd/powershell/bash）使用不同的方式执行命令，
      * 并捕获命令的标准输出和错误输出。
-     *
+     * <p>
      * 支持的命令类型：
      * - cmd: Windows CMD 命令提示符
      * - powershell: Windows PowerShell
      * - bash: Linux/Mac Bash shell（或 Windows Git Bash）
-     *
+     * <p>
      * 如果不指定类型，则根据操作系统自动选择：
      * - Windows: 默认使用 cmd
      * - Linux/Mac: 默认使用 bash
@@ -134,20 +177,40 @@ public class Tools {
      *              - type: 命令类型，可选值为 "cmd"、"powershell"、"bash"（可选）
      * @return 命令执行结果字符串，包含标准输出和错误信息（如果有）；如果执行失败，会包含错误码和错误信息
      */
+    /** bash 危险命令黑名单：最后一道底线（与 permission 能力的可配置规则互补，参考 Python s01） */
+    private static final String[] DANGEROUS_COMMANDS = {
+            "rm -rf /", "sudo", "shutdown", "reboot", "> /dev/",
+            // Windows 等价命令（原先只有 Unix 条目，Windows 上黑名单几乎为空）
+            "rd /s /q c:", "rmdir /s /q c:", "del /f /s /q c:", "remove-item -recurse c:",
+            "format c:", "format d:", "format e:", "diskpart", "reg delete hklm"
+    };
+    /** 单条命令最大执行时长（秒）：超时强杀子进程，防止交互式命令把 Agent 挂死 */
+    private static final long BASH_TIMEOUT_SECONDS = 120;
+    /** 单次工具结果最大字符数：超长截断，防止大输出撑爆上下文 */
+    private static final int BASH_MAX_OUTPUT_CHARS = 50_000;
+
     public static String executeBash(String input) {
         try {
-            ObjectMapper mapper = new ObjectMapper();
-            BashInput bashInput = mapper.readValue(input, BashInput.class);
+            BashInput bashInput = OBJECT_MAPPER.readValue(input, BashInput.class);
+            String command = bashInput.getCommand();
+            String type = bashInput.getType();
+
+            if (command == null || command.isBlank()) {
+                return "错误: command 不能为空";
+            }
+            // 危险命令黑名单：命中直接拦截，不执行（统一小写比较，避免 Rd /S /Q C: 这类大小写绕过）
+            String commandLower = command.toLowerCase();
+            for (String dangerous : DANGEROUS_COMMANDS) {
+                if (commandLower.contains(dangerous)) {
+                    return "Error: Dangerous command blocked";
+                }
+            }
 
             if (LOG_ENABLE) {
-                log.info("执行指令: {}, 类型: {}", bashInput.getCommand(), bashInput.getType());
+                log.info("执行指令: {}, 类型: {}", command, type);
             }
 
             ProcessBuilder processBuilder;
-            String type = bashInput.getType();
-            String command = bashInput.getCommand();
-
-            // 根据指定的类型或操作系统选择执行方式
             if (type != null && !type.isEmpty()) {
                 switch (type.toLowerCase()) {
                     case "cmd":
@@ -171,33 +234,68 @@ public class Tools {
                 }
             }
 
+            // 合并 stderr 到 stdout：单流顺序读取，避免"先读 stdout 再读 stderr"在子进程
+            // 大量写 stderr 时互相等死（管道缓冲区写满即阻塞）
+            processBuilder.redirectErrorStream(true);
+
+            // 根据命令类型与操作系统选择编码
+            String charsetName = "bash".equalsIgnoreCase(type)
+                    || (!System.getProperty("os.name").toLowerCase().contains("win")
+                        && (type == null || type.isEmpty()))
+                    ? "UTF-8" : "GBK";
+
             Process process = processBuilder.start();
 
+            // 看门狗：静默挂起的命令（python 无参、交互式 REPL、常驻 server）不写任何输出，
+            // 下方排空循环的 read() 会一直阻塞，后面的超时等待根本执行不到。
+            // 看门狗到点强制销毁进程，read() 因管道关闭立即返回 EOF，排空循环自然结束。
+            java.util.concurrent.atomic.AtomicBoolean timedOut =
+                    new java.util.concurrent.atomic.AtomicBoolean(false);
+            Thread watchdog = new Thread(() -> {
+                try {
+                    if (!process.waitFor(BASH_TIMEOUT_SECONDS, java.util.concurrent.TimeUnit.SECONDS)) {
+                        timedOut.set(true);
+                        process.destroyForcibly();
+                    }
+                } catch (InterruptedException ignored) {
+                    // 进程已提前结束，看门狗无需继续
+                }
+            });
+            watchdog.setDaemon(true);
+            watchdog.start();
+
+            // 持续排空管道（读到 EOF），超出上限后只排空不再拼接；进程结束后 read 返回 -1
             StringBuilder output = new StringBuilder();
+            boolean truncated = false;
             try (BufferedReader reader = new BufferedReader(
-                    new InputStreamReader(process.getInputStream(), "GBK"))) {
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    output.append(line).append("\n");
+                    new InputStreamReader(process.getInputStream(), charsetName))) {
+                char[] buf = new char[4096];
+                int n;
+                while ((n = reader.read(buf)) != -1) {
+                    if (output.length() < BASH_MAX_OUTPUT_CHARS) {
+                        output.append(buf, 0, Math.min(n, BASH_MAX_OUTPUT_CHARS - output.length()));
+                    } else {
+                        truncated = true;
+                    }
                 }
             }
 
-            StringBuilder error = new StringBuilder();
-            try (BufferedReader reader = new BufferedReader(
-                    new InputStreamReader(process.getErrorStream(), "GBK"))) {
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    error.append(line).append("\n");
-                }
+            // 排空到 EOF 即进程已退出（自然结束或被看门狗销毁），收尾并回收看门狗线程
+            process.waitFor();
+            watchdog.interrupt();
+
+            if (timedOut.get()) {
+                return "Error: Timeout (" + BASH_TIMEOUT_SECONDS + "s)";
             }
+            int exitCode = process.exitValue();
 
-            int exitCode = process.waitFor();
-
-            String result = output.toString();
-            if (!error.toString().isEmpty()) {
-                result += "错误:\n" + error;
+            String result = output.toString().strip();
+            if (truncated) {
+                result += "... (输出超过 " + BASH_MAX_OUTPUT_CHARS + " 字符已截断)";
             }
-
+            if (result.isEmpty()) {
+                return "(no output)";
+            }
             if (exitCode != 0) {
                 if (LOG_ENABLE) {
                     log.error("执行指令失败: {}, 类型: {}, exitCode: {}", command, type, exitCode);
@@ -206,15 +304,14 @@ public class Tools {
             }
 
             if (LOG_ENABLE) {
-                log.info("执行指令成功: {} (输出: {} bytes)", command, result.length());
+                log.info("执行指令成功: {}, 类型: {}", command, type);
             }
-
-            return result.trim();
+            return result;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return "Error: 执行被中断";
         } catch (Exception e) {
-            if (LOG_ENABLE) {
-                log.error("执行指令失败: {}", e.getMessage());
-            }
-            return "执行指令失败: " + e.getMessage();
+            return "Error: " + e.getMessage();
         }
     }
 
@@ -240,14 +337,22 @@ public class Tools {
      */
     public static String editFile(String input) {
         try {
-            ObjectMapper mapper = new ObjectMapper();
-            EditFileInput editFileInput = mapper.readValue(input, EditFileInput.class);
-            if (editFileInput.getPath() == null || editFileInput.getPath().isEmpty() ||
-                    editFileInput.getOldStr().equals(editFileInput.getNewStr())) {
+            EditFileInput editFileInput = OBJECT_MAPPER.readValue(input, EditFileInput.class);
+
+            // [修复] 第一步：校验路径
+            if (editFileInput.getPath() == null || editFileInput.getPath().isEmpty()) {
                 if (LOG_ENABLE) {
-                    log.error("编辑文件失败: 无效的入参");
+                    log.error("编辑文件失败: 路径不能为空");
                 }
-                return "错误: 无效的入参";
+                return "错误: 路径不能为空";
+            }
+
+            // [修复] 第二步：仅在 oldStr 不为 null 时检查是否与 newStr 相同
+            if (editFileInput.getOldStr() != null && editFileInput.getOldStr().equals(editFileInput.getNewStr())) {
+                if (LOG_ENABLE) {
+                    log.error("编辑文件失败: oldStr 和 newStr 不能相同");
+                }
+                return "错误: oldStr 和 newStr 不能相同";
             }
 
             if (LOG_ENABLE) {
@@ -255,11 +360,11 @@ public class Tools {
                         editFileInput.getPath(), editFileInput.getOldStr(), editFileInput.getNewStr());
             }
 
-            Path filePath = Paths.get(ROOT + File.separator + editFileInput.getPath());
+            Path filePath = resolvePath(editFileInput.getPath());
             String oldContent;
 
             try {
-                oldContent = new String(Files.readAllBytes(filePath));
+                oldContent = new String(Files.readAllBytes(filePath), java.nio.charset.StandardCharsets.UTF_8);
             } catch (IOException e) {
                 // 文件不存在，或者oldStr为空则创建新文件
                 if (editFileInput.getOldStr() == null || editFileInput.getOldStr().isEmpty()) {
@@ -326,112 +431,244 @@ public class Tools {
     }
 
     /**
-     * 列出指定目录下的所有文件和子目录（递归遍历）
-     * 可跳过指定前缀的目录
+     * 智能路径解析：支持绝对路径和相对路径
+     * <p>
+     * - 绝对路径：直接使用（当 ROOT="*" 时无限制；否则需在 ROOT 范围内）
+     * - 相对路径：从 ROOT 解析
      *
-     * @param input JSON格式的输入参数，包含要遍历的目录路径（path字段）
-     *                如果path为空或null，则默认使用当前目录(".")
-     * @return JSON格式的字符串，包含所有找到的文件和目录的相对路径列表
-     *         如果发生错误，返回错误信息字符串
+     * @param inputPath 用户输入的路径
+     * @return 解析后的完整路径
+     * @throws IllegalArgumentException 当路径超出 ROOT 限制时抛出
      */
-    public static String listFiles(String input) {
-        try {
-            ObjectMapper mapper = new ObjectMapper();
-            ListFilesInput listFilesInput = mapper.readValue(input, ListFilesInput.class);
-
-            String dir = ROOT;
-            String fileType;
-            if (listFilesInput.getPath() != null && !listFilesInput.getPath().isEmpty()) {
-                dir = ROOT + File.separator + listFilesInput.getPath();
-            }
-            if (listFilesInput.getFileType() != null) {
-                fileType = listFilesInput.getFileType();
-            } else {
-                fileType = null;
-            }
-            if (AIConstants.LOG_ENABLE) {
-                log.info("列出文件: {}", dir);
-            }
-
-            ArrayNode arrayNode = OBJECT_MAPPER.createArrayNode();
-            Path startPath = Paths.get(dir).toAbsolutePath();
-
-            // 定义要排除的目录和文件
-            Set<String> excludedDirs = Set.of(".idea", ".git", "target", "node_modules",
-                    "build", "dist", "out", "bin", "tmp", "temp", "cache", "logs", "zq_ai_ignores", "hoppinzq-html");
-
-            Set<String> excludedFilePatterns = Set.of(
-                    "*.iml", "**/*.iml",
-                    "**/test/**"
-            );
-
-            FileExclusionHelper exclusionHelper = new FileExclusionHelper(excludedDirs, excludedFilePatterns);
-
-            try (Stream<Path> stream = Files.walk(startPath)) {
-                stream.forEach(path -> {
-                    try {
-                        Path relativePath = startPath.relativize(path);
-                        Path absolutePath = relativePath.toAbsolutePath();
-                        String relativePathStr = relativePath.toString();
-                        String absolutePathStr = absolutePath.toString();
-                        String fileOrDirName = relativePath.getFileName().toString();
-                        ObjectNode objectNode = OBJECT_MAPPER.createObjectNode();
-                        objectNode.put("path", relativePathStr);
-                        objectNode.put("absolutePath", absolutePathStr);
-
-                        // 使用排除助手检查
-                        boolean shouldExclude = exclusionHelper.shouldExclude(relativePathStr, Files.isDirectory(path));
-
-                        if (shouldExclude) {
-                            return;
-                        }
-
-                        if (!relativePathStr.isEmpty()) {
-                            if (Files.isDirectory(path)) {
-                                if (fileType == null || fileType.isEmpty()) {
-                                    objectNode.put("type", "directory");
-                                    objectNode.put("dirName", fileOrDirName);
-                                    arrayNode.add(objectNode);
-                                }
-                            } else {
-                                String ext = "";
-                                int dotIndex = relativePathStr.lastIndexOf(".");
-                                if (dotIndex > 0) {
-                                    ext = relativePathStr.substring(dotIndex + 1);
-                                } else if (dotIndex == 0) {
-                                    ext = relativePathStr.substring(1);
-                                }
-                                
-                                if (fileType == null || fileType.isEmpty() || fileType.equalsIgnoreCase(ext)) {
-                                    objectNode.put("type", "file");
-                                    objectNode.put("fileName", fileOrDirName);
-                                    arrayNode.add(objectNode);
-                                }
-                            }
-                        }
-                    } catch (Exception e) {
-                        if (log.isErrorEnabled()) {
-                            log.error("错误的路径: {}", e.getMessage());
-                        }
-                    }
-                });
-            }
-
-            String result = OBJECT_MAPPER.writeValueAsString(arrayNode);
-
-            if (AIConstants.LOG_ENABLE) {
-                log.info("找到{}个文件，目录 {}", arrayNode.size(), dir);
-            }
-
-            return result;
-        } catch (Exception e) {
-            if (AIConstants.LOG_ENABLE) {
-                log.error("列出文件错误: {}", e.getMessage());
-            }
-            return "列出文件错误: " + e.getMessage();
+    private static Path resolvePath(String inputPath) {
+        if (inputPath == null || inputPath.isEmpty()) {
+            throw new IllegalArgumentException("路径不能为空");
         }
+
+        Path input = Paths.get(inputPath);
+
+        // 绝对路径处理
+        if (input.isAbsolute()) {
+            // UNRESTRICTED_PATH_MODE=true 表示无限制模式
+            if (UNRESTRICTED_PATH_MODE) {
+                if (LOG_ENABLE) {
+                    log.info("UNRESTRICTED_PATH_MODE=true，允许任意绝对路径: {}", inputPath);
+                }
+                return input.normalize();
+            }
+
+            // 普通模式：检查绝对路径是否在 ROOT 范围内
+            Path rootPath = Paths.get(ROOT).toAbsolutePath();
+            Path resolved = input.normalize();
+
+            // 检查 resolved 是否以 rootPath 开头（安全沙箱）
+            if (!resolved.startsWith(rootPath)) {
+                throw new IllegalArgumentException(
+                        "路径必须在项目目录内。ROOT=" + ROOT + "，尝试访问: " + inputPath);
+            }
+
+            if (LOG_ENABLE) {
+                log.info("绝对路径（已验证在 ROOT 范围内）: {} -> {}", inputPath, resolved);
+            }
+            return resolved;
+        }
+
+        // 相对路径：从 ROOT 解析
+        Path rootPath = Paths.get(ROOT).toAbsolutePath();
+        Path resolved = rootPath.resolve(inputPath).normalize();
+
+        // 再次检查（防止 ../ 跳出，除非在非限制模式）
+        if (!UNRESTRICTED_PATH_MODE && !resolved.startsWith(rootPath)) {
+            throw new IllegalArgumentException(
+                    "相对路径解析后超出项目目录。ROOT=" + ROOT + "，输入: " + inputPath);
+        }
+
+        if (LOG_ENABLE) {
+            log.info("相对路径解析: {} -> {}", inputPath, resolved);
+        }
+        return resolved;
     }
 
+    /**
+     * 使用glob模式查找匹配的文件和目录
+     * 类似Python的glob.glob()，支持通配符匹配文件路径
+     *
+     * 支持的glob模式：
+     * - *: 匹配当前目录下所有文件和目录
+     * - *.ext: 匹配当前目录下所有.ext文件
+     * - test_*.py: 匹配以test_开头的Python文件
+     *
+     * @param input JSON格式的输入参数，包含pattern字段（glob匹配模式）
+     * @return 匹配的文件路径列表，每行一个路径
+     *         如果没有匹配则返回"(no matches)"
+     *         如果发生错误则返回错误信息
+     */
+    public static String glob(String input) {
+        try {
+            GlobInput globInput = OBJECT_MAPPER.readValue(input, GlobInput.class);
+
+            if (globInput.getPattern() == null || globInput.getPattern().isEmpty()) {
+                if (LOG_ENABLE) {
+                    log.error("glob pattern不能为空");
+                }
+                return "错误: pattern不能为空";
+            }
+
+            String pattern = globInput.getPattern();
+            if (LOG_ENABLE) {
+                log.info("执行glob匹配: {}", pattern);
+            }
+
+            // 确定搜索的根目录
+            final Path startPath = Paths.get(ROOT).toAbsolutePath();
+
+            // 处理glob模式中的路径部分
+            final String globPattern;
+            Path searchPath = startPath;
+            boolean recursive = false;
+
+            // 如果pattern包含路径分隔符，提取路径部分
+            int lastSlash = pattern.lastIndexOf('/');
+            if (lastSlash >= 0) {
+                String pathPart = pattern.substring(0, lastSlash);
+                if (!pathPart.isEmpty()) {
+                    // 检查是否包含 **，表示递归搜索
+                    if (pathPart.contains("**")) {
+                        recursive = true;
+                        // 对于 **，从根目录开始递归搜索
+                        if (pathPart.equals("**")) {
+                            searchPath = startPath;
+                        } else {
+                            // 解析相对路径（如 src/**）
+                            searchPath = startPath.resolve(pathPart.replace("**", "")).normalize();
+                        }
+                        globPattern = pattern.substring(lastSlash + 1);
+                    } else if (pathPart.equals("*")) {
+                        // * 表示当前目录，特殊处理（如 */ 模式）
+                        searchPath = startPath;
+                        globPattern = "*";
+                    } else {
+                        // 普通相对路径
+                        searchPath = startPath.resolve(pathPart).normalize();
+                        globPattern = pattern.substring(lastSlash + 1);
+                    }
+                } else {
+                    // pattern 以 / 开头，如 */
+                    // 特殊处理：*/ 模式表示只匹配当前目录下的所有目录
+                    globPattern = "*"; // 设置为匹配所有，由onlyDirectories控制只返回目录
+                }
+            } else {
+                globPattern = pattern;
+            }
+
+            // 确保搜索路径在允许的范围内
+            if (!UNRESTRICTED_PATH_MODE && !searchPath.startsWith(startPath)) {
+                return "错误: 搜索路径超出允许范围";
+            }
+
+            StringBuilder results = new StringBuilder();
+            int matchCount = 0;
+
+            // 判断是否只返回目录
+            boolean onlyDirectories = pattern.endsWith("/");
+            // 判断是否匹配所有
+            boolean matchAll = pattern.equals("*");
+
+            try (Stream<Path> stream = recursive ? Files.walk(searchPath) : Files.list(searchPath)) {
+                List<String> matches = stream
+                        .filter(path -> {
+                            try {
+                                boolean isDirectory = Files.isDirectory(path);
+                                boolean isFile = Files.isRegularFile(path);
+
+                                // 如果pattern明确要求目录，只匹配目录
+                                if (onlyDirectories) {
+                                    return isDirectory;
+                                }
+
+                                // 如果pattern是 *，匹配文件和目录
+                                if (matchAll) {
+                                    return true;
+                                }
+
+                                // 其他模式（如 *.py），只匹配文件
+                                if (isFile) {
+                                    String fileName = path.getFileName().toString();
+                                    // 特殊处理：globPattern是单个"*"，匹配所有文件
+                                    if (globPattern.equals("*")) {
+                                        return true;
+                                    }
+                                    if (globPattern.startsWith("*.")) {
+                                        // 处理 *.ext 模式
+                                        return fileName.endsWith(globPattern.substring(1));
+                                    } else if (globPattern.length() > 1 && globPattern.startsWith("*") && globPattern.endsWith("*")) {
+                                        // 处理 *模式* 模式（确保长度>1避免单个*的情况）
+                                        String patternPart = globPattern.substring(1, globPattern.length() - 1);
+                                        return fileName.contains(patternPart);
+                                    } else if (globPattern.startsWith("*") && globPattern.length() > 1) {
+                                        // 处理 *开头模式
+                                        String patternPart = globPattern.substring(1);
+                                        return fileName.endsWith(patternPart);
+                                    } else if (globPattern.endsWith("*")) {
+                                        // 处理 *结尾模式
+                                        String patternPart = globPattern.substring(0, globPattern.length() - 1);
+                                        return fileName.startsWith(patternPart);
+                                    } else {
+                                        // 精确匹配
+                                        return fileName.equals(globPattern);
+                                    }
+                                }
+                                return false;
+                            } catch (Exception e) {
+                                return false;
+                            }
+                        })
+                        .map(path -> {
+                            try {
+                                // 返回相对于ROOT的路径
+                                Path relativePath = startPath.relativize(path.toAbsolutePath());
+                                String result = relativePath.toString().replace("\\", "/");
+                                // 如果是目录且pattern不是 */，添加/标识
+                                boolean isDirectory = Files.isDirectory(path);
+                                if (isDirectory && !onlyDirectories) {
+                                    return result + "/";
+                                }
+                                return result;
+                            } catch (IllegalArgumentException e) {
+                                // 如果路径无法相对化，返回绝对路径
+                                return path.toAbsolutePath().toString().replace("\\", "/");
+                            }
+                        })
+                        .sorted()
+                        .toList();
+
+                                int globLimit = 200;
+                for (String match : matches) {
+                    if (matchCount >= globLimit) {
+                        results.append("... (匹配过多已截断，请收窄 pattern)").append("\n");
+                        break;
+                    }
+                    results.append(match).append("\n");
+                    matchCount++;
+                }
+            }
+
+            if (LOG_ENABLE) {
+                log.info("glob匹配完成: pattern={}, 找到{}个匹配", pattern, matchCount);
+            }
+
+            if (matchCount == 0) {
+                return "(no matches)";
+            }
+
+            return results.toString().trim();
+        } catch (Exception e) {
+            if (LOG_ENABLE) {
+                log.error("glob执行错误: {}", e.getMessage());
+            }
+            return "glob执行错误: " + e.getMessage();
+        }
+    }
 
     /**
      * 使用ripgrep工具在指定路径下搜索代码内容
@@ -443,9 +680,9 @@ public class Tools {
      *              - fileType: 可选，文件类型过滤
      *              - caseSensitive: 可选，是否区分大小写（默认为false）
      * @return 搜索结果字符串：
-     *         - 成功时返回匹配的代码行（最多显示前50条）
-     *         - 失败时返回错误信息
-     *         - 无匹配时返回"没有找到匹配的内容"
+     * - 成功时返回匹配的代码行（最多显示前50条）
+     * - 失败时返回错误信息
+     * - 无匹配时返回"没有找到匹配的内容"
      */
     /**
      * 在指定路径下搜索代码内容。
@@ -571,6 +808,165 @@ public class Tools {
     }
 
 
+
+
+    /**
+     * 创建新文件并写入内容，如果父目录不存在则自动创建
+     *
+     * @param filePath 要创建的文件路径
+     * @param content 要写入文件的内容
+     * @return 返回操作结果字符串，包含成功创建的文件路径
+     * @throws IOException 当文件创建或写入过程中发生I/O错误时抛出
+     */
+    private static String createNewFile(Path filePath, String content) throws IOException {
+        if (AIConstants.LOG_ENABLE) {
+            log.info("创建文件: {} ({} bytes)", filePath, content.length());
+        }
+
+        Path parent = filePath.getParent();
+        if (parent != null && !Files.exists(parent)) {
+            if (AIConstants.LOG_ENABLE) {
+                log.info("创建文件夹: {}", parent);
+            }
+            Files.createDirectories(parent);
+        }
+
+        Files.write(filePath, content.getBytes(), StandardOpenOption.CREATE);
+
+        if (AIConstants.LOG_ENABLE) {
+            log.info("成功创建文件 {}", filePath);
+        }
+
+        return "成功创建文件 " + filePath;
+    }
+
+    // ============================== openclaw 特有：目录列表 ==============================
+
+    /**
+     * 列出指定目录下的所有文件和子目录（递归遍历）
+     * 可跳过指定前缀的目录
+     *
+     * @param input JSON格式的输入参数，包含要遍历的目录路径（path字段）
+     *                如果path为空或null，则默认使用当前目录(".")
+     * @return JSON格式的字符串，包含所有找到的文件和目录的相对路径列表
+     *         如果发生错误，返回错误信息字符串
+     */
+    public static String listFiles(String input) {
+        try {
+            ObjectMapper mapper = new ObjectMapper();
+            ListFilesInput listFilesInput = mapper.readValue(input, ListFilesInput.class);
+
+            String dir = ROOT;
+            String fileType;
+            if (listFilesInput.getPath() != null && !listFilesInput.getPath().isEmpty()) {
+                dir = ROOT + File.separator + listFilesInput.getPath();
+            }
+            if (listFilesInput.getFileType() != null) {
+                fileType = listFilesInput.getFileType();
+            } else {
+                fileType = null;
+            }
+            if (AIConstants.LOG_ENABLE) {
+                log.info("列出文件: {}", dir);
+            }
+
+            ArrayNode arrayNode = OBJECT_MAPPER.createArrayNode();
+            Path startPath = Paths.get(dir).toAbsolutePath();
+
+            // 定义要排除的目录和文件
+            Set<String> excludedDirs = Set.of(".idea", ".git", "target", "node_modules",
+                    "build", "dist", "out", "bin", "tmp", "temp", "cache", "logs", "zq_ai_ignores", "hoppinzq-html");
+
+            Set<String> excludedFilePatterns = Set.of(
+                    "*.iml", "**/*.iml",
+                    "**/test/**"
+            );
+
+            FileExclusionHelper exclusionHelper = new FileExclusionHelper(excludedDirs, excludedFilePatterns);
+
+            try (Stream<Path> stream = Files.walk(startPath)) {
+                stream.forEach(path -> {
+                    try {
+                        Path relativePath = startPath.relativize(path);
+                        Path absolutePath = relativePath.toAbsolutePath();
+                        String relativePathStr = relativePath.toString();
+                        String absolutePathStr = absolutePath.toString();
+                        String fileOrDirName = relativePath.getFileName().toString();
+                        ObjectNode objectNode = OBJECT_MAPPER.createObjectNode();
+                        objectNode.put("path", relativePathStr);
+                        objectNode.put("absolutePath", absolutePathStr);
+
+                        // 使用排除助手检查
+                        boolean shouldExclude = exclusionHelper.shouldExclude(relativePathStr, Files.isDirectory(path));
+
+                        if (shouldExclude) {
+                            return;
+                        }
+
+                        if (!relativePathStr.isEmpty()) {
+                            if (Files.isDirectory(path)) {
+                                if (fileType == null || fileType.isEmpty()) {
+                                    objectNode.put("type", "directory");
+                                    objectNode.put("dirName", fileOrDirName);
+                                    arrayNode.add(objectNode);
+                                }
+                            } else {
+                                String ext = "";
+                                int dotIndex = relativePathStr.lastIndexOf(".");
+                                if (dotIndex > 0) {
+                                    ext = relativePathStr.substring(dotIndex + 1);
+                                } else if (dotIndex == 0) {
+                                    ext = relativePathStr.substring(1);
+                                }
+                                
+                                if (fileType == null || fileType.isEmpty() || fileType.equalsIgnoreCase(ext)) {
+                                    objectNode.put("type", "file");
+                                    objectNode.put("fileName", fileOrDirName);
+                                    arrayNode.add(objectNode);
+                                }
+                            }
+                        }
+                    } catch (Exception e) {
+                        if (log.isErrorEnabled()) {
+                            log.error("错误的路径: {}", e.getMessage());
+                        }
+                    }
+                });
+            }
+
+            String result = OBJECT_MAPPER.writeValueAsString(arrayNode);
+
+            if (AIConstants.LOG_ENABLE) {
+                log.info("找到{}个文件，目录 {}", arrayNode.size(), dir);
+            }
+
+            return result;
+        } catch (Exception e) {
+            if (AIConstants.LOG_ENABLE) {
+                log.error("列出文件错误: {}", e.getMessage());
+            }
+            return "列出文件错误: " + e.getMessage();
+        }
+    }
+
+
+    /**
+     * 使用ripgrep工具在指定路径下搜索代码内容
+     * 支持正则表达式匹配、大小写敏感控制、文件类型过滤等功能。
+     *
+     * @param input JSON格式的输入参数，包含以下字段：
+     *              - pattern: 必填，要搜索的内容（支持正则表达式）
+     *              - path: 可选，搜索路径（默认为当前目录）
+     *              - fileType: 可选，文件类型过滤
+     *              - caseSensitive: 可选，是否区分大小写（默认为false）
+     * @return 搜索结果字符串：
+     *         - 成功时返回匹配的代码行（最多显示前50条）
+     *         - 失败时返回错误信息
+     *         - 无匹配时返回"没有找到匹配的内容"
+     */
+
+    // ============================== openclaw 特有：能力型工具（manager 经注入获取） ==============================
+
     public static String executeSubAgent(String input) {
         try {
             ObjectMapper mapper = new ObjectMapper();
@@ -616,7 +1012,7 @@ public class Tools {
      */
     public static String compact(CompactInput input) {
         // 设置手动压缩请求标志，主循环会检测此标志并执行压缩
-        WebZQAgent.manualCompactRequested = true;
+        manualCompactRequested = true;
         // 返回确认消息，显示压缩重点（如果未指定则显示"通用"）
         return "手动压缩已请求。压缩重点: " + (input.getFocus() != null ? input.getFocus() : "通用");
     }
@@ -643,7 +1039,7 @@ public class Tools {
                 log.info("启动后台任务: {}", runInput.getCommand());
             }
 
-            return WebZQAgent.backgroundManager.runInBackground(runInput.getCommand());
+            return getBackgroundManager().runInBackground(runInput.getCommand());
         } catch (Exception e) {
             if (LOG_ENABLE) {
                 log.error("启动后台任务失败: {}", e.getMessage());
@@ -673,12 +1069,12 @@ public class Tools {
                 if (LOG_ENABLE) {
                     log.info("检查后台任务状态: {}", taskId);
                 }
-                return WebZQAgent.backgroundManager.checkStatus(taskId);
+                return getBackgroundManager().checkStatus(taskId);
             } else {
                 if (LOG_ENABLE) {
                     log.info("列出所有后台任务");
                 }
-                return WebZQAgent.backgroundManager.listAllTasks();
+                return getBackgroundManager().listAllTasks();
             }
         } catch (Exception e) {
             if (LOG_ENABLE) {
@@ -721,7 +1117,7 @@ public class Tools {
                         taskInput.getDescription() != null ? taskInput.getDescription() : "无描述");
             }
 
-            return WebZQAgent.taskManager.createTask(taskInput.getSubject(), taskInput.getDescription());
+            return getTaskManager().createTask(taskInput.getSubject(), taskInput.getDescription());
         } catch (Exception e) {
             if (LOG_ENABLE) {
                 log.error("创建任务失败: {}", e.getMessage());
@@ -765,7 +1161,7 @@ public class Tools {
                         taskInput.getAddBlockedBy(), taskInput.getAddBlocks());
             }
 
-            return WebZQAgent.taskManager.updateTask(
+            return getTaskManager().updateTask(
                     taskInput.getTaskId(),
                     taskInput.getStatus(),
                     taskInput.getAddBlockedBy(),
@@ -796,7 +1192,7 @@ public class Tools {
             if (LOG_ENABLE) {
                 log.info("列出所有任务");
             }
-            return WebZQAgent.taskManager.listAllTasks();
+            return getTaskManager().listAllTasks();
         } catch (Exception e) {
             if (LOG_ENABLE) {
                 log.error("列出任务失败: {}", e.getMessage());
@@ -824,7 +1220,7 @@ public class Tools {
             if (LOG_ENABLE) {
                 log.info("获取任务详情: #{}", taskInput.getTaskId());
             }
-            return WebZQAgent.taskManager.getTask(taskInput.getTaskId());
+            return getTaskManager().getTask(taskInput.getTaskId());
         } catch (Exception e) {
             if (LOG_ENABLE) {
                 log.error("获取任务详情失败: {}", e.getMessage());
@@ -884,33 +1280,4 @@ public class Tools {
         return normalized;
     }
 
-    /**
-     * 创建新文件并写入内容，如果父目录不存在则自动创建
-     *
-     * @param filePath 要创建的文件路径
-     * @param content  要写入文件的内容
-     * @return 返回操作结果字符串，包含成功创建的文件路径
-     * @throws IOException 当文件创建或写入过程中发生I/O错误时抛出
-     */
-    private static String createNewFile(Path filePath, String content) throws IOException {
-        if (AIConstants.LOG_ENABLE) {
-            log.info("创建文件: {} ({} bytes)", filePath, content.length());
-        }
-
-        Path parent = filePath.getParent();
-        if (parent != null && !Files.exists(parent)) {
-            if (AIConstants.LOG_ENABLE) {
-                log.info("创建文件夹: {}", parent);
-            }
-            Files.createDirectories(parent);
-        }
-
-        Files.write(filePath, content.getBytes(), StandardOpenOption.CREATE);
-
-        if (AIConstants.LOG_ENABLE) {
-            log.info("成功创建文件 {}", filePath);
-        }
-
-        return "成功创建文件 " + filePath;
-    }
 }
