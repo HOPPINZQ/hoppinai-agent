@@ -1,6 +1,5 @@
 package com.hoppinzq.agent.capability.subagent;
 
-import com.hoppinzq.agent.base.ZQAgent;
 import com.hoppinzq.agent.client.LlmProvider;
 import com.hoppinzq.agent.client.LlmProviders;
 
@@ -26,6 +25,12 @@ import static com.hoppinzq.agent.tool.ToolDefinition.*;
 public class SubAgent {
 
     /**
+     * 子代理系统提示词：工具面描述与 promptFragments 保持一致（只有 read/write/edit 三个工具）。
+     */
+    private static final String SUB_AGENT_PROMPT =
+            "你是一个子智能体。你已接收一个具体任务，请使用可用的工具（读取文件、写入文件、编辑文件）来完成该任务。任务完成后，请直接返回结果。";
+
+    /**
      * 执行子Agent任务（带 Token 统计）
      *
      * @param provider LLM 服务提供方（协议中立），用于与AI模型交互
@@ -46,16 +51,11 @@ public class SubAgent {
             subTools.add(EditFileDefinition);    // 添加编辑文件工具
             subTools.add(WriteFileDefinition);   // 添加写入文件工具
 
-            // 创建子Agent实例，配置提供方、模型和可用工具
-            ZQAgent subAgent = new ZQAgent(provider, model, subTools);
-
-            // 设置系统提示词，定义子Agent的角色和行为
-            subAgent.setSystemPrompt("你是一个子智能体。你已接收一个具体任务，请使用可用的工具（读取文件、写入文件、编辑文件、搜索内容）来完成该任务。任务完成后，请直接返回结果。");
-
-            // 执行任务并通过回调聚合 token 用量（内核只提供通用的 runTask(prompt, consumer)，
-            // 不感知"子智能体"这一具体场景）
+            // 子任务循环在本能力包的 SubAgentRunner（独立上下文 + task_completed 收工契约）；
+            // 内核的 runTask 是宿主主循环的程序化入口（cron 复用），与子代理无关
             long[] tokens = new long[2];
-            String text = subAgent.runTask(input.getPrompt(), usage -> {
+            String text = SubAgentRunner.run(provider, model, subTools, SUB_AGENT_PROMPT,
+                    input.getPrompt(), usage -> {
                 if (usage.getInputTokens() != null) tokens[0] += usage.getInputTokens();
                 if (usage.getOutputTokens() != null) tokens[1] += usage.getOutputTokens();
             });

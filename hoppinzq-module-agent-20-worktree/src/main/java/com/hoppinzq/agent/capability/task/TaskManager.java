@@ -56,8 +56,8 @@ public class TaskManager {
      * 查找当前最大的任务ID
      */
     private int findMaxId() {
-        try {
-            return Files.list(tasksDir)
+        try (java.util.stream.Stream<Path> paths = Files.list(tasksDir)) {
+            return paths
                 .filter(p -> p.getFileName().toString().startsWith("task_"))
                 .filter(p -> p.getFileName().toString().endsWith(".json"))
                 .map(p -> {
@@ -160,8 +160,8 @@ public class TaskManager {
      * 列出所有任务
      */
     public String listAllTasks() {
-        try {
-            List<TaskInput> tasks = Files.list(tasksDir)
+        try (java.util.stream.Stream<Path> paths = Files.list(tasksDir)) {
+            List<TaskInput> tasks = paths
                 .filter(p -> p.getFileName().toString().startsWith("task_"))
                 .filter(p -> p.getFileName().toString().endsWith(".json"))
                 .map(this::loadTaskFromFile)
@@ -184,8 +184,8 @@ public class TaskManager {
      * 清除依赖关系（当任务完成时）
      */
     private void clearDependency(int completedId) {
-        try {
-            Files.list(tasksDir)
+        try (java.util.stream.Stream<Path> paths = Files.list(tasksDir)) {
+            paths
                 .filter(p -> p.getFileName().toString().startsWith("task_"))
                 .filter(p -> p.getFileName().toString().endsWith(".json"))
                 .forEach(p -> {
@@ -263,8 +263,8 @@ public class TaskManager {
      * 获取可运行的任务（没有被阻塞的pending任务）
      */
     public List<TaskInput> getReadyTasks() {
-        try {
-            return Files.list(tasksDir)
+        try (java.util.stream.Stream<Path> paths = Files.list(tasksDir)) {
+            return paths
                 .filter(p -> p.getFileName().toString().startsWith("task_"))
                 .filter(p -> p.getFileName().toString().endsWith(".json"))
                 .map(this::loadTaskFromFile)
@@ -281,8 +281,8 @@ public class TaskManager {
      * 获取任务数量
      */
     public int getTaskCount() {
-        try {
-            return (int) Files.list(tasksDir)
+        try (java.util.stream.Stream<Path> paths = Files.list(tasksDir)) {
+            return (int) paths
                 .filter(p -> p.getFileName().toString().startsWith("task_"))
                 .filter(p -> p.getFileName().toString().endsWith(".json"))
                 .count();
@@ -337,8 +337,8 @@ public class TaskManager {
      * 主要供 IdlePoller / AutoClaimer 使用。
      */
     public List<TaskInput> scanUnclaimedTasks() {
-        try {
-            return Files.list(tasksDir)
+        try (java.util.stream.Stream<Path> paths = Files.list(tasksDir)) {
+            return paths
                     .filter(p -> p.getFileName().toString().startsWith("task_"))
                     .filter(p -> p.getFileName().toString().endsWith(".json"))
                     .map(this::loadTaskFromFile)

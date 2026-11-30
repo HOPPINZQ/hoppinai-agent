@@ -96,11 +96,11 @@ public class CliAgent {
             ObjectNode root = OBJECT_MAPPER.createObjectNode();
             root.set("input", input);
             root.put("tool_name", tool.getName());
-            return tool.getFunction().apply(root.toString());
+            return tool.invoke(root.toString());
         } else {
             // 工具自定义了入参 POJO 类型：先规整化再序列化，与旧实现行为一致
             Object pojo = OBJECT_MAPPER.treeToValue(input, tool.getType());
-            return tool.getFunction().apply(OBJECT_MAPPER.writeValueAsString(pojo));
+            return tool.invoke(pojo);
         }
     }
 

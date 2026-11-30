@@ -168,8 +168,9 @@ public class TaskManager {
      * 列出所有任务
      */
     public String listAllTasks() {
-        try {
-            List<TaskInput> tasks = Files.list(tasksDir)
+        // try-with-resources：Files.list 的目录流必须关闭（Windows 句柄泄漏）
+        try (java.util.stream.Stream<Path> paths = Files.list(tasksDir)) {
+            List<TaskInput> tasks = paths
                 .filter(p -> p.getFileName().toString().startsWith("task_"))
                 .filter(p -> p.getFileName().toString().endsWith(".json"))
                 .map(this::loadTaskFromFile)
@@ -223,8 +224,9 @@ public class TaskManager {
      * 清除依赖关系（当任务完成时）
      */
     private void clearDependency(String completedId) {
-        try {
-            Files.list(tasksDir)
+        // try-with-resources：Files.list 返回的目录流必须关闭，否则 Windows 下目录句柄泄漏
+        try (java.util.stream.Stream<Path> paths = Files.list(tasksDir)) {
+            paths
                 .filter(p -> p.getFileName().toString().startsWith("task_"))
                 .filter(p -> p.getFileName().toString().endsWith(".json"))
                 .forEach(p -> {
@@ -358,8 +360,8 @@ public class TaskManager {
 
         // 查找被解除阻塞的下游任务
         List<String> unblockedTasks = new ArrayList<>();
-        try {
-            List<TaskInput> allTasks = Files.list(tasksDir)
+        try (java.util.stream.Stream<Path> paths = Files.list(tasksDir)) {
+            List<TaskInput> allTasks = paths
                     .filter(p -> p.getFileName().toString().startsWith("task_"))
                     .filter(p -> p.getFileName().toString().endsWith(".json"))
                     .map(this::loadTaskFromFile)
@@ -393,8 +395,9 @@ public class TaskManager {
      * 获取任务数量
      */
     public int getTaskCount() {
-        try {
-            return (int) Files.list(tasksDir)
+        // try-with-resources：Files.list 的目录流必须关闭（Windows 句柄泄漏）
+        try (java.util.stream.Stream<Path> paths = Files.list(tasksDir)) {
+            return (int) paths
                 .filter(p -> p.getFileName().toString().startsWith("task_"))
                 .filter(p -> p.getFileName().toString().endsWith(".json"))
                 .count();
@@ -412,8 +415,9 @@ public class TaskManager {
             return shortId;
         }
         // 否则查找匹配的任务
-        try {
-            return Files.list(tasksDir)
+        // try-with-resources：Files.list 的目录流必须关闭（Windows 句柄泄漏）
+        try (java.util.stream.Stream<Path> paths = Files.list(tasksDir)) {
+            return paths
                 .filter(p -> p.getFileName().toString().startsWith("task_"))
                 .filter(p -> p.getFileName().toString().endsWith(".json"))
                 .map(p -> p.getFileName().toString().substring(5, 41)) // 去掉 "task_" 和 ".json"

@@ -41,9 +41,21 @@ public class AIConstants {
     //扩展思考 token 预算（仅 Anthropic 协议使用）
     public static final int THINK_BUDGET_TOKENS = 10000;
 
+//单次任务循环（runTask）的最大迭代轮次：子智能体/定时任务等无会话场景的硬闸，防止无限循环烧 token
+public static final int SUBTASK_MAX_ITERATIONS = 30;
+
     public static final String MODULE_NAME = "hoppinzq-module-agent-03-todo";
     // 工作目录
     public static final String ROOT = System.getProperty("user.dir") + File.separator + MODULE_NAME;
+//运行环境提示（参考 Python s01 的 ENVIRONMENT_PROMPT）：告知模型当前 shell 环境与工作目录，
+//追加在模块系统提示之后——Windows 上不说明 shell 类型，模型会高频输出 ls / rm 等 Unix 命令。
+//内核 chatMessage 与子代理 SubAgentRunner 共用这一份，避免文案双份漂移。
+public static final String ENVIRONMENT_PROMPT =
+        "\n\n[运行环境] 工作目录: " + ROOT + "。"
+                + (System.getProperty("os.name", "").toLowerCase().contains("win")
+                        ? "bash 工具在 Windows 上通过 cmd.exe 执行：请使用 cmd 语法，而不是 Unix Bash 或 PowerShell 语法"
+                        : "bash 工具使用系统 shell（Unix-like）")
+                + " 优先直接行动解决问题（Act, don't explain）。";
 
     // 技能目录：内核 ZQAgent/AgentCommandHandler 依赖 tool.skill.SkillLoader（休眠依赖），
     // 本模块没有技能特性，此常量仅供该休眠依赖编译通过

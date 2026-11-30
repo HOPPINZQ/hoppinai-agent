@@ -48,11 +48,14 @@ public class CompactCapability implements Capability {
 
     private final ContextCompactor compactor;
     private final TranscriptStore transcriptStore;
+    /** 装配时传入的会话管理器：手动压缩后同步落盘用（可为 null） */
+    private final SessionManager sessionManager;
     /** onStart 时捕获的宿主 Agent，用于读写当前上下文（命令与工具触发手动压缩） */
     private ZQAgent agent;
 
     public CompactCapability(LlmProvider provider, String model, SessionManager sessionManager) {
         this.compactor = new ContextCompactor(provider, model, sessionManager);
+        this.sessionManager = sessionManager;
         this.transcriptStore = new TranscriptStore(
                 sessionManager == null ? "default" : sessionManager.getSessionId());
     }
@@ -193,6 +196,10 @@ public class CompactCapability implements Capability {
             // 原地替换：保持 agent.messageParams 引用不变
             context.clear();
             context.addAll(compressed);
+            // 同步会话落盘：压缩后的上下文就是"生效历史"，重启 resume 才能直接续上
+            if (sessionManager != null) {
+                sessionManager.replaceMessages(context);
+            }
             System.out.println("[压缩完成] 上下文已清理，完整历史已保存。下次对话将使用压缩后的上下文。");
         } catch (Exception e) {
             System.err.println("[压缩失败] " + e.getMessage());

@@ -102,7 +102,25 @@ public class Tools {
 
             Process process = processBuilder.start();
 
-            // 持续排空管道（读到 EOF），超出上限后只排空不再拼接，保证 waitFor 不会因缓冲区满而挂起
+            // 看门狗：静默挂起的命令（python 无参、交互式 REPL、常驻 server）不写任何输出，
+            // 下方排空循环的 read() 会一直阻塞，后面的超时等待根本执行不到。
+            // 看门狗到点强制销毁进程，read() 因管道关闭立即返回 EOF，排空循环自然结束。
+            java.util.concurrent.atomic.AtomicBoolean timedOut =
+                    new java.util.concurrent.atomic.AtomicBoolean(false);
+            Thread watchdog = new Thread(() -> {
+                try {
+                    if (!process.waitFor(BASH_TIMEOUT_SECONDS, java.util.concurrent.TimeUnit.SECONDS)) {
+                        timedOut.set(true);
+                        process.destroyForcibly();
+                    }
+                } catch (InterruptedException ignored) {
+                    // 进程已提前结束，看门狗无需继续
+                }
+            });
+            watchdog.setDaemon(true);
+            watchdog.start();
+
+            // 持续排空管道（读到 EOF），超出上限后只排空不再拼接；进程结束后 read 返回 -1
             StringBuilder output = new StringBuilder();
             boolean truncated = false;
             try (BufferedReader reader = new BufferedReader(
@@ -118,10 +136,11 @@ public class Tools {
                 }
             }
 
-            // 带超时等待：交互式命令（ping / python 无参）不再挂死 Agent
-            boolean finished = process.waitFor(BASH_TIMEOUT_SECONDS, java.util.concurrent.TimeUnit.SECONDS);
-            if (!finished) {
-                process.destroyForcibly();
+            // 排空到 EOF 即进程已退出（自然结束或被看门狗销毁），收尾并回收看门狗线程
+            process.waitFor();
+            watchdog.interrupt();
+
+            if (timedOut.get()) {
                 return "Error: Timeout (" + BASH_TIMEOUT_SECONDS + "s)";
             }
             int exitCode = process.exitValue();

@@ -90,10 +90,10 @@ public class WebZQAgent {
             Map<String, Object> callTool = new HashMap<>();
             callTool.put("input", input);
             callTool.put("tool_name", tool.getName());
-            return tool.getFunction().apply(OBJECT_MAPPER.writeValueAsString(callTool));
+            return tool.invoke(callTool);
         } else {
             Object pojo = OBJECT_MAPPER.treeToValue(input, tool.getType());
-            return tool.getFunction().apply(OBJECT_MAPPER.writeValueAsString(pojo));
+            return tool.invoke(pojo);
         }
     }
 

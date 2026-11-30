@@ -183,10 +183,10 @@ public class TeammateRunner implements Runnable {
                     ObjectNode root = OBJECT_MAPPER.createObjectNode();
                     root.set("input", input);
                     root.put("tool_name", tool.getName());
-                    return tool.getFunction().apply(root.toString());
+                    return tool.invoke(root.toString());
                 }
                 Object pojo = OBJECT_MAPPER.treeToValue(input, tool.getType());
-                return tool.getFunction().apply(OBJECT_MAPPER.writeValueAsString(pojo));
+                return tool.invoke(pojo);
             }
         }
         throw new IllegalStateException("teammate 找不到工具: " + call.getName());

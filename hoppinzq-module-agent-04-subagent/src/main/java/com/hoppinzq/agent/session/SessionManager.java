@@ -191,6 +191,24 @@ public class SessionManager {
     }
 
     /**
+     * 用给定列表整体替换会话消息并落盘。
+     * <p>压缩能力对上下文做手术后由内核调用：使落盘内容与"模型实际看到的上下文"一致，
+     * 重启 resume 时 {@link #populate} 灌回的就是压缩后的上下文，而不是压缩前的全量历史
+     * （压缩前的完整快照已由 compact 能力的 TranscriptStore 另行保存）。
+     * <p>注意：这里逐条落盘，N 条 tool 结果不再合并为一条（与 {@link #onToolMessagesAppended}
+     * 的合并格式不同），替换后的会话文件按消息粒度存储。
+     */
+    public void replaceMessages(List<LlmMessage> messages) {
+        List<SessionMessage> msgs = new ArrayList<>(messages.size());
+        for (LlmMessage message : messages) {
+            msgs.add(converter.toSessionMessage(message));
+        }
+        sessionData.setMessages(msgs);
+        sessionData.setUpdatedAt(LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
+        persist();
+    }
+
+    /**
      * 每次调用 LLM 后记录 token 使用情况（输入为协议中立的统计对象）。
      */
     public void recordUsage(TokenUsage usage) {

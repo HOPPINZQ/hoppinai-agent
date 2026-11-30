@@ -34,8 +34,6 @@ public class ZQAgent {
     protected final LlmProvider provider;
     private final List<ToolDefinition> tools;
     protected List<LlmMessage> messageParams = new ArrayList<>();
-    private String taskResult;
-    private boolean taskCompleted = false;
     /**
      * 可选的命令处理器；设置后可处理 /stats、/usage、/exit 等内置命令（/skills 等由能力注册）。
      */
@@ -330,10 +328,26 @@ public class ZQAgent {
         if (current != messages) {
             messageParams.clear();
             messageParams.addAll(current);
+            // 压缩等上下文手术后同步会话落盘：落盘内容与模型实际看到的上下文保持一致，
+            // 重启 resume 灌回的才是压缩后的上下文而非全量历史（完整快照已由 compact
+            // 能力的 TranscriptStore 另行保存，这里不留副本）
+            if (sessionManager != null) {
+                sessionManager.replaceMessages(messageParams);
+            }
         }
         return messageParams;
     }
 
+    /**
+     * 工具执行入口（内核唯一执行点）。
+     *
+     * <p>必须经 {@link ToolDefinition#invoke(Object)} 分发，<b>不能</b>直接取 {@code getFunction()}：
+     * 工具有两种注册方式——{@code Function<String,String>}（基座工具、todo）与
+     * 「强类型执行体」{@code TypedToolFunction}（能力包里的 {@code this::invokeXxx}，
+     * 如 sub_agent / load_skill / compact / task_* / background_*）。
+     * 后者的 {@code function == null}、{@code typedInvoker != null}，
+     * 直接 {@code getFunction().apply(...)} 必然 NPE，导致能力包工具调用全部失败。
+     */
     private String invokeTool(ToolDefinition tool, String arguments) throws Exception {
         JsonNode input = OBJECT_MAPPER.readTree(arguments == null || arguments.isBlank() ? "{}" : arguments);
         if (tool.getType() == null) {
@@ -343,32 +357,19 @@ public class ZQAgent {
             ObjectNode root = OBJECT_MAPPER.createObjectNode();
             root.set("input", input);
             root.put("tool_name", tool.getName());
-            return tool.getFunction().apply(root.toString());
-        } else {
-            Object pojo = OBJECT_MAPPER.treeToValue(input, tool.getType());
-            return tool.getFunction().apply(OBJECT_MAPPER.writeValueAsString(pojo));
+            return tool.invoke(root.toString());
         }
+        Object pojo = OBJECT_MAPPER.treeToValue(input, tool.getType());
+        return tool.invoke(pojo);
     }
 
-    /**
-     * 环境提示（参考 Python s01 的 ENVIRONMENT_PROMPT）：告知模型当前 shell 环境与工作目录，
-     * 追加在模块系统提示之后——Windows 上不说明 shell 类型，模型会高频输出 ls / rm 等 Unix 命令。
-     */
-    private String environmentPrompt() {
-        boolean windows = System.getProperty("os.name", "").toLowerCase().contains("win");
-        String shellHint = windows
-                ? "bash 工具在 Windows 上通过 cmd.exe 执行：请使用 cmd 语法，而不是 Unix Bash 或 PowerShell 语法"
-                : "bash 工具使用系统 shell（Unix-like）";
-        return "\n\n[运行环境] 工作目录: " + ROOT + "。" + shellHint
-                + " 优先直接行动解决问题（Act, don't explain）。";
-    }
 
     protected LlmResponse chatMessage(List<LlmMessage> messageParams) {
         // 能力钩子先对上下文做手术（如压缩），再发起请求
         List<LlmMessage> effective = dispatchBeforeLlmCall(messageParams);
         String system = systemPrompt == null
-                ? environmentPrompt().strip()
-                : systemPrompt + environmentPrompt();
+                ? ENVIRONMENT_PROMPT.strip()
+                : systemPrompt + ENVIRONMENT_PROMPT;
         LlmResponse response = provider.complete(LlmRequest.builder()
                 .model(model)
                 .systemPrompt(system)
@@ -382,94 +383,26 @@ public class ZQAgent {
         return response;
     }
 
-    public String runTask(String prompt) {
-        messageParams.add(LlmMessage.user(prompt));
-
-        while (true) {
-            LlmResponse response;
-            try {
-                response = chatMessage(messageParams);
-            } catch (Exception e) {
-                return "Error: " + e.getMessage();
-            }
-            LlmMessage message = response.getMessage();
-            if (message == null) {
-                return "Error: 响应中没有消息";
-            }
-            messageParams.add(message);
-
-            List<LlmMessage> toolResults = new ArrayList<>();
-            boolean hasToolUse = false;
-
-            if (message.getText() != null && !message.getText().isBlank()) {
-                System.out.printf("\u001b[94m（子）AI\u001b[0m: %s%n", message.getText());
-            }
-            for (LlmMessage.ToolCall call : message.getToolCalls()) {
-                hasToolUse = true;
-                System.out.printf("\u001b[96m（子）工具\u001b[0m: %s(%s)%n", call.getName(), call.getArgumentsJson());
-
-                if ("task_completed".equals(call.getName())) {
-                    try {
-                        JsonNode input = OBJECT_MAPPER.readTree(
-                                call.getArgumentsJson() == null || call.getArgumentsJson().isBlank()
-                                        ? "{}" : call.getArgumentsJson());
-                        JsonNode res = input.get("result");
-                        if (res != null && res.isTextual()) {
-                            return res.asText();
-                        }
-                        return "Task completed.";
-                    } catch (Exception e) {
-                        return "Error parsing task_completed: " + e.getMessage();
-                    }
-                }
-
-                String toolResult = null;
-                Exception toolError = null;
-                boolean toolFound = false;
-
-                for (ToolDefinition tool : tools) {
-                    if (tool.getName().equals(call.getName())) {
-                        try {
-                            toolResult = invokeTool(tool, call.getArgumentsJson());
-                            System.out.printf("\u001b[92m（子）结果\u001b[0m: %s%n", toolResult);
-                        } catch (Exception e) {
-                            toolError = e;
-                            System.out.printf("\u001b[91m（子）错误\u001b[0m: %s%n", e.getMessage());
-                            e.printStackTrace();
-                        }
-                        toolFound = true;
-                        break;
-                    }
-                }
-
-                if (!toolFound) {
-                    toolError = new Exception("工具 '" + call.getName() + "' 没有找到");
-                    System.out.printf("\u001b[91m（子）错误\u001b[0m: %s%n", toolError.getMessage());
-                }
-
-                toolResults.add(LlmMessage.tool(call.getId(),
-                        toolError != null ? "错误: " + toolError.getMessage() : toolResult));
-            }
-
-            if (!hasToolUse) {
-                // 没有工具调用：文本回复即任务结果
-                warnIfTruncated(response);
-                return message.getText() == null ? "" : message.getText();
-            }
-            messageParams.addAll(toolResults);
-        }
-    }
-
     /**
-     * 执行一次独立任务循环，并把每次 LLM 调用的 token 用量交给回调。
+     * 程序化驱动一次主循环：把 prompt 交给模型，工具调用循环执行到没有调用为止，
+     * 返回最终文本回复。
      *
-     * <p>内核不感知具体调用方（子智能体、定时任务等）：需要聚合统计的上层自行传入回调，
-     * 不需要时用 {@link #runTask(String)} 即可。返回值语义与 runTask 相同。
+     * <p>与交互式 {@link #run()} 走同一条主干道（chatMessage → executeToolCalls），
+     * 上下文、能力钩子、会话落盘、输出呈现完全一致。调用方（如 cron 能力在宿主空闲时
+     * 投递定时任务）只给一条提示词，不感知循环内部结构。
+     *
+     * <p>注意：子代理（独立上下文 + task_completed 收工契约）不使用本方法，
+     * 见 capability/subagent/SubAgentRunner——子代理机制不属于内核。
+     * 迭代上限 SUBTASK_MAX_ITERATIONS 是硬闸：防止被程序驱动的循环无限执行。
      */
-    public String runTask(String prompt, java.util.function.Consumer<com.hoppinzq.agent.session.TokenUsage> usageConsumer) {
-        messageParams.add(LlmMessage.user(prompt));
-
+    public String runTask(String prompt) {
+        appendMessage(LlmMessage.user(prompt));
+        int iterations = 0;
         while (true) {
+            if (++iterations > SUBTASK_MAX_ITERATIONS) {
+                return "Error: 已达单次任务最大迭代轮次 " + SUBTASK_MAX_ITERATIONS
+                        + "，任务终止。请把任务拆解得更小，或分多次委派。";
+            }
             LlmResponse response;
             try {
                 response = chatMessage(messageParams);
@@ -480,69 +413,19 @@ public class ZQAgent {
             if (message == null) {
                 return "Error: 响应中没有消息";
             }
-            messageParams.add(message);
-            if (usageConsumer != null && response.getUsage() != null) {
-                usageConsumer.accept(response.getUsage());
-            }
+            appendMessage(message);
+            recordUsageIfNeeded(response);
 
-            List<LlmMessage> toolResults = new ArrayList<>();
-            boolean hasToolUse = false;
-
-            if (message.getText() != null && !message.getText().isBlank()) {
-                System.out.printf("[94m（子）AI[0m: %s%n", message.getText());
-            }
-            for (LlmMessage.ToolCall call : message.getToolCalls()) {
-                hasToolUse = true;
-                System.out.printf("[96m（子）工具[0m: %s(%s)%n", call.getName(), call.getArgumentsJson());
-
-                if ("task_completed".equals(call.getName())) {
-                    try {
-                        JsonNode input = OBJECT_MAPPER.readTree(
-                                call.getArgumentsJson() == null || call.getArgumentsJson().isBlank()
-                                        ? "{}" : call.getArgumentsJson());
-                        JsonNode res = input.get("result");
-                        if (res != null && res.isTextual()) {
-                            return res.asText();
-                        }
-                        return "Task completed.";
-                    } catch (Exception e) {
-                        return "Error parsing task_completed: " + e.getMessage();
-                    }
-                }
-
-                String toolResult = null;
-                Exception toolError = null;
-                boolean toolFound = false;
-
-                for (ToolDefinition tool : tools) {
-                    if (tool.getName().equals(call.getName())) {
-                        try {
-                            toolResult = invokeTool(tool, call.getArgumentsJson());
-                            System.out.printf("[92m（子）结果[0m: %s%n", toolResult);
-                        } catch (Exception e) {
-                            toolError = e;
-                            System.out.printf("[91m（子）错误[0m: %s%n", e.getMessage());
-                            e.printStackTrace();
-                        }
-                        toolFound = true;
-                        break;
-                    }
-                }
-
-                if (!toolFound) {
-                    toolError = new Exception("工具 '" + call.getName() + "' 没有找到");
-                    System.out.printf("[91m（子）错误[0m: %s%n", toolError.getMessage());
-                }
-
-                toolResults.add(LlmMessage.tool(call.getId(),
-                        toolError != null ? "错误: " + toolError.getMessage() : toolResult));
-            }
-
-            if (!hasToolUse) {
+            List<LlmMessage> toolResults = executeToolCalls(message);
+            if (toolResults.isEmpty()) {
+                // 没有工具调用：文本回复即本轮结果（截断告警与主循环同语义）
                 warnIfTruncated(response);
                 return message.getText() == null ? "" : message.getText();
             }
             messageParams.addAll(toolResults);
+            if (sessionManager != null) {
+                sessionManager.onToolMessagesAppended(toolResults);
+            }
         }
     }
 }

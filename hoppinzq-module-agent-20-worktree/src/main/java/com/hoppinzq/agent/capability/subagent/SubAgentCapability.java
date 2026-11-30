@@ -24,9 +24,9 @@ import java.util.Map;
  * 工具定义改为 {@link #tools()} 返回的实例，工具与 {@link SubAgent} 同包后直接调用，
  * 不再经过静态类中转。
  *
- * <p>内核自带的 {@code ZQAgent.runTask/runTaskWithTokenUsage} 是子智能体的执行基座，
- * 属于内核能力，不随本能力包迁移。拔除 {@code capability/subagent/} 目录并删除装配处
- * 一行注册即可完全移除该能力。
+ * <p>子任务循环在本能力包的 {@link SubAgentRunner}（独立上下文 + task_completed 收工契约
+ * + token 用量聚合）；内核的 {@code runTask} 只是宿主主循环的程序化入口（cron 复用），
+ * 与子代理无关。拔除 {@code capability/subagent/} 目录并删除装配处一行注册即可完全移除该能力。
  *
  * @author hoppinzq
  */
@@ -52,7 +52,7 @@ public class SubAgentCapability implements Capability {
         // 原 ToolDefinition.SubAgentDefinition 静态字段整体迁入
         ToolDefinition subAgent = new ToolDefinition(
                 "sub_agent",
-                "将子任务委托给子智能体处理。子智能体拥有读取文件、写入文件、编辑文件和搜索内容等工具能力，专门用于处理具体的文件操作任务。",
+                "将子任务委托给子智能体处理。子智能体只有读取文件、写入文件、编辑文件三个工具（无搜索/命令），适合边界清晰的文件操作任务。",
                 ToolDefinition.createInputSchema(
                         Map.of("prompt", ToolDefinition.createProperty("string", "给子智能体的任务提示词，详细描述需要完成的任务")),
                         List.of("prompt")
@@ -85,7 +85,7 @@ public class SubAgentCapability implements Capability {
         return List.of(
                 "# 子智能体委托（sub_agent 能力）\n" +
                 "- sub_agent: 将复杂任务委托给子智能体处理\n" +
-                "- 子智能体只有文件操作工具（read_file, write_file, edit_file）与搜索工具，适合处理具体的文件操作任务\n" +
+                "- 子智能体只有文件操作工具（read_file, write_file, edit_file），适合边界清晰的文件操作任务\n" +
                 "- 给子智能体清晰具体的任务描述；子智能体完成任务后只返回摘要结果，不会污染主上下文\n" +
                 "- 单次任务最多 " + SubAgentConfig.MAX_ITERATIONS + " 轮工具循环");
     }

@@ -118,6 +118,11 @@ public class BackgroundManager {
 
         tasks.put(taskId, task);
 
+        // 任务表超上限时清理已完成的旧任务，防止 map 无限增长（此前 cleanupOldTasks 无调用方）
+        if (tasks.size() > BackgroundConfig.MAX_RETAINED_TASKS) {
+            cleanupOldTasks();
+        }
+
         // 提交后台任务到线程池异步执行
         executor.submit(() -> executeTask(task));
 
@@ -157,11 +162,33 @@ public class BackgroundManager {
                 processBuilder = new ProcessBuilder("bash", "-c", command);
             }
 
+            // 合并 stderr 到 stdout：单流顺序读取。原先"先读完 stdout 再读 stderr"在子进程
+            // 大量写 stderr 时会因管道缓冲区写满互相等死（前台 bash 工具已用同一方案修复）
+            processBuilder.redirectErrorStream(true);
+
             // 设置工作目录为项目根目录
             processBuilder.directory(new java.io.File(ROOT));
             Process process = processBuilder.start();
 
-            // 捕获标准输出
+            // 看门狗：静默挂起的命令不写任何输出，下方排空循环的 readLine 会一直阻塞，
+            // 后面的超时等待根本执行不到；看门狗到点强制销毁进程，readLine 因管道关闭
+            // 立即返回 EOF，排空循环自然结束。
+            java.util.concurrent.atomic.AtomicBoolean timedOut =
+                    new java.util.concurrent.atomic.AtomicBoolean(false);
+            Thread watchdog = new Thread(() -> {
+                try {
+                    if (!process.waitFor(BackgroundConfig.RUN_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
+                        timedOut.set(true);
+                        process.destroyForcibly();
+                    }
+                } catch (InterruptedException ignored) {
+                    // 进程已提前结束，看门狗无需继续
+                }
+            });
+            watchdog.setDaemon(true);
+            watchdog.start();
+
+            // 排空合并后的输出流（读到 EOF）
             StringBuilder output = new StringBuilder();
             try (BufferedReader reader = new BufferedReader(
                     new InputStreamReader(process.getInputStream(), StandardCharsets.UTF_8))) {
@@ -171,26 +198,17 @@ public class BackgroundManager {
                 }
             }
 
-            // 捕获错误输出
-            StringBuilder error = new StringBuilder();
-            try (BufferedReader reader = new BufferedReader(
-                    new InputStreamReader(process.getErrorStream(), StandardCharsets.UTF_8))) {
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    error.append(line).append("\n");
-                }
-            }
+            // 排空到 EOF 即进程已退出（自然结束或被看门狗销毁），收尾并回收看门狗线程
+            process.waitFor();
+            watchdog.interrupt();
 
-            // 等待进程完成，设置300秒超时
-            boolean finished = process.waitFor(BackgroundConfig.RUN_TIMEOUT_SECONDS, TimeUnit.SECONDS);
-
-            if (finished) {
+            if (timedOut.get()) {
+                task.setStatus("timeout");
+                task.setResult("错误: 执行超时 (" + BackgroundConfig.RUN_TIMEOUT_SECONDS + "秒)");
+                log.warn("后台任务 {} 执行超时", taskId);
+            } else {
                 int exitCode = process.exitValue();
                 String result = output.toString();
-                if (!error.toString().isEmpty()) {
-                    result += "\n错误输出:\n" + error.toString();
-                }
-
                 if (exitCode != 0) {
                     result += "\n(退出代码: " + exitCode + ")";
                 }
@@ -198,11 +216,6 @@ public class BackgroundManager {
                 task.setStatus("completed");
                 task.setResult(result.isEmpty() ? "(无输出)" : truncate(result, BackgroundConfig.MAX_RESULT_CHARS));
                 log.info("后台任务 {} 执行完成，退出代码: {}", taskId, exitCode);
-            } else {
-                task.setStatus("timeout");
-                task.setResult("错误: 执行超时 (" + BackgroundConfig.RUN_TIMEOUT_SECONDS + "秒)");
-                process.destroyForcibly();
-                log.warn("后台任务 {} 执行超时", taskId);
             }
         } catch (InterruptedException e) {
             task.setStatus("error");

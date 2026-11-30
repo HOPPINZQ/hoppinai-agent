@@ -106,17 +106,17 @@ public class ContextCompactor {
         int currentTokens = countTokens(messages);
         int threshold = CONTEXT_LIMIT;
         StringBuilder sb = new StringBuilder();
-        sb.append("\n[90m========== 当前 Token 统计 ==========[0m\n");
+        sb.append("\n\u001b[90m========== 当前 Token 统计 ==========\u001b[0m\n");
         sb.append("当前消息数: ").append(messages.size()).append('\n');
         sb.append("估算 tokens: ").append(currentTokens).append('\n');
         sb.append("压缩阈值: ").append(threshold).append('\n');
         sb.append("使用率: ").append(String.format("%.1f%%", currentTokens * 100.0 / threshold)).append('\n');
         if (currentTokens >= threshold) {
-            sb.append("[91m状态: 已超过阈值，建议执行压缩[0m\n");
+            sb.append("\u001b[91m状态: 已超过阈值，建议执行压缩\u001b[0m\n");
         } else if (currentTokens >= threshold * 0.8) {
-            sb.append("[93m状态: 接近阈值（80%），建议关注[0m\n");
+            sb.append("\u001b[93m状态: 接近阈值（80%），建议关注\u001b[0m\n");
         } else {
-            sb.append("[92m状态: 正常[0m\n");
+            sb.append("\u001b[92m状态: 正常\u001b[0m\n");
         }
         sb.append('\n');
         return sb.toString();

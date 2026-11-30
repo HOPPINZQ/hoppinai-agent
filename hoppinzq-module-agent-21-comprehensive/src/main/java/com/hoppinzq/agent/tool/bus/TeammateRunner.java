@@ -227,10 +227,10 @@ public class TeammateRunner implements Runnable {
             root.put("tool_name", tool.getName());
             // teammate 自己的名字通过包装入参传给 Tools.sendMessage
             root.put("__from", name);
-            return tool.getFunction().apply(root.toString());
+            return tool.invoke(root.toString());
         }
         Object pojo = OBJECT_MAPPER.treeToValue(input, tool.getType());
-        return tool.getFunction().apply(OBJECT_MAPPER.writeValueAsString(pojo));
+        return tool.invoke(pojo);
     }
 
     private static String extractRequestId(String content) {
@@ -245,3 +245,4 @@ public class TeammateRunner implements Runnable {
         }
     }
 }
+
