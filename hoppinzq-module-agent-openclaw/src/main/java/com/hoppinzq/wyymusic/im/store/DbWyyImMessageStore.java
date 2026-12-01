@@ -35,9 +35,10 @@ public class DbWyyImMessageStore implements WyyImMessageStore {
         if (messages == null || messages.isEmpty()) {
             return;
         }
+        // 只存「对方发来的」：history 拉回的全量里混着自己发出的消息，那些不属于收件留档
         Map<String, ImMessage> unseen = new LinkedHashMap<>();
         for (ImMessage message : messages) {
-            if (message != null) {
+            if (message != null && !message.isFromSelf()) {
                 unseen.putIfAbsent(message.dedupeKey(peerUid), message);
             }
         }

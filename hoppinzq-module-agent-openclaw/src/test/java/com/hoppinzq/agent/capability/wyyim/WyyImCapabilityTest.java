@@ -40,9 +40,11 @@ public class WyyImCapabilityTest {
         final List<ImConversation> conversations = new ArrayList<>();
         final Map<Long, List<ImMessage>> histories = new HashMap<>();
         final List<String> sent = new ArrayList<>();
+        private final InMemoryWyyImMessageStore archive;
 
         StubClient(WyyImProperties properties, InMemoryWyyImMessageStore store) {
             super(null, properties, store);
+            this.archive = store;
         }
 
         @Override
@@ -57,14 +59,17 @@ public class WyyImCapabilityTest {
 
         @Override
         public List<ImMessage> history(long selfUid, long peerUid) {
-            return histories.getOrDefault(peerUid, List.of());
+            List<ImMessage> messages = histories.getOrDefault(peerUid, List.of());
+            // 与真实网关一致：拉到的历史入库存档
+            archive.saveIncoming(peerUid, messages);
+            return messages;
         }
 
         @Override
         public boolean sendText(long userId, String text) {
             sent.add("text:" + userId + ":" + text);
             // 与真实网关一致：真正发出去的才留档
-            store.saveOutgoing(WyyImMessageStore.DIRECTION_OUT_TEXT, userId, text, null, null, false,
+            archive.saveOutgoing(WyyImMessageStore.DIRECTION_OUT_TEXT, userId, text, null, null, false,
                     SessionContextHolder.get());
             return true;
         }
@@ -72,7 +77,7 @@ public class WyyImCapabilityTest {
         @Override
         public boolean sendSong(long userId, ImSong song, String msg) {
             sent.add("song:" + userId + ":" + song.getId());
-            store.saveOutgoing(WyyImMessageStore.DIRECTION_OUT_SONG, userId, msg, song.getId(), song.getName(),
+            archive.saveOutgoing(WyyImMessageStore.DIRECTION_OUT_SONG, userId, msg, song.getId(), song.getName(),
                     false, SessionContextHolder.get());
             return true;
         }

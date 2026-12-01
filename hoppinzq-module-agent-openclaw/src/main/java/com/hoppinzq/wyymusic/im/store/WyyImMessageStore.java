@@ -25,7 +25,11 @@ public interface WyyImMessageStore {
     String STATUS_SENT = "sent";
     String STATUS_DRY_RUN = "dry_run";
 
-    /** 收到的私信入库（按 msg_key 幂等：同一条消息重复拉取不会重复入库，也不会改动已有状态） */
+    /**
+     * 收到的私信入库（按 msg_key 幂等：同一条消息重复拉取不会重复入库，也不会改动已有状态）。
+     * <p>history 拉回的全量里混着自己发出的消息——那些不属于收件留档，实现应跳过
+     * （{@code fromSelf=true} 的不入库；自己发出的留档由发送路径负责）。
+     */
     void saveIncoming(long peerUid, List<ImMessage> messages);
 
     /** 发出的回复入库 */

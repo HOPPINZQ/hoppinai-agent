@@ -53,6 +53,9 @@ public class InMemoryWyyImMessageStore implements WyyImMessageStore {
             throw new IllegalStateException("database down");
         }
         for (ImMessage message : messages) {
+            if (message.isFromSelf()) {
+                continue; // 只存「对方发来的」，与 PostgreSQL 实现一致
+            }
             String key = message.dedupeKey(peerUid);
             if (find(key) != null) {
                 continue;

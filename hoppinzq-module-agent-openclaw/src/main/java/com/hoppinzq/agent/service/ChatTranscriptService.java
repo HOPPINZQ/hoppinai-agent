@@ -124,11 +124,12 @@ public class ChatTranscriptService {
      * 库里的行 -> LLM 上下文。
      * <ul>
      *   <li>user 行 -> user 消息；</li>
-     *   <li>assistant 行 -> 拆出正文与工具调用标记，重建成「assistant(文本 + toolCalls) + 每个调用对应的
-     *       tool 结果」。SSE 的一行里可能含多步调用，这里合并成一条 assistant 消息带多个 toolCalls，
-     *       再依次跟上各调用的结果——对 OpenAI / Anthropic 两种协议都是合法序列。</li>
+     *   <li>assistant 行 -> 一条 assistant 消息（全部正文 + 全部唯一工具调用），随后按调用顺序各跟一条
+     *       结果消息。SSE 的一行里可能含多步调用（且同一调用有 calling/success 两条标记，按 id 去重、
+     *       结果取最后一次非空）。「正文 + 调用」同在一条 assistant 里对 OpenAI / Anthropic 两种协议
+     *       都合法，语义与原对话等价（模型看到自己说过什么、调了什么、结果是什么）。</li>
      *   <li>标记 id 以 {@code react_} 开头的是 ReAct 文本协议的动作，它在上下文里是 Observation 文本
-     *       而不是 role=tool 消息，恢复时还原成 user 消息。</li>
+     *       （user 消息）而不是 role=tool 消息，恢复时还原成原形态。</li>
      * </ul>
      * 只有标记、没有结果的调用（那一轮被中断）补一条占位结果，保证序列对协议仍然合法。
      */
@@ -151,7 +152,7 @@ public class ChatTranscriptService {
 
     private static void appendAssistant(List<LlmMessage> out, String content) {
         StringBuilder text = new StringBuilder();
-        // 同一个工具在 SSE 里会有 calling / success 两条标记，按 id 去重
+        // 同一个调用在 SSE 里会有 calling / success 两条标记，按 id 去重，结果取最后一次非空
         Map<String, LlmMessage.ToolCall> calls = new LinkedHashMap<>();
         Map<String, String> results = new HashMap<>();
         for (Object part : ChatToolMarker.split(content)) {

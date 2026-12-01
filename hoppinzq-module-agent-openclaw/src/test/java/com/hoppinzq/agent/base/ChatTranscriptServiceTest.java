@@ -44,17 +44,19 @@ public class ChatTranscriptServiceTest {
         assertTrue(assistant.contains("\"tool_result\":\"没有需要回复的私信\""));
         assertFalse(assistant.startsWith("\n"), "不应以空行开头");
 
-        // 恢复方向：assistant 行 + 前面的 user 行 -> 完整的 LLM 往返
+        // 恢复方向：assistant 行 + 前面的 user 行 -> 完整的 LLM 往返。
+        // 一行 assistant 还原为「一条 assistant（全部正文 + 唯一调用）+ 该调用的结果」——
+        // 与原对话的「assistant / tool / assistant」三条在协议上都合法、语义等价。
         List<LlmMessage> restored = ChatTranscriptService.restoreMessages(List.of(
                 row("user", "帮我看看私信"),
                 row("assistant", assistant)));
-        assertEquals(4, restored.size(), "user / assistant(toolCalls) / tool / assistant");
+        assertEquals(3, restored.size(), "user / assistant(正文+toolCalls) / tool");
         assertEquals("帮我看看私信", restored.get(0).getText());
         assertEquals(1, restored.get(1).getToolCalls().size());
         assertEquals("wyy_im_pending", restored.get(1).getToolCalls().get(0).getName());
+        assertTrue(restored.get(1).getText().contains("本轮无需回复"), "两段模型文本都在正文里");
         assertTrue(restored.get(2).isTool());
         assertEquals("没有需要回复的私信", restored.get(2).getText());
-        assertEquals("本轮无需回复", restored.get(3).getText());
     }
 
     @Test
