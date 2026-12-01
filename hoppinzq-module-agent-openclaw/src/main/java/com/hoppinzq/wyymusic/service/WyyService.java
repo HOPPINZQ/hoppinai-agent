@@ -176,11 +176,13 @@ public class WyyService {
     }
 
     public ObjectNode loginQrCreate(String key,Boolean qrimg) {
-        return execute(api.loginQrCreate(key,qrimg));
+        // timestamp 打破 API 服务的 2 分钟 URL 缓存：同一 key 的 create 可能被多次调用
+        return execute(api.loginQrCreate(key,qrimg,System.currentTimeMillis()));
     }
 
+    /** 轮询扫码状态。timestamp 必传：否则相同 URL 的 801 响应会被 API 服务缓存 2 分钟，扫了码也看不到变化 */
     public ObjectNode loginQrCheck(String key) {
-        return execute(api.loginQrCheck(key));
+        return execute(api.loginQrCheck(key,System.currentTimeMillis()));
     }
 
     public ObjectNode getRecommendResource() {

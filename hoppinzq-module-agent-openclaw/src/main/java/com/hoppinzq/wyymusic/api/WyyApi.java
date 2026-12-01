@@ -124,7 +124,8 @@ public interface WyyApi {
      * @return 二维码信息
      */
     @GET("/login/qr/create")
-    Single<ObjectNode> loginQrCreate(@Query("key") String key, @Query("qrimg") Boolean qrimg);
+    Single<ObjectNode> loginQrCreate(@Query("key") String key, @Query("qrimg") Boolean qrimg,
+                                     @Query("timestamp") long timestamp);
     
     /**
      * 二维码检测扫码状态接口
@@ -132,7 +133,8 @@ public interface WyyApi {
      * @return 扫码状态，800为二维码过期，801为等待扫码，802为待确认，803为授权登录成功
      */
     @GET("/login/qr/check")
-    Single<ObjectNode> loginQrCheck(@Query("key") String key);
+    Single<ObjectNode> loginQrCheck(@Query("key") String key,
+                                    @Query("timestamp") long timestamp);
     
 
     /**
