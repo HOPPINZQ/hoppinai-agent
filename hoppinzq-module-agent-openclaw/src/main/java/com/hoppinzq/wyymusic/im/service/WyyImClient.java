@@ -47,6 +47,11 @@ public class WyyImClient {
 
     // ============================== 账号 ==============================
 
+    /** 登录态变更（扫码登录换号）后调用：丢弃缓存的 uid，下次使用时按新 cookie 重新解析 */
+    public void resetLogin() {
+        this.selfUid = null;
+    }
+
     /**
      * 解析当前登录账号的 uid。优先 /user/account，兜底 /login/status。
      */

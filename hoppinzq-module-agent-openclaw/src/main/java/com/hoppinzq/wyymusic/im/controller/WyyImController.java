@@ -4,9 +4,12 @@ import com.hoppinzq.wyymusic.im.WyyImProperties;
 import com.hoppinzq.wyymusic.im.model.ImConversation;
 import com.hoppinzq.wyymusic.im.model.ImMessage;
 import com.hoppinzq.wyymusic.im.model.ImRunResult;
+import com.hoppinzq.wyymusic.im.service.WyyImClient;
 import com.hoppinzq.wyymusic.im.service.WyyImService;
 import com.hoppinzq.wyymusic.im.store.WyyImMessage;
 import com.hoppinzq.wyymusic.im.store.WyyImMessageStore;
+import com.hoppinzq.wyymusic.im.store.WyySettingStore;
+import com.hoppinzq.wyymusic.service.WyyService;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -33,12 +36,80 @@ public class WyyImController {
     private final WyyImService wyyImService;
     private final WyyImProperties properties;
     private final WyyImMessageStore messageStore;
+    private final WyyService wyyService;
+    private final WyyImClient wyyImClient;
+    private final WyySettingStore settingStore;
 
     public WyyImController(WyyImService wyyImService, WyyImProperties properties,
-                           WyyImMessageStore messageStore) {
+                           WyyImMessageStore messageStore, WyyService wyyService,
+                           WyyImClient wyyImClient, WyySettingStore settingStore) {
         this.wyyImService = wyyImService;
         this.properties = properties;
         this.messageStore = messageStore;
+        this.wyyService = wyyService;
+        this.wyyImClient = wyyImClient;
+        this.settingStore = settingStore;
+    }
+
+    /**
+     * 扫码登录第一步：生成登录二维码。
+     *
+     * @return key（轮询 check 用）与 qrimg（base64 dataURL，前端直接 &lt;img&gt; 展示）
+     */
+    @GetMapping("/login/qr")
+    public Map<String, Object> loginQr() {
+        com.fasterxml.jackson.databind.node.ObjectNode keyRoot = wyyService.loginQrKey();
+        String key = firstText(keyRoot, "data", "unikey");
+        com.fasterxml.jackson.databind.node.ObjectNode qrRoot = wyyService.loginQrCreate(key, true);
+        String qrimg = firstText(qrRoot, "data", "qrimg");
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("key", key);
+        result.put("qrimg", qrimg);
+        return result;
+    }
+
+    /**
+     * 扫码登录第二步：轮询扫码状态。
+     * <p>code 语义（NeteaseCloudMusicApi）：800 二维码过期，801 等待扫码，802 已扫码待确认，
+     * 803 授权成功（响应携带 cookie）。803 时自动应用 cookie：更新 WyyService（立即生效）、
+     * 重置 WyyImClient 的账号缓存、写回 properties 并持久化到 wyy_setting（重启后仍有效）。
+     */
+    @GetMapping("/login/check")
+    public Map<String, Object> loginCheck(@RequestParam("key") String key) {
+        com.fasterxml.jackson.databind.node.ObjectNode root = wyyService.loginQrCheck(key);
+        int code = root.path("code").asInt(root.path("data").path("code").asInt(0));
+        String message = root.path("message").asText(root.path("data").path("message").asText(""));
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("code", code);
+        result.put("message", message);
+        if (code == 803) {
+            String cookie = root.path("cookie").asText(root.path("data").path("cookie").asText(""));
+            if (cookie.isBlank()) {
+                result.put("applied", false);
+                result.put("message", message + "（响应中未携带 cookie，请检查 API 服务版本）");
+                return result;
+            }
+            applyCookie(cookie);
+            result.put("applied", true);
+        }
+        return result;
+    }
+
+    /** 应用扫码得到的 cookie：运行时立即生效 + 持久化（重启后不用重新扫码） */
+    private void applyCookie(String cookie) {
+        wyyService.setCookie(cookie);
+        wyyImClient.resetLogin();
+        properties.setCookie(cookie);
+        settingStore.put(WyySettingStore.KEY_COOKIE, cookie);
+    }
+
+    /** 从响应节点取字段：先看 data 包装层，再兜底顶层（NeteaseCloudMusicApi 新旧版本结构不同） */
+    private static String firstText(com.fasterxml.jackson.databind.node.ObjectNode root, String container, String field) {
+        com.fasterxml.jackson.databind.JsonNode viaData = root.path(container).path(field);
+        if (!viaData.isMissingNode() && !viaData.asText().isBlank()) {
+            return viaData.asText();
+        }
+        return root.path(field).asText(null);
     }
 
     /**

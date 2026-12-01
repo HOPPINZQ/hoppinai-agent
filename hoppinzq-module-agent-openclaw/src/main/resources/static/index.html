@@ -185,6 +185,20 @@
   <!-- ==================== 网易云私信 ==================== -->
   <section id="im-view" class="view">
     <div class="card">
+      <h2>扫码登录</h2>
+      <div id="qr-idle" style="display:flex;align-items:center;gap:10px">
+        <span class="muted">未登录 / 需要换号时使用，登录成功后 cookie 自动生效并持久化：</span>
+        <button class="btn" id="qr-start">📱 生成登录二维码</button>
+      </div>
+      <div id="qr-active" style="display:none;align-items:center;gap:18px">
+        <img id="qr-img" alt="二维码" style="width:172px;height:172px;border-radius:10px;background:#fff;padding:6px">
+        <div>
+          <div id="qr-status" class="muted">等待扫码…</div>
+          <button class="btn" id="qr-cancel" style="margin-top:10px">取消</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
       <h2>机器人状态</h2>
       <div class="kv" id="im-status">加载中…</div>
       <div id="im-actions">
@@ -534,6 +548,61 @@ $('im-reply-btn').addEventListener('click', async () => {
     btn.disabled = false; btn.textContent = '▶ 手动执行一轮 agent 回复';
   }
 });
+
+/* ==================== 扫码登录 ==================== */
+let qrTimer = null;
+const QR_STATUS_TEXT = {
+  800: '二维码已过期，请重新生成',
+  801: '等待扫码…（打开网易云 APP 扫一扫）',
+  802: '已扫码，请在手机上确认登录',
+  803: '✓ 登录成功，cookie 已生效并持久化'
+};
+
+$('qr-start').addEventListener('click', startQrLogin);
+$('qr-cancel').addEventListener('click', stopQrLogin);
+
+async function startQrLogin() {
+  const btn = $('qr-start');
+  btn.disabled = true;
+  try {
+    const res = await fetch('/wyy/im/login/qr');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const { key, qrimg } = await res.json();
+    if (!qrimg) throw new Error('API 未返回二维码图');
+    $('qr-idle').style.display = 'none';
+    $('qr-active').style.display = 'flex';
+    $('qr-img').src = qrimg;
+    $('qr-status').textContent = QR_STATUS_TEXT[801];
+    clearInterval(qrTimer);
+    qrTimer = setInterval(async () => {
+      try {
+        const r = await fetch('/wyy/im/login/check?key=' + encodeURIComponent(key));
+        const s = await r.json();
+        $('qr-status').textContent = QR_STATUS_TEXT[s.code] || (s.message || ('状态 ' + s.code));
+        if (s.code === 803) {
+          stopQrLogin(1200);
+          loadImStatus();
+        } else if (s.code === 800) {
+          stopQrLogin(1500);
+        }
+      } catch (e) { /* 单次轮询失败忽略，下轮再试 */ }
+    }, 2000);
+  } catch (e) {
+    alert('生成二维码失败: ' + e.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+/** 结束轮询并回到初始态；delayMs>0 时让用户看到最终状态再切换 */
+function stopQrLogin(delayMs) {
+  clearInterval(qrTimer);
+  qrTimer = null;
+  setTimeout(() => {
+    $('qr-active').style.display = 'none';
+    $('qr-idle').style.display = 'flex';
+  }, delayMs || 0);
+}
 
 /* ==================== 初始化 ==================== */
 loadHistoryInto($('chat-log'), sid());

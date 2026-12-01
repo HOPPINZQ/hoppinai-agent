@@ -9,11 +9,18 @@ import java.util.Objects;
 
 public class AuthenticationInterceptor implements Interceptor {
 
-    private final String cookie;
+    /** cookie 可变：页面扫码登录拿到新 cookie 后原地更新，所有在途/后续请求立即生效 */
+    private volatile String cookie;
 
     AuthenticationInterceptor(String cookie) {
         Objects.requireNonNull(cookie, "cookie不为空");
         this.cookie = cookie;
+    }
+
+    /** 运行时更新 cookie（扫码登录成功后调用） */
+    void updateCookie(String newCookie) {
+        Objects.requireNonNull(newCookie, "cookie不为空");
+        this.cookie = newCookie;
     }
 
     /**

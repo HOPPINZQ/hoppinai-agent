@@ -66,3 +66,13 @@ COMMENT ON COLUMN wyy_im_message.dry_run IS '是否演练模式（只记录、�
 COMMENT ON COLUMN wyy_im_message.session_id IS 'out 有效：产生这条回复的 agent 会话 id';
 
 CREATE INDEX IF NOT EXISTS idx_wyy_im_message_peer ON wyy_im_message (peer_uid, msg_time);
+
+-- 运行时可变配置（扫码登录拿到的 cookie 等）：yml 是启动期静态值，扫码在运行时产生新值，
+-- 必须落库才能在重启后继续生效
+CREATE TABLE IF NOT EXISTS wyy_setting (
+    skey       varchar(100) PRIMARY KEY,
+    svalue     text,
+    updated_at timestamp DEFAULT CURRENT_TIMESTAMP
+);
+
+COMMENT ON TABLE wyy_setting IS '网易云私信运行时配置（扫码登录的 cookie 等）';

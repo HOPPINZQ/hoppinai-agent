@@ -33,6 +33,8 @@ public class WyyService {
 
     private final WyyApi api;
     private final ExecutorService executorService;
+    /** 持有拦截器引用：扫码登录拿到新 cookie 时原地更新，无需重建 retrofit 实例 */
+    private final AuthenticationInterceptor authInterceptor;
 
     public WyyService(final String cookie) {
         this(cookie, BASE_URL, DEFAULT_TIMEOUT);
@@ -48,11 +50,25 @@ public class WyyService {
 
     public WyyService(final String cookie, final String baseUrl, final Duration timeout) {
         ObjectMapper mapper = defaultObjectMapper();
-        OkHttpClient client = defaultClient(cookie, timeout);
+        // 拦截器由本类持有：扫码登录拿到新 cookie 后 setCookie 原地更新，无需重建 retrofit 实例。
+        // cookie 允许为空串（未登录状态）：登录态接口不依赖 cookie
+        this.authInterceptor = new AuthenticationInterceptor(cookie == null ? "" : cookie);
+        OkHttpClient client = new OkHttpClient.Builder()
+                .addInterceptor(authInterceptor)
+                .connectionPool(new ConnectionPool(5, 1, TimeUnit.SECONDS))
+                .readTimeout(timeout.toMillis(), TimeUnit.MILLISECONDS)
+                .build();
         Retrofit retrofit = defaultRetrofit(client, mapper, baseUrl);
 
         this.api = retrofit.create(WyyApi.class);
         this.executorService = client.dispatcher().executorService();
+    }
+
+    /**
+     * 运行时更新 cookie（页面扫码登录成功后调用）：立即对全部后续请求生效。
+     */
+    public void setCookie(String newCookie) {
+        authInterceptor.updateCookie(newCookie);
     }
 
     public static <T> T execute(Single<T> apiCall) {
