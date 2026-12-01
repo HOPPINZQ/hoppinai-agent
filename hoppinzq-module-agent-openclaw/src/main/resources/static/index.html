@@ -107,6 +107,7 @@
     transition: border-color .15s, color .15s;
   }
   .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.primary { border-color: var(--accent); color: var(--accent); background: #1a2740; }
   .btn.danger:hover { border-color: var(--err); color: var(--err); }
   .session-item { padding: 10px 14px; cursor: pointer; border-bottom: 1px solid var(--line); }
   .session-item:hover, .session-item.active { background: var(--panel2); }
@@ -193,8 +194,11 @@
       <div id="qr-active" style="display:none;align-items:center;gap:18px">
         <img id="qr-img" alt="二维码" style="width:172px;height:172px;border-radius:10px;background:#fff;padding:6px">
         <div>
-          <div id="qr-status" class="muted">等待扫码…</div>
-          <button class="btn" id="qr-cancel" style="margin-top:10px">取消</button>
+          <div id="qr-status" class="muted">正在生成二维码…</div>
+          <div style="margin-top:10px;display:flex;gap:8px">
+            <button class="btn" id="qr-refresh">🔄 刷新二维码</button>
+            <button class="btn" id="qr-cancel">取消</button>
+          </div>
         </div>
       </div>
     </div>
@@ -552,56 +556,63 @@ $('im-reply-btn').addEventListener('click', async () => {
 /* ==================== 扫码登录 ==================== */
 let qrTimer = null;
 const QR_STATUS_TEXT = {
-  800: '二维码已过期，请重新生成',
+  800: '二维码已过期，点击「刷新二维码」换一张',
   801: '等待扫码…（打开网易云 APP 扫一扫）',
   802: '已扫码，请在手机上确认登录',
   803: '✓ 登录成功，cookie 已生效并持久化'
 };
 
 $('qr-start').addEventListener('click', startQrLogin);
-$('qr-cancel').addEventListener('click', stopQrLogin);
+$('qr-refresh').addEventListener('click', () => { $('qr-status').classList.remove('expired'); newQr(); });
+$('qr-cancel').addEventListener('click', () => { clearInterval(qrTimer); qrTimer = null; backToIdle(); });
 
+/** 点「生成」进入扫码视图并出码 */
 async function startQrLogin() {
-  const btn = $('qr-start');
-  btn.disabled = true;
+  $('qr-idle').style.display = 'none';
+  $('qr-active').style.display = 'flex';
+  $('qr-refresh').classList.remove('primary');
+  await newQr();
+}
+
+/** 生成新二维码并启动状态轮询（刷新按钮复用同一条路） */
+async function newQr() {
+  clearInterval(qrTimer);
+  qrTimer = null;
+  $('qr-status').textContent = '正在生成二维码…';
   try {
     const res = await fetch('/wyy/im/login/qr');
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const { key, qrimg } = await res.json();
     if (!qrimg) throw new Error('API 未返回二维码图');
-    $('qr-idle').style.display = 'none';
-    $('qr-active').style.display = 'flex';
     $('qr-img').src = qrimg;
     $('qr-status').textContent = QR_STATUS_TEXT[801];
-    clearInterval(qrTimer);
     qrTimer = setInterval(async () => {
       try {
         const r = await fetch('/wyy/im/login/check?key=' + encodeURIComponent(key));
         const s = await r.json();
         $('qr-status').textContent = QR_STATUS_TEXT[s.code] || (s.message || ('状态 ' + s.code));
         if (s.code === 803) {
-          stopQrLogin(1200);
+          clearInterval(qrTimer); qrTimer = null;
           loadImStatus();
+          setTimeout(backToIdle, 1500); // 让用户看到成功提示再收起
         } else if (s.code === 800) {
-          stopQrLogin(1500);
+          // 过期：停轮询、高亮刷新按钮，等用户手动换新码（不自动刷，避免挂机空转打接口）
+          clearInterval(qrTimer); qrTimer = null;
+          $('qr-refresh').classList.add('primary');
         }
       } catch (e) { /* 单次轮询失败忽略，下轮再试 */ }
     }, 2000);
   } catch (e) {
-    alert('生成二维码失败: ' + e.message);
-  } finally {
-    btn.disabled = false;
+    $('qr-status').textContent = '生成失败: ' + e.message + '（可点刷新重试）';
+    $('qr-refresh').classList.add('primary');
   }
 }
 
-/** 结束轮询并回到初始态；delayMs>0 时让用户看到最终状态再切换 */
-function stopQrLogin(delayMs) {
-  clearInterval(qrTimer);
-  qrTimer = null;
-  setTimeout(() => {
-    $('qr-active').style.display = 'none';
-    $('qr-idle').style.display = 'flex';
-  }, delayMs || 0);
+/** 结束扫码，回到初始态 */
+function backToIdle() {
+  $('qr-active').style.display = 'none';
+  $('qr-idle').style.display = 'flex';
+  $('qr-refresh').classList.remove('primary');
 }
 
 /* ==================== 初始化 ==================== */
