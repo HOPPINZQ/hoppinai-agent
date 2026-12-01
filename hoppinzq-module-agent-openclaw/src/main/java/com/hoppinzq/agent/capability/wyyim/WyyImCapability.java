@@ -12,6 +12,7 @@ import com.hoppinzq.wyymusic.im.model.ImMessage;
 import com.hoppinzq.wyymusic.im.model.ImRunResult;
 import com.hoppinzq.wyymusic.im.model.ImSong;
 import com.hoppinzq.wyymusic.im.service.WyyImClient;
+import com.hoppinzq.wyymusic.im.service.WyyBotDetector;
 import com.hoppinzq.wyymusic.im.service.WyyImService;
 import com.hoppinzq.wyymusic.im.store.WyyImMessageStore;
 import lombok.extern.slf4j.Slf4j;
@@ -24,7 +25,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -764,21 +764,7 @@ public class WyyImCapability implements Capability {
     }
 
     private boolean isBot(ImConversation conversation) {
-        List<Long> botIds = properties.getBotUserIds();
-        if (botIds != null && botIds.contains(conversation.getUserId())) {
-            return true;
-        }
-        String nickname = conversation.getNickname();
-        List<String> keywords = properties.getBotNicknameKeywords();
-        if (nickname != null && keywords != null) {
-            String lower = nickname.toLowerCase(Locale.ROOT);
-            for (String keyword : keywords) {
-                if (!isBlank(keyword) && lower.contains(keyword.toLowerCase(Locale.ROOT))) {
-                    return true;
-                }
-            }
-        }
-        return false;
+        return WyyBotDetector.isBot(conversation, properties);
     }
 
     private static int clamp(Integer value, int defaultValue, int min, int max) {

@@ -14,7 +14,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.locks.ReentrantLock;
 
@@ -260,21 +259,7 @@ public class WyyImService {
     // ============================== 内部工具 ==============================
 
     private boolean isBot(ImConversation conversation) {
-        List<Long> botIds = properties.getBotUserIds();
-        if (botIds != null && botIds.contains(conversation.getUserId())) {
-            return true;
-        }
-        String nickname = conversation.getNickname();
-        List<String> keywords = properties.getBotNicknameKeywords();
-        if (nickname != null && keywords != null) {
-            String lower = nickname.toLowerCase(Locale.ROOT);
-            for (String keyword : keywords) {
-                if (!isBlank(keyword) && lower.contains(keyword.toLowerCase(Locale.ROOT))) {
-                    return true;
-                }
-            }
-        }
-        return false;
+        return WyyBotDetector.isBot(conversation, properties);
     }
 
     /** 去重键的公式只有一处定义：{@link ImMessage#dedupeKey(long)}（入库与查重必须一致） */

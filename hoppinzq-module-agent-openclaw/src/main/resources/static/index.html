@@ -146,7 +146,18 @@
   .tag.replied, .tag.sent { color: var(--ok); }
   .tag.pending, .tag.dry_run { color: var(--warn); }
   .tag.skipped, .tag.expired { color: var(--dim); }
+  .tag.bot { background: #3d2522; color: #ff9b7a; }
   .muted { color: var(--dim); }
+  .im-msg { display: flex; flex-direction: column; max-width: 72%; }
+  .im-msg.self { align-self: flex-end; align-items: flex-end; }
+  .im-msg .bubble {
+    background: var(--panel2); border-radius: 10px; padding: 8px 12px;
+    white-space: pre-wrap; word-break: break-word; font-size: 13px; line-height: 1.5;
+  }
+  .im-msg.self .bubble { background: #2b4a80; }
+  .im-msg .time { color: var(--dim); font-size: 11px; margin-top: 3px; }
+  .avatar-s { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
+  .cover-s { width: 42px; height: 42px; border-radius: 6px; object-fit: cover; }
 </style>
 </head>
 <body>
@@ -210,6 +221,36 @@
         <span class="muted">会真实发送私信；dry-run 开启时仅演练</span>
       </div>
       <div id="im-reply-result"></div>
+    </div>
+    <div class="card">
+      <h2>实时私信 <span class="muted">（含机器人辨别）</span></h2>
+      <div id="chat-query" style="display:flex;gap:10px;align-items:center">
+        uid <input id="chat-uid" placeholder="对方用户 id">
+        <button class="btn" id="chat-load">加载对话</button>
+        <span id="chat-peer" class="muted"></span>
+      </div>
+      <div id="chat-msgs" style="max-height:360px;overflow-y:auto;margin-top:12px;display:flex;flex-direction:column;gap:10px"></div>
+      <div id="chat-send-row" style="display:none;margin-top:12px;gap:10px">
+        <input id="chat-send-text" style="flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:8px 12px;border-radius:8px;font-size:13px" placeholder="回复内容…">
+        <button class="btn" id="chat-send-btn">发送私信</button>
+        <span class="muted" style="font-size:11px">真实发送（自动留档）</span>
+      </div>
+    </div>
+    <div class="card">
+      <h2>粉丝</h2>
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px">
+        <input id="fl-uid" placeholder="uid（空 = 当前登录账号）" style="flex:1">
+        <button class="btn" id="fl-load">加载粉丝</button>
+      </div>
+      <div id="fl-table"></div>
+    </div>
+    <div class="card">
+      <h2>歌单</h2>
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px">
+        <input id="pl-uid" placeholder="uid（空 = 当前登录账号）" style="flex:1">
+        <button class="btn" id="pl-load">加载歌单</button>
+      </div>
+      <div id="pl-table"></div>
     </div>
     <div class="card">
       <h2>私信留档（wyy_im_message）</h2>
@@ -326,6 +367,11 @@ function buildToolCard(call) {
 
 function jsonStr(v) { return typeof v === 'string' ? v : JSON.stringify(v, null, 1); }
 function scrollBottom() { const log = $('chat-log'); log.scrollTop = log.scrollHeight; }
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, (ch) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[ch]));
+}
 
 /** 从 chat_message 行列表恢复渲染（历史回看 / 重进会话） */
 async function loadHistoryInto(container, sessionId) {
@@ -500,7 +546,7 @@ async function loadImStatus() {
   const s = await sRes.json();
   let account = null;
   if (aRes && aRes.ok) {
-    try { const a = await aRes.json(); if (a.loggedIn) account = a; } catch (e) { /* 忽略 */ }
+    try { const a = await aRes.json(); if (a.loggedIn) { account = a; currentUid = a.uid; } } catch (e) { /* 忽略 */ }
   }
   const dot = (on) => '<span class="dot ' + (on ? 'on' : 'off') + '"></span>';
   box.innerHTML =
@@ -581,6 +627,162 @@ $('im-reply-btn').addEventListener('click', async () => {
     btn.disabled = false; btn.textContent = '▶ 手动执行一轮 agent 回复';
   }
 });
+
+/* ==================== 实时私信（含机器人辨别）与发送 ==================== */
+let currentUid = null; // 当前登录账号 uid（loadImStatus 时更新，粉丝/歌单默认用它）
+
+$('chat-load').addEventListener('click', () => loadChat($('chat-uid').value.trim()));
+$('chat-uid').addEventListener('keydown', (e) => { if (e.key === 'Enter') loadChat($('chat-uid').value.trim()); });
+$('chat-send-btn').addEventListener('click', sendImMessage);
+$('chat-send-text').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendImMessage(); } });
+
+async function loadChat(uid) {
+  const box = $('chat-msgs');
+  $('chat-peer').textContent = '';
+  if (!uid) { box.innerHTML = '<div class="muted">输入对方 uid</div>'; return; }
+  box.innerHTML = '<div class="muted">加载中…</div>';
+  const res = await fetch('/wyy/im/chat?uid=' + encodeURIComponent(uid));
+  const data = await res.json();
+  if (!data.loggedIn) {
+    box.innerHTML = '<div class="muted">未登录或 Cookie 失效——先扫码登录</div>';
+    return;
+  }
+  const botTag = data.peerBot
+    ? '<span class="tag bot">🤖 疑似机器人（uid/昵称命中规则）</span>'
+    : '<span class="muted">（未命中机器人规则）</span>';
+  $('chat-peer').innerHTML = '对方: ' + escapeHtml(data.peerNickname || uid) + ' ' + botTag;
+  box.innerHTML = '';
+  if (!data.messages.length) {
+    box.innerHTML = '<div class="muted">没有聊天记录</div>';
+  }
+  for (const m of data.messages) {
+    box.appendChild(renderImMessage(m));
+  }
+  box.scrollTop = box.scrollHeight;
+  $('chat-send-row').style.display = 'flex';
+  $('chat-send-row').dataset.uid = uid;
+}
+
+function renderImMessage(m) {
+  const wrap = document.createElement('div');
+  wrap.className = 'im-msg ' + (m.fromSelf ? 'self' : 'peer');
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  bubble.textContent = m.text || '';
+  wrap.appendChild(bubble);
+  if (m.bot) {
+    const tag = document.createElement('span');
+    tag.className = 'tag bot';
+    tag.textContent = '🤖 ' + (m.botReason || '疑似机器人');
+    wrap.appendChild(tag);
+  }
+  const time = document.createElement('span');
+  time.className = 'time';
+  time.textContent = (m.fromSelf ? '我' : (m.senderName || '对方')) + ' · ' + (m.time || '').replace('T', ' ').slice(0, 19);
+  wrap.appendChild(time);
+  return wrap;
+}
+
+async function sendImMessage() {
+  const uid = $('chat-send-row').dataset.uid;
+  const input = $('chat-send-text');
+  const msg = input.value.trim();
+  if (!uid || !msg) return;
+  const btn = $('chat-send-btn');
+  btn.disabled = true;
+  try {
+    const res = await fetch('/wyy/im/send', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ uid: Number(uid), msg })
+    });
+    const body = await res.json();
+    if (body.success) {
+      input.value = '';
+      loadChat(uid); // 刷新对话（发出后也会进留档）
+    } else {
+      alert(body.message || '发送失败');
+    }
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+/* ==================== 粉丝 / 歌单 ==================== */
+$('fl-load').addEventListener('click', () => loadFolloweds($('fl-uid').value.trim()));
+$('pl-load').addEventListener('click', () => loadPlaylists($('pl-uid').value.trim()));
+
+async function loadFolloweds(uid) {
+  const box = $('fl-table');
+  box.innerHTML = '<div class="muted">加载中…</div>';
+  const q = (uid ? 'uid=' + encodeURIComponent(uid) + '&' : '') + 'limit=50';
+  const res = await fetch('/wyy/im/followeds?' + q);
+  const rows = await res.json();
+  if (!rows.length) { box.innerHTML = '<div class="muted">没有粉丝数据（或未登录）</div>'; return; }
+  const table = document.createElement('table');
+  table.innerHTML = '<tr><th></th><th>昵称</th><th>uid</th><th>判定</th><th></th></tr>';
+  for (const r of rows) {
+    const tr = document.createElement('tr');
+    const tdAvatar = document.createElement('td');
+    if (r.avatarUrl) {
+      const img = document.createElement('img');
+      img.className = 'avatar-s'; img.src = r.avatarUrl; img.alt = '';
+      tdAvatar.appendChild(img);
+    }
+    const tdNick = document.createElement('td');
+    tdNick.textContent = r.nickname || '';
+    const tdUid = document.createElement('td');
+    tdUid.className = 'muted'; tdUid.textContent = r.uid;
+    const tdBot = document.createElement('td');
+    tdBot.innerHTML = r.bot
+      ? '<span class="tag bot">🤖 疑似机器人</span>'
+      : '<span class="muted">正常</span>';
+    const tdAct = document.createElement('td');
+    const dmBtn = document.createElement('button');
+    dmBtn.className = 'btn'; dmBtn.textContent = '💬 私信';
+    dmBtn.addEventListener('click', () => {
+      $('chat-uid').value = r.uid;
+      loadChat(String(r.uid));
+      $('chat-msgs').scrollIntoView({ behavior: 'smooth' });
+    });
+    tdAct.appendChild(dmBtn);
+    tr.append(tdAvatar, tdNick, tdUid, tdBot, tdAct);
+    table.appendChild(tr);
+  }
+  box.innerHTML = '';
+  box.appendChild(table);
+}
+
+async function loadPlaylists(uid) {
+  const box = $('pl-table');
+  box.innerHTML = '<div class="muted">加载中…</div>';
+  const q = (uid ? 'uid=' + encodeURIComponent(uid) + '&' : '') + 'limit=30';
+  const res = await fetch('/wyy/im/playlists?' + q);
+  const rows = await res.json();
+  if (!rows.length) { box.innerHTML = '<div class="muted">没有歌单数据（或未登录）</div>'; return; }
+  const table = document.createElement('table');
+  table.innerHTML = '<tr><th></th><th>歌单</th><th>曲目</th><th>播放</th></tr>';
+  for (const r of rows) {
+    const tr = document.createElement('tr');
+    const tdCover = document.createElement('td');
+    if (r.coverImgUrl) {
+      const img = document.createElement('img');
+      img.className = 'cover-s'; img.src = r.coverImgUrl; img.alt = '';
+      tdCover.appendChild(img);
+    }
+    const tdName = document.createElement('td');
+    tdName.textContent = r.name || '';
+    const tdCount = document.createElement('td');
+    tdCount.textContent = r.trackCount ?? '';
+    const tdPlay = document.createElement('td');
+    tdPlay.className = 'muted';
+    tdPlay.textContent = r.playCount ?? '';
+    tr.append(tdCover, tdName, tdCount, tdPlay);
+    table.appendChild(tr);
+  }
+  box.innerHTML = '';
+  box.appendChild(table);
+}
 
 /* ==================== 扫码登录 ==================== */
 let qrTimer = null;

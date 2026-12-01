@@ -210,6 +210,20 @@ public class WyyService {
     }
 
     /**
+     * 获取用户的粉丝列表
+     */
+    public ObjectNode getUserFolloweds(String uid, int limit, int offset) {
+        return execute(api.getUserFolloweds(uid, limit, offset, System.currentTimeMillis()));
+    }
+
+    /**
+     * 获取用户歌单
+     */
+    public ObjectNode getUserPlaylist(String uid, int limit, int offset) {
+        return execute(api.getUserPlaylist(uid, limit, offset, System.currentTimeMillis()));
+    }
+
+    /**
      * 获取与指定用户的私信内容
      */
     public ObjectNode getMsgPrivateHistory(String uid, int limit, Long before) {

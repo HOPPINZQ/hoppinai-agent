@@ -232,10 +232,25 @@ public interface WyyApi {
      * @return 用户歌单列表
      */
     @GET("/user/playlist")
-    Single<ObjectNode> getUserPlaylist(@Query("uid") String uid, 
-                                                  @Query("limit") Integer limit, 
-                                                  @Query("offset") Integer offset);
+    Single<ObjectNode> getUserPlaylist(@Query("uid") String uid,
+                                                  @Query("limit") Integer limit,
+                                                  @Query("offset") Integer offset,
+                                                  @Query("timestamp") long timestamp);
     
+    /**
+     * 获取用户的粉丝列表
+     * @param uid 用户id
+     * @param limit 返回数量
+     * @param offset 偏移数量
+     * @param timestamp 时间戳，防止接口缓存
+     * @return 粉丝列表
+     */
+    @GET("/user/followeds")
+    Single<ObjectNode> getUserFolloweds(@Query("uid") String uid,
+                                        @Query("limit") Integer limit,
+                                        @Query("offset") Integer offset,
+                                        @Query("timestamp") long timestamp);
+
     /**
      * 歌单相关API
      */
