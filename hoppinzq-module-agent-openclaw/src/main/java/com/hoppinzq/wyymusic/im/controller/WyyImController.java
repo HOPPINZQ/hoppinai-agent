@@ -95,11 +95,13 @@ public class WyyImController {
         return result;
     }
 
-    /** 应用扫码得到的 cookie：先清洗成标准形态（去掉 Set-Cookie 属性段），运行时立即生效 + 持久化 */
-    private void applyCookie(String rawCookie) {
-        String cookie = WyySettingStore.cleanCookie(rawCookie);
-        if (cookie.isBlank()) {
-            throw new IllegalStateException("cookie 清洗后为空，请检查 API 服务返回");
+    /**
+     * 应用扫码得到的 cookie：803 回传的 Set-Cookie 原文<b>原样</b>保存与传递——
+     * API 服务以 {@code ?cookie=} 查询参数解析它（见 AuthenticationInterceptor），清洗反而破坏。
+     */
+    private void applyCookie(String cookie) {
+        if (cookie == null || cookie.isBlank()) {
+            throw new IllegalStateException("cookie 为空，请检查 API 服务返回");
         }
         wyyService.setCookie(cookie);
         wyyImClient.resetLogin();

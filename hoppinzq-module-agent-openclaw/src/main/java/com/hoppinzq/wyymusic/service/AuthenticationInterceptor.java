@@ -24,7 +24,10 @@ public class AuthenticationInterceptor implements Interceptor {
     }
 
     /**
-     * 拦截HTTP请求并添加cookie。
+     * 拦截HTTP请求并携带 cookie。
+     * <p>以 {@code ?cookie=} <b>查询参数</b>传递（NeteaseCloudMusicApi 的标准用法，见主站 wukong 页面的
+     * 可用实现），而不是 {@code Cookie:} 请求头——该 API 服务对两种方式的处理不同，
+     * 头形式会被判未登录（803 回传的 cookie 是 Set-Cookie 原文拼接，query 形式服务端自己解析）。
      *
      * @param chain 请求链，用于构建和发送请求
      * @return Response 返回处理后的响应
@@ -32,10 +35,14 @@ public class AuthenticationInterceptor implements Interceptor {
      */
     @Override
     public Response intercept(Chain chain) throws IOException {
-        Request request = chain.request()
-                .newBuilder()
-                .addHeader("Cookie", cookie)
+        if (cookie.isBlank()) {
+            // 未登录态：不带 cookie 参数（空的 cookie= 反而可能干扰 API 服务的匿名请求）
+            return chain.proceed(chain.request());
+        }
+        okhttp3.HttpUrl url = chain.request().url().newBuilder()
+                .addQueryParameter("cookie", cookie)
                 .build();
+        Request request = chain.request().newBuilder().url(url).build();
         return chain.proceed(request);
     }
 }

@@ -25,11 +25,11 @@ public class WyyImConfig {
     @Bean
     public WyyService wyyMusicApiService(WyyImProperties properties, WyySettingStore settingStore) {
         // yml 未配置 cookie 时，用上次扫码登录持久化的值（重启后不用重新扫码）。
-        // 兜底清洗：历史版本存过未清洗的 Set-Cookie 原文
+        // 存的值保持 803 回传的原文（API 服务以 ?cookie= 查询参数解析它，不清洗）
         if (isBlank(properties.getCookie())) {
             String persisted = settingStore.get(WyySettingStore.KEY_COOKIE);
             if (persisted != null && !persisted.isBlank()) {
-                properties.setCookie(WyySettingStore.cleanCookie(persisted));
+                properties.setCookie(persisted);
             }
         }
         Duration timeout = Duration.ofSeconds(Math.max(5, properties.getRequestTimeoutSeconds()));
