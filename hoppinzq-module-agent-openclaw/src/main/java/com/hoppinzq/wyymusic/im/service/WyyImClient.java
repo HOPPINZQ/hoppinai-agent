@@ -53,6 +53,38 @@ public class WyyImClient {
     }
 
     /**
+     * 当前登录账号的展示信息（uid、昵称、头像）。
+     *
+     * @return 未登录 / cookie 失效 / 接口失败时返回 null
+     */
+    public Map<String, String> accountInfo() {
+        try {
+            JsonNode account = wyyService.getUserAccount();
+            JsonNode profile = firstObject(account, "profile", "data");
+            long uid = firstLong(account, "account.id", "profile.userId", "data.account.id", "id", "userId");
+            if (uid <= 0 && profile != null) {
+                uid = firstLong(profile, "userId", "id");
+            }
+            if (uid <= 0) {
+                // cookie 失效时接口返回 301 或空 profile，视为未登录
+                return null;
+            }
+            String nickname = profile == null ? null : firstText(profile, "nickname", "nickName", "name");
+            String avatar = profile == null ? null : firstText(profile, "avatarUrl", "avatar");
+            Map<String, String> info = new LinkedHashMap<>();
+            info.put("uid", String.valueOf(uid));
+            info.put("nickname", nickname == null || nickname.isBlank() ? String.valueOf(uid) : nickname);
+            if (avatar != null && !avatar.isBlank()) {
+                info.put("avatarUrl", avatar);
+            }
+            return info;
+        } catch (Exception e) {
+            log.debug("获取账号信息失败（视为未登录）: {}", e.getMessage());
+            return null;
+        }
+    }
+
+    /**
      * 解析当前登录账号的 uid。优先 /user/account，兜底 /login/status。
      */
     public long resolveSelfUid() {

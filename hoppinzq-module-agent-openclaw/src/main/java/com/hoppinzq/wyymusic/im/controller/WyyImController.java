@@ -95,8 +95,12 @@ public class WyyImController {
         return result;
     }
 
-    /** 应用扫码得到的 cookie：运行时立即生效 + 持久化（重启后不用重新扫码） */
-    private void applyCookie(String cookie) {
+    /** 应用扫码得到的 cookie：先清洗成标准形态（去掉 Set-Cookie 属性段），运行时立即生效 + 持久化 */
+    private void applyCookie(String rawCookie) {
+        String cookie = WyySettingStore.cleanCookie(rawCookie);
+        if (cookie.isBlank()) {
+            throw new IllegalStateException("cookie 清洗后为空，请检查 API 服务返回");
+        }
         wyyService.setCookie(cookie);
         wyyImClient.resetLogin();
         properties.setCookie(cookie);
@@ -110,6 +114,21 @@ public class WyyImController {
             return viaData.asText();
         }
         return root.path(field).asText(null);
+    }
+
+    /**
+     * 当前登录的网易云账号信息（昵称、头像、uid），供控制台展示。
+     * <p>未登录 / cookie 失效 / 接口不可达时 loggedIn=false。
+     */
+    @GetMapping("/account")
+    public Map<String, Object> account() {
+        Map<String, String> info = wyyImClient.accountInfo();
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("loggedIn", info != null);
+        if (info != null) {
+            result.putAll(info);
+        }
+        return result;
     }
 
     /**

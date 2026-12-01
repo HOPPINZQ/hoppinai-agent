@@ -493,16 +493,45 @@ $('hist-del').addEventListener('click', async () => {
 /* ==================== 网易云私信 ==================== */
 async function loadImStatus() {
   const box = $('im-status');
-  const res = await fetch('/wyy/im/status');
-  const s = await res.json();
+  const [sRes, aRes] = await Promise.all([
+    fetch('/wyy/im/status'),
+    fetch('/wyy/im/account').catch(() => null)
+  ]);
+  const s = await sRes.json();
+  let account = null;
+  if (aRes && aRes.ok) {
+    try { const a = await aRes.json(); if (a.loggedIn) account = a; } catch (e) { /* 忽略 */ }
+  }
   const dot = (on) => '<span class="dot ' + (on ? 'on' : 'off') + '"></span>';
   box.innerHTML =
     '<span>' + dot(s.enabled) + '总开关 enabled</span>' +
     '<span>' + dot(s.agentAutoReply) + 'agent 模式（旧链路自动让位）</span>' +
     '<span>' + dot(s.dryRun ? false : true) + 'dry-run ' + (s.dryRun ? '开（演练，不真发）' : '关（真实发送）') + '</span>' +
     '<span>' + dot(s.cookieConfigured) + 'Cookie 已配置</span>' +
-    '<span><span class="k">轮询间隔</span>' + s.pollIntervalMs + 'ms</span>' +
-    '<span><span class="k">登录 uid</span>' + s.selfUid + '</span>';
+    '<span><span class="k">轮询间隔</span>' + s.pollIntervalMs + 'ms</span>';
+  // 当前登录账号：头像 + 昵称 + uid（DOM 构建，外部内容不进 innerHTML）
+  const accountSpan = document.createElement('span');
+  accountSpan.style.display = 'inline-flex';
+  accountSpan.style.alignItems = 'center';
+  accountSpan.style.gap = '6px';
+  if (account) {
+    if (account.avatarUrl) {
+      const img = document.createElement('img');
+      img.src = account.avatarUrl;
+      img.alt = '头像';
+      img.style.width = '24px'; img.style.height = '24px';
+      img.style.borderRadius = '50%'; img.style.objectFit = 'cover';
+      accountSpan.appendChild(img);
+    } else {
+      accountSpan.textContent = '👤 ';
+    }
+    const label = document.createElement('span');
+    label.textContent = (account.nickname || '') + '（uid=' + account.uid + '）';
+    accountSpan.appendChild(label);
+  } else {
+    accountSpan.innerHTML = '<span class="dot off"></span>未登录（可扫码登录）';
+  }
+  box.appendChild(accountSpan);
 }
 
 $('im-query-btn').addEventListener('click', loadImMessages);
