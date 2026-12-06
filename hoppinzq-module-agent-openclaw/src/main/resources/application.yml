@@ -15,15 +15,23 @@ spring:
     multipart:
       max-request-size: 1000MB               # 最大请求大小
       max-file-size: 1000MB
-  ################ mysql配置 ########################
+  ################ PostgreSQL 配置（dynamic-datasource：master / slave） ########################
   datasource:
-    url: xxxxxxxxxx
-    username: xxxxxxxx
-    password: xxxxxxxx
-    db-name: xxxxxxxx
-    driverClassName: com.mysql.cj.jdbc.Driver
-    hikari:
-      max-lifetime: 120000
+    dynamic:
+      primary: master # 默认数据源；需要走从库时在方法/类上标 @DS("slave")
+      strict: false
+      datasource:
+        master:
+          url: jdbc:postgresql://43.142.242.237:5432/main?stringtype=unspecified
+          username: postgres
+          password: "19&ZHANGQhoppin"
+        slave: # 模拟从库，可根据自己需要修改
+          lazy: true # 开启懒加载，保证启动速度
+          url: jdbc:postgresql://43.142.242.237:5432/main?stringtype=unspecified
+          username: postgres
+          password: "19&ZHANGQhoppin"
+      hikari:
+        max-lifetime: 120000
 
   #bean可以重复
   main:
@@ -74,6 +82,8 @@ wyy:
   im:
     # 是否开启私信自动回复
     enabled: ${WYY_IM_ENABLED:true}
+    # agent 模式：自动回复改由主对话 agent + wyy_im_* 工具执行（WyyImCapability，demo），旧链路自动让位
+    agent-auto-reply: ${WYY_IM_AGENT:false}
     # NeteaseCloudMusicApi 服务地址
     base-url: ${WYY_API_BASE_URL:https://hoppinzq.com:3003/}
     # 网易云登录 Cookie（必填，建议用环境变量注入，不要提交到仓库）

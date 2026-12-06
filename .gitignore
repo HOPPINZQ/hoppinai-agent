@@ -35,10 +35,10 @@ web/.next/
 web/out/
 
 # Claude AI related files
-.claude/
+#.claude/
 .agents/
 .codegraph/
-**/.claude/
+#**/.claude/
 **/.transcripts/
 **/.transcripts/*.jsonl
 
