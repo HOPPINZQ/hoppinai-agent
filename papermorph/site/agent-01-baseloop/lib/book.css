@@ -1,0 +1,13 @@
+/* The film's colours: warm paper, dark ink, one vermilion accent (the book's red stamp). --board is the ground,
+   --chalk the ink on it, --dim captions; --accent, and an old document's --paper, --paper-ink and --stamp, are read by
+   film.js. Imported by engine.css; engine.py never overwrites it. */
+@import url("fonts.css");
+:root {
+  --page: #e4d9c1; --board: #f2ead8; --panel: #e9dfc9; --edge: #d5c8ad;
+  --chalk: #26221b; --dim: #6e6456; --faint: #a4967f;
+  --task: #a33a24; --quiz: #8a6a3a; --good: #3e6b3a; --bad: #a83226;
+  --vignette: rgba(90, 70, 40, .10);
+  --rule: #d8cbb1; --track: #ddd0b6; --track-ask: #ddd0b6;
+  --bar-edge: #cfc0a3; --hover: #e3d7be; --veil: #efe6d2;
+  --accent: #b23a26; --paper: #fffaf0; --paper-ink: #2a231b; --stamp: #9c3524;
+}

@@ -1,0 +1,9 @@
+# local production material, not delivered
+tools/ffmpeg/
+books/*/review/
+books/*/music/*.ogg
+export/
+
+# source material that must stay out of the static site
+*.pdf
+books/*/pages/
