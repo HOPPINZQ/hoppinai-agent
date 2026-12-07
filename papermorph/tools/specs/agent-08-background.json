@@ -1,0 +1,95 @@
+{
+  "slug": "agent-08-background", "module": "hoppinzq-module-agent-08-background", "num": "08", "prev": "07",
+  "title": "让时间在后台走", "subtitle": "hoppinzq-module-agent-08-background  ·  Agent 08", "scale": 7,
+  "angle": "耗时的命令不该堵住对话。后台任务把命令交给守护线程，主循环先走；跑完把结果放进通知队列，下一次请求前再注入——等，但不占用对话。",
+  "lede": "Agent 08 演示片：后台线程执行耗时命令，结果自动回到对话。",
+  "alt": "暖纸舞台上的后台任务时间线：主循环继续，通知队列把结果带回。",
+  "credits": "旁白与画面依据 hoppinzq-module-agent-08-background 的源码与 README；现有两个会话都没有真正调用 background_run，第三幕因此是示例流程（后台跑 pytest、通知注入），画面明确标注「示例」。配音：Edge TTS 云希（zh-CN-YunxiNeural）。画面全部用 SVG 绘制。",
+  "words": "重点：background_run 立即返回 task_id；守护线程池异步执行；300 秒超时；通知队列；beforeLlmCall 排空队列，把 <task_notification> 作为 user 消息注入；不轮询。",
+  "narration": {
+    "open": "有些命令要跑几分钟。[[hook]]模块 08 不让主线程等：把时间放到后台，把结果带回对话。",
+    "flow": "耗时的命令不该堵住对话。[[a]]background_run 把命令交给守护线程池，立即返回一个八位 task_id。[[b]]主循环接着说别的事，后台跑 pytest、npm install。[[c]]跑完把结果放进通知队列。[[d]]下一次 LLM 调用前，钩子排空队列，把 task_notification 塞进上下文——不用轮询。",
+    "deep": "三个边界。[[d1]]用通知队列而不是轮询：结果完成才入队，下一次请求前统一注入，模型不用一遍遍问好了没。[[d2]]结果必须截断：单任务最多五万字符，通知摘要五百字符，完整结果用 check_background 查。[[d3]]资源有上限：三百秒超时、保留最近一百个任务，关闭时五秒优雅收尾。",
+    "run": "示例：[[ask]]后台跑 pytest，立刻拿到 00000001；[[tool]]主循环不等，继续做别的事；[[out]]完成后通知队列被排空，task_notification 出现在下一次请求里，模型像收到一条用户消息一样读到结果。",
+    "code": "[[c1]]启动只是登记任务、提交线程，立刻返回。[[c2]]后台线程合并 stderr、看门狗三百秒、结果截到五万字符，完成后入队。[[c3]]钩子每次请求前排空队列，有通知才追加一条 user 消息，没有就原样返回。",
+    "end": "等，但不占用对话。[[end]]下一站，11 记忆——让智能体跨会话记住你。"
+  },
+  "open": {
+    "cardTitle": "主线程不等",
+    "lines": ["background_run → task_id", "守护线程池异步执行", "完成后进通知队列", "下一次 LLM 调用前注入"],
+    "stamp": "不阻塞",
+    "picture": "片名立住，25 格系列刻度亮起，08 为红；一张四行时间线卡落下，红章「不阻塞」。",
+    "source": "BackgroundCapability.java 16–42 行；README 核心特性"
+  },
+  "flow": {
+    "title": "启动 → 后台执行 → 入队 → 注入",
+    "boxes": [
+      ["background_run", "8 位 task_id\n立即返回\n不阻塞主线程"],
+      ["守护线程池", "cmd / bash\n异步执行\n300 s 超时"],
+      ["通知队列", "ConcurrentLinkedQueue\n完成后入队\n摘要 ≤ 500 字符"],
+      ["beforeLlmCall", "排空队列\n<task_notification>\n追加 user 消息"]
+    ],
+    "tag": "等，但不占用对话",
+    "picture": "四个纸盒：启动、线程池、队列、注入；上方一条主循环线，后台线程在下方并行。",
+    "source": "BackgroundCapability 63–128 行；BackgroundManager 42–81、110–132、246–309 行"
+  },
+  "deep": {
+    "title": "三个边界",
+    "cards": [
+      ["为什么用队列", "不轮询\n完成后入队\n下一次请求前统一注入"],
+      ["结果要截断", "单任务 50,000 字符\n通知摘要 500 字符\n完整结果用 check 查"],
+      ["资源有上限", "300 s 超时\n保留最近 100 个\nonStop 5 s 优雅关闭"]
+    ],
+    "tag": "后台不是无限的地",
+    "picture": "三张细节卡：通知队列、截断、资源上限；红线标出 500 字符与 300 s。",
+    "source": "BackgroundConfig 14–26 行；BackgroundManager 246–309、386–420 行；BackgroundCapability 57–61 行"
+  },
+  "run": {
+    "termTitle": "cmd — Agent08  ·  示例后台任务",
+    "lines": [
+      ["你: 用后台任务跑一下 pytest", "ink"],
+      ["工具: background_run('pytest -q')", "hot"],
+      ["结果: 后台任务 00000001 已启动", "ink"],
+      ["AI: 已启动，先继续别的。", "ink"],
+      ["… 主循环继续 …", "dim"],
+      ["[注入] <task_notification> 00000001", "hot"],
+      ["  status: completed", "dim"],
+      ["  summary: 31 passed in 0.19s", "dim"],
+      ["AI: pytest 完成，31 个测试全绿。", "ink"]
+    ],
+    "cardTitle": "后台任务",
+    "rows": [["任务", "00000001"], ["超时", "300 s"], ["通知", "≤ 500 字符"], ["保留", "最近 100 个"]],
+    "stamp": "示例后台任务",
+    "tag": "现有会话未触发 background_run，这里用示例",
+    "picture": "终端打出启动、立即返回、主循环继续、通知注入；右侧任务卡列出 00000001 与超时/通知上限。",
+    "source": "示例流程，依据 BackgroundManager 的返回格式与 <task_notification> XML；现有 08 会话只用了 bash，未调用 background_run"
+  },
+  "code": {
+    "cards": [
+      {"title": "runInBackground", "hot": 3, "lines": ["id = nextTaskId()", "tasks.put(id, task)", "executor.submit(run)", "return \"已启动 \" + id", "cleanup > 100"]},
+      {"title": "executeTask", "hot": 2, "lines": ["cmd /c 或 bash -c", "redirectErrorStream(true)", "watchdog 300 s", "truncate 50_000", "enqueueNotification()"]},
+      {"title": "beforeLlmCall", "hot": 1, "lines": ["xml = drainAsXml()", "if (xml == null) return messages", "next = copy(messages)", "next.add(user(xml))", "return next"]}
+    ],
+    "note": "capability/background/ = 2 个工具 + 通知钩子 + /background",
+    "picture": "三张代码卡：启动、后台执行、注入；红线标出「立即返回」、看门狗、空队列原样返回。",
+    "source": "BackgroundManager 110–132、150–233、246–309 行；BackgroundCapability 66–128 行"
+  },
+  "end": {
+    "command": ["$ mvn -pl hoppinzq-module-agent-08-background exec:java \\", "    -Dexec.mainClass=com.hoppinzq.agent.Agent08"],
+    "next": "下一站：11 记忆 —— 让智能体跨会话记住你",
+    "picture": "回到片名；终端打出运行命令；末尾一行下一站 11。",
+    "source": "README 编译运行；模块 11 标题"
+  },
+  "facts": [
+    "2 个工具：background_run（command）与 check_background（taskId 可选）；/background 命令（BackgroundCapability 63–150 行）。",
+    "立即返回：runInBackground 生成 8 位十六进制 ID、登记任务、executor.submit 后直接返回（BackgroundManager 110–132 行）。",
+    "后台执行：cmd.exe /c 或 bash -c，合并 stderr，工作目录 ROOT；看门狗 300 秒强杀；结果截断 50,000 字符（150–233 行；BackgroundConfig）。",
+    "通知队列：ConcurrentLinkedQueue；完成后 enqueueNotification，通知摘要 ≤ 500 字符（246–309 行）。",
+    "注入：beforeLlmCall 调 drainNotificationsAsXml；有通知才复制消息列表并追加一条 user 消息，无通知原样返回（BackgroundCapability 112–128 行）。",
+    "线程安全与生命周期：ConcurrentHashMap、AtomicInteger、守护线程池；onStop 调 shutdown（42–51、410–420 行）。",
+    "现有 08 会话（20260707-170236、20260707-170417）只调用了 bash，没有 background_run；第三幕明确标注为例流程。",
+    "通知队列的目的：不轮询。任务完成才入队，下一次 beforeLlmCall 统一排空并追加一条 user 消息（112–128 行）。",
+    "截断：任务结果 ≤ 50,000 字符，通知摘要 ≤ 500 字符，完整结果用 check_background 查（BackgroundConfig 18–21 行）。",
+    "资源上限：300 s 超时、保留最近 100 个任务、onStop 调 shutdown（5 s 宽限后强制）（15–27、386–420 行）。"
+  ]
+}

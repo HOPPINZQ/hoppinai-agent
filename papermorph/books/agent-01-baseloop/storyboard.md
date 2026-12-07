@@ -24,3 +24,8 @@ Angle: 一个工具 + 一个循环 = 一个智能体；这个循环从 01 到 25
 - 真实运行：2026-12-06，`mvn -q exec:java -Dexec.mainClass=com.hoppinzq.agent.Agent01`，输入「看看当前目录下有哪些文件」，模型 `deepseek-v4-flash`；输出 2 次工具调用、2 个文件 13,610 字节、7 个目录（含 . 与 ..）。日志在 `tools/agent-01-baseloop/run-module.log`。
 - 会话账本：同一次会话的 `/stats` — 3 次调用、输入 5,404、输出 435、缓存命中 3,456（64.0%）。
 - 音乐：J. S. Bach, Cello Suite No. 1 Prelude (BWV 1007), performed by Fopseh, CC0, Wikimedia Commons。剪辑时用 atempo 0.9632 适配片长，loudnorm 到 −16 LUFS。
+## 深入（新增）
+
+| beat | 旁白 | 画面 | 来源 |
+|---|---|---|---|
+| deep | 再往里看三个细节：循环条件只看 stop_reason；每次响应 printText；截断时 warnIfTruncated。 | 三张细节卡：退出条件 / 每次都打印 / 截断告警。 | ZQAgent 139–167、176–196 行；s01「处理响应」 |

@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>一个工具，一个循环</title>
-<link rel="stylesheet" href="../lib/engine.css">
+<link rel="stylesheet" href="../../lib/engine.css">
 <link rel="expect" href="#bar" blocking="render">
 </head>
 <body>
 <!-- 一个工具，一个循环 — Agent 01 演示片。纸面技术笔记：横格纸、纸卡、终端记录、代码行。
      配音 content/agent-01-baseloop/ch01/narration.zh.json（Edge 云希）；真实运行记录见 books/agent-01-baseloop/storyboard.md。 -->
-<script src="../lib/engine.js"></script>
-<script src="../lib/film.js"></script>
+<script src="../../lib/engine.js"></script>
+<script src="../../lib/film.js"></script>
 <script src="audio/zh/timings.js"></script>
 <script src="../img/art.js"></script>
 <script>
@@ -82,6 +82,26 @@ const BEATS = [
     T(loopLbl, 'while (还要工具)', { x: 0, y: 6, size: 20, font: MONO, fill: HOT, anchor: 'middle' });
     tw(loopLbl, { o: 1 }, m('again'), .5, out);
   }, { pre: .8 }],
+
+  /* ---------- 深入：三个容易忽略的细节 ---------- */
+  ['deep', '深入', (m, D) => {
+    const p = panel(0);
+    ruled(p);
+    const hd = T(p, '三个容易忽略的细节', { x: 800, y: 160, size: 24, font: SER, fill: SOFT, anchor: 'middle', o: 0 });
+    show(hd, .8, .6);
+    const cards = [
+      ['退出条件', ['stop_reason == tool_use', '不看自己累的 hasToolUse', '空工具调用也不误判']],
+      ['每次都打印', ['printText 在 create 后', '纯文本回复', '不会被静默吞掉']],
+      ['截断告警', ['finish_reason == length', 'warnIfTruncated', '截断的 tool_call 易致死循环']]
+    ];
+    const xs = [320, 800, 1280];
+    cards.forEach(([title, lines], i) => {
+      const g = paperCard(p, { x: xs[i], y: 440, w: 440, h: 400, t0: m('d' + (i + 1)) - .3 });
+      T(g, title, { x: -g._w / 2 + 26, y: -g._h / 2 + 42, size: 20, font: MONO, fill: HOT, weight: 600 });
+      lines.forEach((s, j) => T(g, s, { x: -g._w / 2 + 26, y: -g._h / 2 + 100 + j * 32, size: 16, font: SER, fill: COL.chalk }));
+    });
+    tag(p, '循环是发动机，细节是仪表', 800, 654, m('d3') + .6, { anchor: 'middle', size: 18, fill: HOT });
+  }, { pre: 1.0 }],
 
   /* ---------- 3. 真跑：这一段是 2026-12-06 的真实会话 ---------- */
   ['run', '真实运行', (m, D) => {
@@ -240,7 +260,7 @@ const BEATS = [
 /* ---------- music ----------
    One quiet bed under the whole film; the kit lifts it in the music-only opening. */
 window.MUSIC_UP_IN_PRE = ['open'];
-music('audio/bgm/part1.mp3', ['open', 'loop', 'run', 'code', 'echo', 'end'], .32, 3);
+music('../../audio/bgm/part1.mp3', ['open', 'loop', 'run', 'code', 'echo', 'end'], .32, 3);
 
 // 字体量好宽度再 boot
 Promise.all(['600 40px Oswald', '500 40px Oswald', 'italic 400 40px "EB Garamond"', '400 40px "EB Garamond"']

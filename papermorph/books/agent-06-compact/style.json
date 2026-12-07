@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "tier": "documentary",
+  "book": {
+    "title": "把长对话折起来",
+    "slug": "agent-06-compact",
+    "language": "zh",
+    "readers": "有 Java 基础、想看清 Agent 机制的开发者",
+    "pilot": "ch01"
+  },
+  "words": [
+    "对 hoppinzq-module-agent-06-compact 生成演示视频",
+    "横屏纪录片，约 2 分钟，接在 05 后面。",
+    "重点：四层压缩从便宜到贵——L1 大输出落盘、L2 消息 50 条裁中间、L3 旧工具结果占位（保留最近 3 条、本轮整批保留）、L4 token > 10,000 才 LLM 摘要；手动 compact 工具与 /tokens、/transcripts 命令。",
+    "视觉：沿用 01-05 的纸面技术笔记——暖纸底、墨线、等宽代码、红印章。",
+    "预算：全免费。Edge 中文配音、代码与图示全部用 SVG 绘制、复用 01 的公共领域巴赫大提琴。",
+    "旁白：云希 · 男声（zh-CN-YunxiNeural）。",
+    "工程文件放在仓库内 papermorph/，新建 06 目录；更早的 books/site 只读复用，不覆盖。"
+  ],
+  "angle": "上下文装不下时，不删历史，而是把历史折起来：大输出先落盘、中间消息先裁掉、旧工具结果先占位，最后才请模型写摘要——便宜的先做，贵的最后做。",
+  "look": {
+    "palette": {
+      "ground": "#f2ead8",
+      "ink": "#26221b",
+      "captions": "#6e6456",
+      "accent": "#b23a26",
+      "panel": "#e9dfc9",
+      "paper": "#fffaf0",
+      "stamp": "#9c3524"
+    },
+    "fonts": {
+      "key words": "SimHei 600 / Oswald 600",
+      "quotes and captions": "SimSun / EB Garamond",
+      "code": "Cascadia Mono / Consolas"
+    },
+    "pictures": "no found photographs: mechanism cards, terminal records and code lines drawn as ink on ruled paper"
+  },
+  "voice": {
+    "engine": "edge",
+    "voice": "zh-CN-YunxiNeural",
+    "rate": "-4%"
+  },
+  "music": "public-domain solo strings or piano, one quiet bed under the film; reuse the approved Bach Cello Suite No. 1 Prelude bed from agent-01-baseloop and fade in the ending",
+  "pacing": {
+    "minutes": 2,
+    "turns": "five turns; one idea or one picture every two to four seconds"
+  },
+  "engine": {
+    "source": "DozenTwelve/Papermorph",
+    "ref": "engine-v2.16"
+  },
+  "models": {
+    "script": "deepseek-v4.1-flash",
+    "pictures": "deepseek-v4.1-flash",
+    "beats": "deepseek-v4.1-flash",
+    "checks": "deepseek-v4.1-flash",
+    "director": "deepseek-v4.1-flash"
+  },
+  "approved": []
+}

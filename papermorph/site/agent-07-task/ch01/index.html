@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>把任务画成一张图</title>
+<link rel="stylesheet" href="../../lib/engine.css">
+<link rel="expect" href="#bar" blocking="render">
+</head>
+<body>
+<!-- 把任务画成一张图 — hoppinzq-module-agent-07-task 演示片。纸面技术笔记。 -->
+<script src="../../lib/engine.js"></script>
+<script src="../../lib/film.js"></script>
+<script src="audio/zh/timings.js"></script>
+<script src="../img/art.js"></script>
+<script>
+'use strict';
+const CHAPTER = { number: 1, title: "把任务画成一张图", minutes: 2, language: 'zh', lead: false };
+const OPEN_PRE = 5.0;
+
+const BEATS = [
+  ['open', '片头', (m, D) => {
+    const p = panel(0);
+    ruled(p);
+    const t = key(p, "把任务画成一张图", 800, 292, .7, { size: 82 });
+    const sub = T(p, "hoppinzq-module-agent-07-task  ·  Agent 07", { x: 800, y: 348, size: 22, font: SER, fill: SOFT, anchor: 'middle', o: 0 });
+    show(sub, 1.2, .6);
+    hide(t, m('hook') - 1.0, .6); hide(sub, m('hook') - 1.0, .6);
+
+    const row = G(p, { x: 800, y: 72, o: 0 });
+    for (let i = 0; i < 25; i++) {
+      const x = -624 + i * 52;
+      mk('line', { x1: x, y1: -14, x2: x, y2: 14, stroke: i === 6 ? HOT : COL.faint, 'stroke-width': i === 6 ? 5 : 2.4 }, row);
+      T(row, String(i + 1).padStart(2, '0'), { x, y: 36, size: 15, font: MONO, fill: i === 6 ? HOT : COL.dim, anchor: 'middle' });
+    }
+    tw(row, { o: 1 }, m('hook') - .9, .7, out);
+    const rl = T(p, "01 —— 07 · 同一个循环", { x: 800, y: 132, size: 21, font: SER, fill: SOFT, anchor: 'middle', o: 0 });
+    show(rl, m('hook') - .6, .6);
+
+    const card = paperCard(p, { x: 800, y: 450, w: 760, h: 300, t0: .9 });
+    T(card, "一张有向无环图", { x: -card._w / 2 + 30, y: -card._h / 2 + 42, size: 24, font: MONO, fill: COL.chalk, weight: 600 });
+    T(card, "节点 = 任务（.tasks/task_<id>.json）", { x: -card._w / 2 + 30, y: -card._h / 2 + 96 + 0 * 38, size: 20, font: SER, fill: COL.chalk });
+    T(card, "边 = blockedBy / blocks", { x: -card._w / 2 + 30, y: -card._h / 2 + 96 + 1 * 38, size: 20, font: SER, fill: COL.chalk });
+    T(card, "可执行 = pending 且没有前置", { x: -card._w / 2 + 30, y: -card._h / 2 + 96 + 2 * 38, size: 20, font: SER, fill: COL.chalk });
+    T(card, "完成 = 自动解锁下游", { x: -card._w / 2 + 30, y: -card._h / 2 + 96 + 3 * 38, size: 20, font: SER, fill: COL.chalk });
+    
+    const st = stamp(p, "DAG", 1200, 620, m('hook') + .4);
+  }, { pre: OPEN_PRE }],
+
+  ['flow', '机制', (m, D) => {
+    const p = panel(0);
+    ruled(p);
+    const hd = T(p, "创建 → 依赖 → 可执行 → 解锁", { x: 800, y: 142, size: 24, font: SER, fill: SOFT, anchor: 'middle', o: 0 });
+    show(hd, .8, .6);
+    const b0 = paperCard(p, { x: 220, y: 400, w: 300, h: 260, t0: m('a') - .3 });
+    T(b0, "task_create", { x: -130, y: -92, size: 20, font: MONO, fill: COL.chalk, weight: 600 });
+    T(b0, "UUID 前 8 位短 ID", { x: -130, y: -30 + 0 * 28, size: 16, font: SER, fill: COL.dim });
+      T(b0, "写入 .tasks/", { x: -130, y: -30 + 1 * 28, size: 16, font: SER, fill: COL.dim });
+      T(b0, "task_<id>.json", { x: -130, y: -30 + 2 * 28, size: 16, font: SER, fill: COL.dim });
+      
+inkArrow(p, [[370, 400], [430, 400]], m('a') + .35, { w: 2.4, color: HOT });
+    const b1 = paperCard(p, { x: 580, y: 400, w: 300, h: 260, t0: m('b') - .3 });
+    T(b1, "blockedBy", { x: -130, y: -92, size: 20, font: MONO, fill: COL.chalk, weight: 600 });
+    T(b1, "双向依赖", { x: -130, y: -30 + 0 * 28, size: 16, font: SER, fill: COL.dim });
+      T(b1, "blockedBy / blocks", { x: -130, y: -30 + 1 * 28, size: 16, font: SER, fill: COL.dim });
+      T(b1, "不许成环", { x: -130, y: -30 + 2 * 28, size: 16, font: SER, fill: COL.dim });
+      
+inkArrow(p, [[730, 400], [790, 400]], m('b') + .35, { w: 2.4, color: HOT });
+    const b2 = paperCard(p, { x: 940, y: 400, w: 300, h: 260, t0: m('c') - .3 });
+    T(b2, "task_list", { x: -130, y: -92, size: 20, font: MONO, fill: COL.chalk, weight: 600 });
+    T(b2, "pending 且", { x: -130, y: -30 + 0 * 28, size: 16, font: SER, fill: COL.dim });
+      T(b2, "blockedBy 为空", { x: -130, y: -30 + 1 * 28, size: 16, font: SER, fill: COL.dim });
+      T(b2, "= 可执行", { x: -130, y: -30 + 2 * 28, size: 16, font: SER, fill: COL.dim });
+      
+inkArrow(p, [[1090, 400], [1150, 400]], m('c') + .35, { w: 2.4, color: HOT });
+    const b3 = paperCard(p, { x: 1300, y: 400, w: 300, h: 260, t0: m('d') - .3 });
+    T(b3, "task_complete", { x: -130, y: -92, size: 20, font: MONO, fill: COL.chalk, weight: 600 });
+    T(b3, "完成 → 遍历 .tasks", { x: -130, y: -30 + 0 * 28, size: 16, font: SER, fill: COL.dim });
+      T(b3, "移除 completed ID", { x: -130, y: -30 + 1 * 28, size: 16, font: SER, fill: COL.dim });
+      T(b3, "下游自动解锁", { x: -130, y: -30 + 2 * 28, size: 16, font: SER, fill: COL.dim });
+      
+
+    tag(p, "依赖写在边上，解锁由图完成", 800, 654, m('d') + .7, { anchor: 'middle', size: 19, fill: HOT });
+  }, { pre: 1.0 }],
+
+  ['deep', '深入', (m, D) => {
+    const p = panel(0);
+    ruled(p);
+    const hd = T(p, "三个容易混淆的点", { x: 800, y: 160, size: 24, font: SER, fill: SOFT, anchor: 'middle', o: 0 });
+    show(hd, .8, .6);
+    const dc0 = paperCard(p, { x: 320, y: 440, w: 440, h: 400, t0: m('d1') - .3 });
+    T(dc0, "短 ID", { x: -dc0._w / 2 + 26, y: -dc0._h / 2 + 42, size: 20, font: MONO, fill: HOT, weight: 600 });
+    T(dc0, "UUID 前 8 位", { x: -dc0._w / 2 + 26, y: -dc0._h / 2 + 96 + 0 * 32, size: 16, font: SER, fill: COL.chalk });
+      T(dc0, "前缀匹配", { x: -dc0._w / 2 + 26, y: -dc0._h / 2 + 96 + 1 * 32, size: 16, font: SER, fill: COL.chalk });
+      T(dc0, "重启后可引用", { x: -dc0._w / 2 + 26, y: -dc0._h / 2 + 96 + 2 * 32, size: 16, font: SER, fill: COL.chalk });
+      
+const dc1 = paperCard(p, { x: 800, y: 440, w: 440, h: 400, t0: m('d2') - .3 });
+    T(dc1, "claim 是锁", { x: -dc1._w / 2 + 26, y: -dc1._h / 2 + 42, size: 20, font: MONO, fill: HOT, weight: 600 });
+    T(dc1, "pending + 依赖全完成", { x: -dc1._w / 2 + 26, y: -dc1._h / 2 + 96 + 0 * 32, size: 16, font: SER, fill: COL.chalk });
+      T(dc1, "owner 写进任务", { x: -dc1._w / 2 + 26, y: -dc1._h / 2 + 96 + 1 * 32, size: 16, font: SER, fill: COL.chalk });
+      T(dc1, "状态 → in_progress", { x: -dc1._w / 2 + 26, y: -dc1._h / 2 + 96 + 2 * 32, size: 16, font: SER, fill: COL.chalk });
+      
+const dc2 = paperCard(p, { x: 1280, y: 440, w: 440, h: 400, t0: m('d3') - .3 });
+    T(dc2, "todo vs task", { x: -dc2._w / 2 + 26, y: -dc2._h / 2 + 42, size: 20, font: MONO, fill: HOT, weight: 600 });
+    T(dc2, "todo 管一轮步骤", { x: -dc2._w / 2 + 26, y: -dc2._h / 2 + 96 + 0 * 32, size: 16, font: SER, fill: COL.chalk });
+      T(dc2, "task 管跨会话的图", { x: -dc2._w / 2 + 26, y: -dc2._h / 2 + 96 + 1 * 32, size: 16, font: SER, fill: COL.chalk });
+      T(dc2, "一个在内存，一个落盘", { x: -dc2._w / 2 + 26, y: -dc2._h / 2 + 96 + 2 * 32, size: 16, font: SER, fill: COL.chalk });
+      
+
+    tag(p, "图是跨会话的，清单是一轮内的", 800, 654, m('d3') + .6, { anchor: 'middle', size: 19, fill: HOT });
+  }, { pre: 1.0 }],
+
+  ['run', '运行', (m, D) => {
+    const p = panel(0);
+    ruled(p);
+    const g = term(p, { x: 560, y: 430, w: 900, h: 470, t0: .8, title: "cmd — Agent07  ·  示例任务图" });
+    const X = -g._w / 2 + 26, Y = i => -g._h / 2 + 72 + i * 36;
+    const line = (s, i, t0, t1, fill) => typeText(g, s, { x: X, y: Y(i), size: 15, fill, t0, t1 });
+    line("你: 创建重构任务板：parse -> transform & emit -> test", 0, 1.0 + 0 * 1.05, 1.0 + 0 * 1.05 + .8, COL.chalk);
+    line("任务: task_create(Parse) → #a1", 1, 1.0 + 1 * 1.05, 1.0 + 1 * 1.05 + .8, HOT);
+    line("任务: task_create(Transform) → #b2", 2, 1.0 + 2 * 1.05, 1.0 + 2 * 1.05 + .8, HOT);
+    line("任务: task_create(Emit) → #c3", 3, 1.0 + 3 * 1.05, 1.0 + 3 * 1.05 + .8, HOT);
+    line("任务: task_create(Test) → #d4", 4, 1.0 + 4 * 1.05, 1.0 + 4 * 1.05 + .8, HOT);
+    line("task_update(#b2, addBlockedBy=[#a1])", 5, 1.0 + 5 * 1.05, 1.0 + 5 * 1.05 + .8, COL.chalk);
+    line("task_update(#c3, addBlockedBy=[#a1])", 6, 1.0 + 6 * 1.05, 1.0 + 6 * 1.05 + .8, COL.chalk);
+    line("task_update(#d4, addBlockedBy=[#b2,#c3])", 7, 1.0 + 7 * 1.05, 1.0 + 7 * 1.05 + .8, COL.chalk);
+    line("task_complete(#a1) → 解锁 #b2、#c3", 8, 1.0 + 8 * 1.05, 1.0 + 8 * 1.05 + .8, HOT);
+    
+    const card = paperCard(p, { x: 1270, y: 430, w: 440, h: 470, t0: 1.0 });
+    T(card, "任务图", { x: -card._w / 2 + 24, y: -card._h / 2 + 40, size: 21, font: MONO, fill: COL.chalk, weight: 600 });
+    const row0 = T(card, "节点  4 个", { x: -card._w / 2 + 26, y: -card._h / 2 + 90 + 0 * 48, size: 16, font: MONO, fill: HOT, o: 0 });
+    show(row0, m('out') + 0 * .25, .4);
+    const row1 = T(card, "可执行  Transform, Emit", { x: -card._w / 2 + 26, y: -card._h / 2 + 90 + 1 * 48, size: 16, font: MONO, fill: COL.chalk, o: 0 });
+    show(row1, m('out') + 1 * .25, .4);
+    const row2 = T(card, "被阻塞  Test", { x: -card._w / 2 + 26, y: -card._h / 2 + 90 + 2 * 48, size: 16, font: MONO, fill: COL.chalk, o: 0 });
+    show(row2, m('out') + 2 * .25, .4);
+    const row3 = T(card, "持久化  .tasks/", { x: -card._w / 2 + 26, y: -card._h / 2 + 90 + 3 * 48, size: 16, font: MONO, fill: COL.chalk, o: 0 });
+    show(row3, m('out') + 3 * .25, .4);
+    
+    stamp(g, "示例任务图 · README", g._w / 2 - 220, g._h / 2 - 40, 1.0 + 9 * 1.05 + .6, { size: 17 });
+    tag(p, "示例流程，不是一次真实会话", 800, 92, m('out') + .4, { anchor: 'middle', size: 16, fill: COL.dim });
+  }, { pre: 1.0 }],
+
+  ['code', '代码', (m, D) => {
+    const p = panel(0);
+    ruled(p);
+    const card0 = paperCard(p, { x: 320, y: 430, w: 440, h: 440, t0: 0.8 });
+    T(card0, "createTask", { x: -card0._w / 2 + 24, y: -card0._h / 2 + 38, size: 18, font: SER, fill: SOFT });
+    T(card0, "id = UUID.randomUUID()", { x: -card0._w / 2 + 24, y: -card0._h / 2 + 84 + 0 * 34, size: 14, font: MONO, fill: COL.chalk });
+      T(card0, "shortId = id 前 8 位", { x: -card0._w / 2 + 24, y: -card0._h / 2 + 84 + 1 * 34, size: 14, font: MONO, fill: HOT });
+      T(card0, "status = pending", { x: -card0._w / 2 + 24, y: -card0._h / 2 + 84 + 2 * 34, size: 14, font: MONO, fill: COL.chalk });
+      T(card0, "blockedBy 解析短 ID", { x: -card0._w / 2 + 24, y: -card0._h / 2 + 84 + 3 * 34, size: 14, font: MONO, fill: COL.chalk });
+      T(card0, "saveTask(task_<id>.json)", { x: -card0._w / 2 + 24, y: -card0._h / 2 + 84 + 4 * 34, size: 14, font: MONO, fill: COL.chalk });
+      
+    const u0 = path(card0, 'M-196 -86 H196', { stroke: HOT, 'stroke-width': 2.2 }, { d: 0 });
+    draw(u0, m('c1') - .2, .5);
+    const card1 = paperCard(p, { x: 800, y: 430, w: 440, h: 440, t0: 1.0 });
+    T(card1, "完成 & 解锁", { x: -card1._w / 2 + 24, y: -card1._h / 2 + 38, size: 18, font: SER, fill: SOFT });
+    T(card1, "if (completed)", { x: -card1._w / 2 + 24, y: -card1._h / 2 + 84 + 0 * 34, size: 14, font: MONO, fill: COL.chalk });
+      T(card1, "  clearDependency(id)", { x: -card1._w / 2 + 24, y: -card1._h / 2 + 84 + 1 * 34, size: 14, font: MONO, fill: COL.chalk });
+      T(card1, "遍历 .tasks/", { x: -card1._w / 2 + 24, y: -card1._h / 2 + 84 + 2 * 34, size: 14, font: MONO, fill: COL.chalk });
+      T(card1, "  blockedBy.remove(id)", { x: -card1._w / 2 + 24, y: -card1._h / 2 + 84 + 3 * 34, size: 14, font: MONO, fill: HOT });
+      T(card1, "addBlocks 双向同步", { x: -card1._w / 2 + 24, y: -card1._h / 2 + 84 + 4 * 34, size: 14, font: MONO, fill: COL.chalk });
+      T(card1, "  saveTask(下游)", { x: -card1._w / 2 + 24, y: -card1._h / 2 + 84 + 5 * 34, size: 14, font: MONO, fill: COL.chalk });
+      
+    const u1 = path(card1, 'M-196 -18 H196', { stroke: HOT, 'stroke-width': 2.2 }, { d: 0 });
+    draw(u1, m('c2') - .2, .5);
+    const card2 = paperCard(p, { x: 1280, y: 430, w: 440, h: 440, t0: 1.2000000000000002 });
+    T(card2, "claim & complete", { x: -card2._w / 2 + 24, y: -card2._h / 2 + 38, size: 18, font: SER, fill: SOFT });
+    T(card2, "canStart: 前置全 completed", { x: -card2._w / 2 + 24, y: -card2._h / 2 + 84 + 0 * 34, size: 14, font: MONO, fill: HOT });
+      T(card2, "claim: pending → in_progress", { x: -card2._w / 2 + 24, y: -card2._h / 2 + 84 + 1 * 34, size: 14, font: MONO, fill: COL.chalk });
+      T(card2, "  owner = agent", { x: -card2._w / 2 + 24, y: -card2._h / 2 + 84 + 2 * 34, size: 14, font: MONO, fill: COL.chalk });
+      T(card2, "complete: in_progress → completed", { x: -card2._w / 2 + 24, y: -card2._h / 2 + 84 + 3 * 34, size: 14, font: MONO, fill: COL.chalk });
+      T(card2, "  返回被解锁任务", { x: -card2._w / 2 + 24, y: -card2._h / 2 + 84 + 4 * 34, size: 14, font: MONO, fill: COL.chalk });
+      
+    const u2 = path(card2, 'M-196 -120 H196', { stroke: HOT, 'stroke-width': 2.2 }, { d: 0 });
+    draw(u2, m('c3') - .2, .5);
+    
+    tag(p, "capability/task/ = 6 个工具 + .tasks/ + /tasks", 800, 160, m('c3') + .6, { anchor: 'middle', size: 18, fill: HOT });
+  }, { pre: 1.0 }],
+
+  ['end', '尾声', (m, D) => {
+    const p = panel(0);
+    ruled(p);
+    key(p, "把任务画成一张图", 800, 270, .7, { size: 82 });
+    tag(p, "hoppinzq-module-agent-07-task  ·  Agent 07", 800, 326, 1.4, { anchor: 'middle', size: 21 });
+    const g = term(p, { x: 800, y: 468, w: 1240, h: 150, t0: 2.2, title: 'bash' });
+    typeText(g, "$ mvn -pl hoppinzq-module-agent-07-task exec:java \\", { x: -g._w / 2 + 32, y: -g._h / 2 + 82 + 0 * 34, size: 20, t0: 3.0, t1: 4.6 });
+    typeText(g, "    -Dexec.mainClass=com.hoppinzq.agent.Agent07", { x: -g._w / 2 + 32, y: -g._h / 2 + 82 + 1 * 34, size: 20, t0: 4.6, t1: 6.199999999999999 });
+    
+    tag(p, "下一站：08 后台任务 —— 把耗时的命令放到另一条线程", 800, 658, m('end') + 1.6, { anchor: 'middle', size: 20, fill: HOT });
+  }, { pre: .8, minDur: 11.0 }],
+].map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+
+window.MUSIC_UP_IN_PRE = ['open'];
+window.MUSIC_OFF = { end: t => t > Math.max(1, (TIMINGS.end?.dur ?? 10) - 3) };
+music('../../audio/bgm/part1.mp3', ['open', 'flow', 'deep', 'run', 'code', 'end'], .32, 3);
+
+Promise.all(['600 40px Oswald', '500 40px Oswald', 'italic 400 40px "EB Garamond"', '400 40px "EB Garamond"']
+  .map(f => document.fonts.load(f))).then(boot);
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+bin/static_ffmpeg.exe,sha256=z4WtnBbqHsnH_QqdvADja4adXLuCE4C-W3KS7zO9fc8,47616
+bin/static_ffmpeg_paths.exe,sha256=9_Jrd3LUM80UhHjdFFp3xHGZmyYzBdx9QppR-56T3BM,47616
+bin/static_ffprobe.exe,sha256=bU7hstFHisK7543RCs5uPXqXBgoUIcZF8Q2526ZVNqk,47616
+static_ffmpeg-3.0.dist-info/INSTALLER,sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak,2
+static_ffmpeg-3.0.dist-info/METADATA,sha256=W7D83j27K_lvhy_bZzeELfklZ9ZaIcRrNkD0oCgJsfg,6782
+static_ffmpeg-3.0.dist-info/RECORD,,
+static_ffmpeg-3.0.dist-info/REQUESTED,sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU,0
+static_ffmpeg-3.0.dist-info/WHEEL,sha256=_zCd3N1l69ArxyTb8rzEoP9TpbYXkqRFSNOD5OuxnTs,91
+static_ffmpeg-3.0.dist-info/entry_points.txt,sha256=sN7G8e4T4iF_blk3zc1qe-13mVGAteYR6ZZnYCMq6C8,183
+static_ffmpeg-3.0.dist-info/licenses/LICENSE,sha256=4GL3bniwdvm2phW-aKJQ6zPKeu0O9Y0HqbfE7tbxZls,1064
+static_ffmpeg-3.0.dist-info/top_level.txt,sha256=1vcayCmfgwVH7JOWrO9i3Blun0DsWBwbHStJbWqGFnw,14
+static_ffmpeg/__init__.py,sha256=k1WSXh_yLfEAjxRRqNowsWW3vCD04M7uf7YpZP67KaA,74
+static_ffmpeg/_add_paths.py,sha256=4fdOm1251xJm4BhiMfZnTp8J2qJmANbFJI9K0tZzHoQ,1339
+static_ffmpeg/py.typed,sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU,0
+static_ffmpeg/run.py,sha256=Icdce8ZNfsxZnqjIL0EV3Ig4s8TBVVEm9f5EzrZXBpA,6751

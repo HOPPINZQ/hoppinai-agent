@@ -1,0 +1,13 @@
+{
+  "engine": "edge",
+  "voice": "zh-CN-YunxiNeural",
+  "rate": "-4%",
+  "beats": {
+    "open": "本地工具总有边界。[[hook]]模块 13 通过 MCP 把外部服务器接进来：工具清单在启动时拉，调用时透传。",
+    "flow": "工具不一定长在本进程里。[[a]]一份 mcp 配置列出服务器：STDIO、SSE 或 Streamable HTTP。[[b]]客户端懒初始化，连上就拉工具清单。[[c]]每个 MCP 工具被转成协议中立的 ToolDefinition：名字清洗、Schema 原样保留。[[d]]执行时用闭包回查原名，结果里的多个文本块拼起来——模型看到的仍是普通工具调用。",
+    "deep": "三个兼容性细节。[[d1]]配置自己判传输：有 command 走 STDIO，有 url 看是 SSE 还是 Streamable HTTP，enabled 可以单独关一个服务。[[d2]]Schema 不能丢字段：OpenAI 兼容端点会校验完整 JSON Schema，$defs、additionalProperties 都要保留，properties 为 null 直接 400。[[d3]]名字要洗：非法字符换成下划线、超长截断，执行闭包保留原名。",
+    "run": "真跑一次：[[ask]]「开启游戏」启动 MCP 游戏服务器；[[tool]]「展开基地车」调 get_game_state 和 deploy_mcv；[[out]]「继续玩」连续买建筑、生产单位——二十一次调用，一万三千 tokens。中间有一两次工具超时，错误照常回灌，游戏继续。",
+    "code": "[[c1]]能力懒初始化：tools() 和 onStart 谁先到都只连一次，关闭时释放子进程。[[c2]]名字里的点、斜杠映射成下划线，Schema 原样保留，只剔 null。[[c3]]调用兼容两种入参形态，多个 TextContent 拼接返回。",
+    "end": "外部工具接进来，能力边界跟着长。[[end]]下一站，14 ReAct——让模型的推理写在行动前面。"
+  }
+}

@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>先想，再做</title>
+<link rel="stylesheet" href="../../lib/engine.css">
+<link rel="expect" href="#bar" blocking="render">
+</head>
+<body>
+<!-- 先想，再做 — hoppinzq-module-agent-14-react 演示片。纸面技术笔记。 -->
+<script src="../../lib/engine.js"></script>
+<script src="../../lib/film.js"></script>
+<script src="audio/zh/timings.js"></script>
+<script src="../img/art.js"></script>
+<script>
+'use strict';
+const CHAPTER = { number: 1, title: "先想，再做", minutes: 2, language: 'zh', lead: false };
+const OPEN_PRE = 5.0;
+
+const BEATS = [
+  ['open', '片头', (m, D) => {
+    const p = panel(0);
+    ruled(p);
+    const t = key(p, "先想，再做", 800, 292, .7, { size: 82 });
+    const sub = T(p, "hoppinzq-module-agent-14-react  ·  Agent 14", { x: 800, y: 348, size: 22, font: SER, fill: SOFT, anchor: 'middle', o: 0 });
+    show(sub, 1.2, .6);
+    hide(t, m('hook') - 1.0, .6); hide(sub, m('hook') - 1.0, .6);
+
+    const row = G(p, { x: 800, y: 72, o: 0 });
+    for (let i = 0; i < 25; i++) {
+      const x = -624 + i * 52;
+      mk('line', { x1: x, y1: -14, x2: x, y2: 14, stroke: i === 13 ? HOT : COL.faint, 'stroke-width': i === 13 ? 5 : 2.4 }, row);
+      T(row, String(i + 1).padStart(2, '0'), { x, y: 36, size: 15, font: MONO, fill: i === 13 ? HOT : COL.dim, anchor: 'middle' });
+    }
+    tw(row, { o: 1 }, m('hook') - .9, .7, out);
+    const rl = T(p, "01 —— 14 · 同一个循环", { x: 800, y: 132, size: 21, font: SER, fill: SOFT, anchor: 'middle', o: 0 });
+    show(rl, m('hook') - .6, .6);
+
+    const card = paperCard(p, { x: 800, y: 450, w: 760, h: 300, t0: .9 });
+    T(card, "把推理写在行动前", { x: -card._w / 2 + 30, y: -card._h / 2 + 42, size: 24, font: MONO, fill: COL.chalk, weight: 600 });
+    T(card, "Thought · 打算做什么", { x: -card._w / 2 + 30, y: -card._h / 2 + 96 + 0 * 38, size: 20, font: SER, fill: COL.chalk });
+    T(card, "Action · 只能选清单里的工具", { x: -card._w / 2 + 30, y: -card._h / 2 + 96 + 1 * 38, size: 20, font: SER, fill: COL.chalk });
+    T(card, "Action Input · 合法 JSON", { x: -card._w / 2 + 30, y: -card._h / 2 + 96 + 2 * 38, size: 20, font: SER, fill: COL.chalk });
+    T(card, "Observation · 系统返回", { x: -card._w / 2 + 30, y: -card._h / 2 + 96 + 3 * 38, size: 20, font: SER, fill: COL.chalk });
+    
+    const st = stamp(p, "ReAct", 1200, 620, m('hook') + .4);
+  }, { pre: OPEN_PRE }],
+
+  ['flow', '机制', (m, D) => {
+    const p = panel(0);
+    ruled(p);
+    const hd = T(p, "Thought → Action → Input → Observation", { x: 800, y: 142, size: 24, font: SER, fill: SOFT, anchor: 'middle', o: 0 });
+    show(hd, .8, .6);
+    const b0 = paperCard(p, { x: 220, y: 400, w: 300, h: 260, t0: m('a') - .3 });
+    T(b0, "Thought", { x: -130, y: -92, size: 20, font: MONO, fill: COL.chalk, weight: 600 });
+    T(b0, "模型写出", { x: -130, y: -30 + 0 * 28, size: 16, font: SER, fill: COL.dim });
+      T(b0, "打算做什么", { x: -130, y: -30 + 1 * 28, size: 16, font: SER, fill: COL.dim });
+      T(b0, "一行", { x: -130, y: -30 + 2 * 28, size: 16, font: SER, fill: COL.dim });
+      
+inkArrow(p, [[370, 400], [430, 400]], m('a') + .35, { w: 2.4, color: HOT });
+    const b1 = paperCard(p, { x: 580, y: 400, w: 300, h: 260, t0: m('b') - .3 });
+    T(b1, "Action", { x: -130, y: -92, size: 20, font: MONO, fill: COL.chalk, weight: 600 });
+    T(b1, "只能从工具清单选", { x: -130, y: -30 + 0 * 28, size: 16, font: SER, fill: COL.dim });
+      T(b1, "不能臆造", { x: -130, y: -30 + 1 * 28, size: 16, font: SER, fill: COL.dim });
+      T(b1, "工具名", { x: -130, y: -30 + 2 * 28, size: 16, font: SER, fill: COL.dim });
+      
+inkArrow(p, [[730, 400], [790, 400]], m('b') + .35, { w: 2.4, color: HOT });
+    const b2 = paperCard(p, { x: 940, y: 400, w: 300, h: 260, t0: m('c') - .3 });
+    T(b2, "Action Input", { x: -130, y: -92, size: 20, font: MONO, fill: COL.chalk, weight: 600 });
+    T(b2, "合法 JSON", { x: -130, y: -30 + 0 * 28, size: 16, font: SER, fill: COL.dim });
+      T(b2, "以 { 开头", { x: -130, y: -30 + 1 * 28, size: 16, font: SER, fill: COL.dim });
+      T(b2, "以 } 结尾", { x: -130, y: -30 + 2 * 28, size: 16, font: SER, fill: COL.dim });
+      
+inkArrow(p, [[1090, 400], [1150, 400]], m('c') + .35, { w: 2.4, color: HOT });
+    const b3 = paperCard(p, { x: 1300, y: 400, w: 300, h: 260, t0: m('d') - .3 });
+    T(b3, "Observation", { x: -130, y: -92, size: 20, font: MONO, fill: COL.chalk, weight: 600 });
+    T(b3, "系统返回", { x: -130, y: -30 + 0 * 28, size: 16, font: SER, fill: COL.dim });
+      T(b3, "模型不能自填", { x: -130, y: -30 + 1 * 28, size: 16, font: SER, fill: COL.dim });
+      T(b3, "再进入下一轮", { x: -130, y: -30 + 2 * 28, size: 16, font: SER, fill: COL.dim });
+      
+
+    tag(p, "一次回复只有一组，等 Observation 再继续", 800, 654, m('d') + .7, { anchor: 'middle', size: 19, fill: HOT });
+  }, { pre: 1.0 }],
+
+  ['deep', '深入', (m, D) => {
+    const p = panel(0);
+    ruled(p);
+    const hd = T(p, "三个设计取舍", { x: 800, y: 160, size: 24, font: SER, fill: SOFT, anchor: 'middle', o: 0 });
+    show(hd, .8, .6);
+    const dc0 = paperCard(p, { x: 320, y: 440, w: 440, h: 400, t0: m('d1') - .3 });
+    T(dc0, "为什么写在纸上", { x: -dc0._w / 2 + 26, y: -dc0._h / 2 + 42, size: 20, font: MONO, fill: HOT, weight: 600 });
+    T(dc0, "推理链可见", { x: -dc0._w / 2 + 26, y: -dc0._h / 2 + 96 + 0 * 32, size: 16, font: SER, fill: COL.chalk });
+      T(dc0, "格式固定", { x: -dc0._w / 2 + 26, y: -dc0._h / 2 + 96 + 1 * 32, size: 16, font: SER, fill: COL.chalk });
+      T(dc0, "调试与教学", { x: -dc0._w / 2 + 26, y: -dc0._h / 2 + 96 + 2 * 32, size: 16, font: SER, fill: COL.chalk });
+      
+const dc1 = paperCard(p, { x: 800, y: 440, w: 440, h: 400, t0: m('d2') - .3 });
+    T(dc1, "这一版只改提示", { x: -dc1._w / 2 + 26, y: -dc1._h / 2 + 42, size: 20, font: MONO, fill: HOT, weight: 600 });
+    T(dc1, "不注册工具", { x: -dc1._w / 2 + 26, y: -dc1._h / 2 + 96 + 0 * 32, size: 16, font: SER, fill: COL.chalk });
+      T(dc1, "不挂钩子", { x: -dc1._w / 2 + 26, y: -dc1._h / 2 + 96 + 1 * 32, size: 16, font: SER, fill: COL.chalk });
+      T(dc1, "工具仍走原生 tool_calls", { x: -dc1._w / 2 + 26, y: -dc1._h / 2 + 96 + 2 * 32, size: 16, font: SER, fill: COL.chalk });
+      
+const dc2 = paperCard(p, { x: 1280, y: 440, w: 440, h: 400, t0: m('d3') - .3 });
+    T(dc2, "格式很脆", { x: -dc2._w / 2 + 26, y: -dc2._h / 2 + 42, size: 20, font: MONO, fill: HOT, weight: 600 });
+    T(dc2, "禁止尖括号 / 加粗 / 中文冒号", { x: -dc2._w / 2 + 26, y: -dc2._h / 2 + 96 + 0 * 32, size: 16, font: SER, fill: COL.chalk });
+      T(dc2, "一次只一组", { x: -dc2._w / 2 + 26, y: -dc2._h / 2 + 96 + 1 * 32, size: 16, font: SER, fill: COL.chalk });
+      T(dc2, "Observation 只能系统填", { x: -dc2._w / 2 + 26, y: -dc2._h / 2 + 96 + 2 * 32, size: 16, font: SER, fill: COL.chalk });
+      
+
+    tag(p, "提示约束，不改发动机", 800, 654, m('d3') + .6, { anchor: 'middle', size: 19, fill: HOT });
+  }, { pre: 1.0 }],
+
+  ['run', '运行', (m, D) => {
+    const p = panel(0);
+    ruled(p);
+    const g = term(p, { x: 560, y: 430, w: 900, h: 470, t0: .8, title: "cmd — Agent14  ·  示例 ReAct 回合" });
+    const X = -g._w / 2 + 26, Y = i => -g._h / 2 + 72 + i * 36;
+    const line = (s, i, t0, t1, fill) => typeText(g, s, { x: X, y: Y(i), size: 15, fill, t0, t1 });
+    line("你: 看看当前目录", 0, 1.0 + 0 * 1.05, 1.0 + 0 * 1.05 + .8, COL.chalk);
+    line("Thought: 用户想看当前目录，应该用 glob", 1, 1.0 + 1 * 1.05, 1.0 + 1 * 1.05 + .8, HOT);
+    line("Action: glob", 2, 1.0 + 2 * 1.05, 1.0 + 2 * 1.05 + .8, HOT);
+    line("Action Input: {}", 3, 1.0 + 3 * 1.05, 1.0 + 3 * 1.05 + .8, HOT);
+    line("[Observation] [\"pom.xml\",\"README.md\",\"src\",\"target\"]", 4, 1.0 + 4 * 1.05, 1.0 + 4 * 1.05 + .8, COL.dim);
+    line("Thought: 已拿到列表，可以直接回答", 5, 1.0 + 5 * 1.05, 1.0 + 5 * 1.05 + .8, COL.chalk);
+    line("AI: 当前目录有 pom.xml、README.md、src、target。", 6, 1.0 + 6 * 1.05, 1.0 + 6 * 1.05 + .8, COL.chalk);
+    line("（工具调用仍走标准 tool_calls 通道）", 7, 1.0 + 7 * 1.05, 1.0 + 7 * 1.05 + .8, COL.dim);
+    
+    const card = paperCard(p, { x: 1270, y: 430, w: 440, h: 470, t0: 1.0 });
+    T(card, "ReAct 约束", { x: -card._w / 2 + 24, y: -card._h / 2 + 40, size: 21, font: MONO, fill: COL.chalk, weight: 600 });
+    const row0 = T(card, "开关  REACT_ENABLE = true", { x: -card._w / 2 + 26, y: -card._h / 2 + 90 + 0 * 48, size: 16, font: MONO, fill: HOT, o: 0 });
+    show(row0, m('out') + 0 * .25, .4);
+    const row1 = T(card, "格式  Thought / Action / Input", { x: -card._w / 2 + 26, y: -card._h / 2 + 90 + 1 * 48, size: 16, font: MONO, fill: COL.chalk, o: 0 });
+    show(row1, m('out') + 1 * .25, .4);
+    const row2 = T(card, "工具名  必须来自清单", { x: -card._w / 2 + 26, y: -card._h / 2 + 90 + 2 * 48, size: 16, font: MONO, fill: COL.chalk, o: 0 });
+    show(row2, m('out') + 2 * .25, .4);
+    const row3 = T(card, "Observation  只能由系统填", { x: -card._w / 2 + 26, y: -card._h / 2 + 90 + 3 * 48, size: 16, font: MONO, fill: COL.chalk, o: 0 });
+    show(row3, m('out') + 3 * .25, .4);
+    
+    stamp(g, "示例 ReAct 回合", g._w / 2 - 220, g._h / 2 - 40, 1.0 + 8 * 1.05 + .6, { size: 17 });
+    tag(p, "现有 14 会话未触发工具，这里用示例", 800, 92, m('out') + .4, { anchor: 'middle', size: 16, fill: COL.dim });
+  }, { pre: 1.0 }],
+
+  ['code', '代码', (m, D) => {
+    const p = panel(0);
+    ruled(p);
+    const card0 = paperCard(p, { x: 320, y: 430, w: 440, h: 440, t0: 0.8 });
+    T(card0, "ReActCapability", { x: -card0._w / 2 + 24, y: -card0._h / 2 + 38, size: 18, font: SER, fill: SOFT });
+    T(card0, "name() = \"react\"", { x: -card0._w / 2 + 24, y: -card0._h / 2 + 84 + 0 * 34, size: 14, font: MONO, fill: HOT });
+      T(card0, "promptFragments()", { x: -card0._w / 2 + 24, y: -card0._h / 2 + 84 + 1 * 34, size: 14, font: MONO, fill: COL.chalk });
+      T(card0, "  isEnabled()", { x: -card0._w / 2 + 24, y: -card0._h / 2 + 84 + 2 * 34, size: 14, font: MONO, fill: COL.chalk });
+      T(card0, "  ? ReAct 提示", { x: -card0._w / 2 + 24, y: -card0._h / 2 + 84 + 3 * 34, size: 14, font: MONO, fill: COL.chalk });
+      T(card0, "  : 普通提示", { x: -card0._w / 2 + 24, y: -card0._h / 2 + 84 + 4 * 34, size: 14, font: MONO, fill: COL.chalk });
+      T(card0, "// 无 tools() / hooks()", { x: -card0._w / 2 + 24, y: -card0._h / 2 + 84 + 5 * 34, size: 14, font: MONO, fill: COL.chalk });
+      
+    const u0 = path(card0, 'M-196 -120 H196', { stroke: HOT, 'stroke-width': 2.2 }, { d: 0 });
+    draw(u0, m('c1') - .2, .5);
+    const card1 = paperCard(p, { x: 800, y: 430, w: 440, h: 440, t0: 1.0 });
+    T(card1, "ReAct 提示", { x: -card1._w / 2 + 24, y: -card1._h / 2 + 38, size: 18, font: SER, fill: SOFT });
+    T(card1, "Thought: ...", { x: -card1._w / 2 + 24, y: -card1._h / 2 + 84 + 0 * 34, size: 14, font: MONO, fill: COL.chalk });
+      T(card1, "Action: 工具名", { x: -card1._w / 2 + 24, y: -card1._h / 2 + 84 + 1 * 34, size: 14, font: MONO, fill: COL.chalk });
+      T(card1, "Action Input: JSON", { x: -card1._w / 2 + 24, y: -card1._h / 2 + 84 + 2 * 34, size: 14, font: MONO, fill: HOT });
+      T(card1, "", { x: -card1._w / 2 + 24, y: -card1._h / 2 + 84 + 3 * 34, size: 14, font: MONO, fill: COL.chalk });
+      T(card1, "禁止 <> / ** / ` / ：", { x: -card1._w / 2 + 24, y: -card1._h / 2 + 84 + 4 * 34, size: 14, font: MONO, fill: COL.chalk });
+      T(card1, "工具名来自 [清单]", { x: -card1._w / 2 + 24, y: -card1._h / 2 + 84 + 5 * 34, size: 14, font: MONO, fill: COL.chalk });
+      
+    const u1 = path(card1, 'M-196 -52 H196', { stroke: HOT, 'stroke-width': 2.2 }, { d: 0 });
+    draw(u1, m('c2') - .2, .5);
+    const card2 = paperCard(p, { x: 1280, y: 430, w: 440, h: 440, t0: 1.2000000000000002 });
+    T(card2, "开关", { x: -card2._w / 2 + 24, y: -card2._h / 2 + 38, size: 18, font: SER, fill: SOFT });
+    T(card2, "REACT_ENABLE = true", { x: -card2._w / 2 + 24, y: -card2._h / 2 + 84 + 0 * 34, size: 14, font: MONO, fill: COL.chalk });
+      T(card2, "  → 三行格式", { x: -card2._w / 2 + 24, y: -card2._h / 2 + 84 + 1 * 34, size: 14, font: MONO, fill: HOT });
+      T(card2, "REACT_ENABLE = false", { x: -card2._w / 2 + 24, y: -card2._h / 2 + 84 + 2 * 34, size: 14, font: MONO, fill: COL.chalk });
+      T(card2, "  → 普通提示", { x: -card2._w / 2 + 24, y: -card2._h / 2 + 84 + 3 * 34, size: 14, font: MONO, fill: COL.chalk });
+      T(card2, "工具照常直接调用", { x: -card2._w / 2 + 24, y: -card2._h / 2 + 84 + 4 * 34, size: 14, font: MONO, fill: COL.chalk });
+      
+    const u2 = path(card2, 'M-196 -86 H196', { stroke: HOT, 'stroke-width': 2.2 }, { d: 0 });
+    draw(u2, m('c3') - .2, .5);
+    
+    tag(p, "capability/react/ = 一条系统提示 + 一个开关", 800, 160, m('c3') + .6, { anchor: 'middle', size: 18, fill: HOT });
+  }, { pre: 1.0 }],
+
+  ['end', '尾声', (m, D) => {
+    const p = panel(0);
+    ruled(p);
+    key(p, "先想，再做", 800, 270, .7, { size: 82 });
+    tag(p, "hoppinzq-module-agent-14-react  ·  Agent 14", 800, 326, 1.4, { anchor: 'middle', size: 21 });
+    const g = term(p, { x: 800, y: 468, w: 1240, h: 150, t0: 2.2, title: 'bash' });
+    typeText(g, "$ mvn -pl hoppinzq-module-agent-14-react exec:java \\", { x: -g._w / 2 + 32, y: -g._h / 2 + 82 + 0 * 34, size: 20, t0: 3.0, t1: 4.6 });
+    typeText(g, "    -Dexec.mainClass=com.hoppinzq.agent.Agent14", { x: -g._w / 2 + 32, y: -g._h / 2 + 82 + 1 * 34, size: 20, t0: 4.6, t1: 6.199999999999999 });
+    
+    tag(p, "下一站：15 系统提示 —— 把这一整套装配收进一份提示", 800, 658, m('end') + 1.6, { anchor: 'middle', size: 20, fill: HOT });
+  }, { pre: .8, minDur: 11.0 }],
+].map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+
+window.MUSIC_UP_IN_PRE = ['open'];
+window.MUSIC_OFF = { end: t => t > Math.max(1, (TIMINGS.end?.dur ?? 10) - 3) };
+music('../../audio/bgm/part1.mp3', ['open', 'flow', 'deep', 'run', 'code', 'end'], .32, 3);
+
+Promise.all(['600 40px Oswald', '500 40px Oswald', 'italic 400 40px "EB Garamond"', '400 40px "EB Garamond"']
+  .map(f => document.fonts.load(f))).then(boot);
+</script>
+</body>
+</html>

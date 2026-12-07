@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "tier": "documentary",
+  "book": { "title": "六件工具，一个循环", "slug": "agent-02-tooluse", "language": "zh", "readers": "有 Java 基础、想看清 Agent 工具调度本质的开发者", "pilot": "ch01" },
+  "words": [
+    "对 hoppinzq-module-agent-02-tooluse 生成演示视频",
+    "横屏纪录片，约 3 分钟，接在 01 后面。",
+    "重点：工具变多、循环不变。单独一幕讲 content_search：底层是 ripgrep，模型写正则，替代把整堆文件读进上下文的召回方式。用一次真实会话演示多工具协作（glob → content_search，含一次相对路径报错后的自纠）。代码只露关键几行。",
+    "视觉：沿用 01 的纸面技术笔记——暖纸底、墨色线条、等宽字体代码、红印章；不覆盖 01 的 books/site。",
+    "预算：全免费。Edge 中文配音、代码与图示全部用 SVG 绘制、复用 01 的公共领域巴赫大提琴。",
+    "旁白：云希 · 男声（zh-CN-YunxiNeural）。",
+    "结构：六幕——钩子（一把锤子→六件工具）→ 工具契约 → 调度（加工具不改循环）→ 一次多工具会话 → 调度代码 → 尾声。",
+    "真实运行：沿用 2026-12-07 已经留下的会话记录，不再启动 Agent。",
+    "工程文件放在仓库内 papermorph/，新建 02 目录，来源 01 的只读复用。"
+  ],
+  "angle": "工具变多，循环不变。加一件工具，只是往清单里加一张说明书：名字、描述、JSON Schema、处理函数；循环只负责按名字查表，然后把结果交回模型。content_search 用 ripgrep 把“全读”换成“让模型写正则、只取命中的行”。",
+  "look": {
+    "palette": { "ground": "#f2ead8", "ink": "#26221b", "captions": "#6e6456", "accent": "#b23a26", "panel": "#e9dfc9", "paper": "#fffaf0", "stamp": "#9c3524" },
+    "fonts": { "key words": "SimHei 600 / Oswald 600", "quotes and captions": "SimSun / EB Garamond", "code": "Cascadia Mono / Consolas" },
+    "pictures": "no found photographs: tool cards, the dispatch diagram, terminal records and code lines drawn as ink on ruled paper; a hand-drawn arrow and a red stamp carry the emphasis"
+  },
+  "voice": { "engine": "edge", "voice": "zh-CN-YunxiNeural", "rate": "-4%" },
+  "music": "public-domain solo strings or piano, one quiet bed under the whole film, low under the voice; reuse the approved Bach Cello Suite No. 1 Prelude bed from agent-01-baseloop",
+  "pacing": { "minutes": 4, "turns": "seven turns; one idea or one picture every two to four seconds; content_search / ripgrep as its own turn; a real multi-tool session in the fifth turn" },
+  "engine": { "source": "DozenTwelve/Papermorph", "ref": "engine-v2.16" },
+  "models": { "script": "deepseek-v4.1-flash", "pictures": "deepseek-v4.1-flash", "beats": "deepseek-v4.1-flash", "checks": "deepseek-v4.1-flash", "director": "deepseek-v4.1-flash" },
+  "approved": []
+}

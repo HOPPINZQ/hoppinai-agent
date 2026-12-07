@@ -1,0 +1,91 @@
+{
+  "slug": "agent-14-react", "module": "hoppinzq-module-agent-14-react", "num": "14", "prev": "13",
+  "title": "先想，再做", "subtitle": "hoppinzq-module-agent-14-react  ·  Agent 14", "scale": 13,
+  "angle": "ReAct 不是另一套循环，而是一条输出约束：模型先把 Thought 写在纸上，再给 Action 和 Action Input，然后停下等 Observation；工具调用仍走内核的标准通道。",
+  "lede": "Agent 14 演示片：把推理写在行动前面。",
+  "alt": "暖纸舞台上的 ReAct 回合：Thought、Action、Action Input、Observation。",
+  "credits": "旁白与画面依据 hoppinzq-module-agent-14-react 的源码与 README；现有 14 会话没有触发工具调用，第三幕是用「看看当前目录」做的示例 ReAct 回合，画面明确标注「示例」。配音：Edge TTS 云希（zh-CN-YunxiNeural）。画面全部用 SVG 绘制。",
+  "words": "重点：ReAct 是提示词约束而非第二条主循环；模型按 Thought / Action / Action Input 三行固定格式输出，工具仍由标准 tool_calls 执行；Observation 只能由系统返回；REACT_ENABLE 开关切换 ReAct / 普通提示。",
+  "narration": {
+    "open": "工具调用很快，但模型的推理常常藏在黑盒里。[[hook]]模块 14 让推理先落在纸上：Thought、Action、Action Input，一行一行来。",
+    "flow": "ReAct 不是另一套循环，而是一条输出约束。[[a]]模型先写一行 Thought：它打算做什么。[[b]]再写 Action：只能从工具清单里选。[[c]]第三行 Action Input：一个合法 JSON。[[d]]然后停下，等系统返回 Observation；下一轮再从 Thought 开始。",
+    "deep": "三个设计取舍。[[d1]]把推理写在纸上，是为了让思考链可见、格式固定，调试和教学都能看见模型怎么想。[[d2]]这一版只改提示：不注册工具、不挂钩子，工具仍走内核的原生 tool_calls——所以能力可以整体拔除。[[d3]]格式很脆：尖括号、加粗、中文冒号、一次多组、自己编 Observation，都会让任务失败。",
+    "run": "示例：[[ask]]「看看当前目录」；[[tool]]模型写 Thought、Action: glob、Action Input: {}，然后停住；[[out]]系统返回 Observation，模型看到文件列表，才写最终回答。整个工具调用仍走内核的标准工具通道。",
+    "code": "[[c1]]ReAct 能力只贡献提示片段：不注册工具，不挂钩子。[[c2]]提示里写死三行格式、禁止尖括号、加粗、中文冒号，并列出允许的工具名。[[c3]]REACT_ENABLE 为 false 时，换回普通提示，工具照常直接调用。",
+    "end": "先想，再做，再把观察写回下一轮。[[end]]下一站，15 系统提示——把这一整套装配收进一份提示。"
+  },
+  "open": {
+    "cardTitle": "把推理写在行动前",
+    "lines": ["Thought · 打算做什么", "Action · 只能选清单里的工具", "Action Input · 合法 JSON", "Observation · 系统返回"],
+    "stamp": "ReAct",
+    "picture": "片名立住，25 格系列刻度亮起，14 为红；一张四行格式卡落下，红章「ReAct」。",
+    "source": "ReActCapability.java 11–27、42–57 行；ReactConfig；README"
+  },
+  "flow": {
+    "title": "Thought → Action → Input → Observation",
+    "boxes": [
+      ["Thought", "模型写出\n打算做什么\n一行"],
+      ["Action", "只能从工具清单选\n不能臆造\n工具名"],
+      ["Action Input", "合法 JSON\n以 { 开头\n以 } 结尾"],
+      ["Observation", "系统返回\n模型不能自填\n再进入下一轮"]
+    ],
+    "tag": "一次回复只有一组，等 Observation 再继续",
+    "picture": "四个纸盒：Thought、Action、Action Input、Observation；箭头回到 Thought，右侧标「工具仍走标准 channel」。",
+    "source": "ReActCapability 103–174 行（ReAct 系统提示）；README"
+  },
+  "deep": {
+    "title": "三个设计取舍",
+    "cards": [
+      ["为什么写在纸上", "推理链可见\n格式固定\n调试与教学"],
+      ["这一版只改提示", "不注册工具\n不挂钩子\n工具仍走原生 tool_calls"],
+      ["格式很脆", "禁止尖括号 / 加粗 / 中文冒号\n一次只一组\nObservation 只能系统填"]
+    ],
+    "tag": "提示约束，不改发动机",
+    "picture": "三张细节卡：推理可见、只改提示、格式脆弱；红线标出「不挂钩子」与 tool_calls。",
+    "source": "ReActCapability 11–45、103–174 行；ReactConfig；Agent14.java 17–52 行"
+  },
+  "run": {
+    "termTitle": "cmd — Agent14  ·  示例 ReAct 回合",
+    "lines": [
+      ["你: 看看当前目录", "ink"],
+      ["Thought: 用户想看当前目录，应该用 glob", "hot"],
+      ["Action: glob", "hot"],
+      ["Action Input: {}", "hot"],
+      ["[Observation] [\"pom.xml\",\"README.md\",\"src\",\"target\"]", "dim"],
+      ["Thought: 已拿到列表，可以直接回答", "ink"],
+      ["AI: 当前目录有 pom.xml、README.md、src、target。", "ink"],
+      ["（工具调用仍走标准 tool_calls 通道）", "dim"]
+    ],
+    "cardTitle": "ReAct 约束",
+    "rows": [["开关", "REACT_ENABLE = true"], ["格式", "Thought / Action / Input"], ["工具名", "必须来自清单"], ["Observation", "只能由系统填"]],
+    "stamp": "示例 ReAct 回合",
+    "tag": "现有 14 会话未触发工具，这里用示例",
+    "picture": "终端打出 Thought/Action/Input、Observation 与最终回答；右侧约束卡列出开关、格式、工具名、Observation 规则。",
+    "source": "示例流程，依据 ReActCapability 的系统提示格式；真实会话 20260703-174952 只有 2 次调用、无工具"
+  },
+  "code": {
+    "cards": [
+      {"title": "ReActCapability", "hot": 0, "lines": ["name() = \"react\"", "promptFragments()", "  isEnabled()", "  ? ReAct 提示", "  : 普通提示", "// 无 tools() / hooks()"]},
+      {"title": "ReAct 提示", "hot": 2, "lines": ["Thought: ...", "Action: 工具名", "Action Input: JSON", "", "禁止 <> / ** / ` / ：", "工具名来自 [清单]"]},
+      {"title": "开关", "hot": 1, "lines": ["REACT_ENABLE = true", "  → 三行格式", "REACT_ENABLE = false", "  → 普通提示", "工具照常直接调用"]}
+    ],
+    "note": "capability/react/ = 一条系统提示 + 一个开关",
+    "picture": "三张代码卡：能力只贡献提示、三行格式与禁止写法、REACT_ENABLE 开关；红线标出提示片段与开关分支。",
+    "source": "ReActCapability 37–57、90–175 行；ReactConfig"
+  },
+  "end": {
+    "command": ["$ mvn -pl hoppinzq-module-agent-14-react exec:java \\", "    -Dexec.mainClass=com.hoppinzq.agent.Agent14"],
+    "next": "下一站：15 系统提示 —— 把这一整套装配收进一份提示",
+    "picture": "回到片名；终端打出运行命令；末尾一行下一站 15。",
+    "source": "README 编译运行；模块 15 标题"
+  },
+  "facts": [
+    "ReAct 在本框架里不是第二条主循环，而是提示词约束：能力只实现 promptFragments，不注册工具、不挂钩子（ReActCapability 11–45 行）。",
+    "提示要求单次回复只输出三行：Thought / Action / Action Input，并列出禁止写法（尖括号、Markdown 加粗、反引号、中文冒号、自填 Observation）与允许的工具名集合（103–174 行）。",
+    "工具调用仍由内核标准 tool_calls 通道执行；Observation 由系统返回（README 与提示）。",
+    "REACT_ENABLE 开关控制提示：true 走 ReAct 三行格式，false 走普通提示（ReactConfig；ReActCapability 48–57 行）。",
+    "现有 14 会话（20260703-174952）只有 2 次调用、没有工具调用；第三幕是示例回合，画面明确标注。",
+    "当前 Java 版 ReAct 只保留提示约束：ReActCapability 只实现 promptFragments，不注册工具、不挂钩子；工具仍由内核标准 tool_calls 执行（11–45 行；Agent14 17–52 行）。",
+    "这是与旧 Python s14（不发送 tools + 正则解析 + Observation 注入）不同的取舍：能力化重构后保留提示格式，把解析交给标准通道，能力可整体拔除。"
+  ]
+}

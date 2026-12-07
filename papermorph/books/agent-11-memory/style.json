@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "tier": "documentary",
+  "book": {
+    "title": "让下一次会话记得你",
+    "slug": "agent-11-memory",
+    "language": "zh",
+    "readers": "有 Java 基础、想看清 Agent 机制的开发者",
+    "pilot": "ch01"
+  },
+  "words": [
+    "对 hoppinzq-module-agent-11-memory 生成演示视频",
+    "横屏纪录片，约 2 分钟，接在 08 后面。",
+    "重点：跨会话记忆；.memory/*.md + MEMORY.md 索引；每轮结束后抽取（TYPE|name|tags|body，类型 user/feedback/project/reference）；下一轮按最新用户输入选相关记忆（最多 5 条）拼进系统提示；/memory 命令。",
+    "视觉：沿用 01-05 的纸面技术笔记——暖纸底、墨线、等宽代码、红印章。",
+    "预算：全免费。Edge 中文配音、代码与图示全部用 SVG 绘制、复用 01 的公共领域巴赫大提琴。",
+    "旁白：云希 · 男声（zh-CN-YunxiNeural）。",
+    "工程文件放在仓库内 papermorph/，新建 11 目录；更早的 books/site 只读复用，不覆盖。"
+  ],
+  "angle": "记忆不靠更长的上下文，而靠会话之外的文件。回合结束后抽取事实，写进 .memory/ 和索引；下一次会话按新问题挑选相关条目，拼进系统提示。",
+  "look": {
+    "palette": {
+      "ground": "#f2ead8",
+      "ink": "#26221b",
+      "captions": "#6e6456",
+      "accent": "#b23a26",
+      "panel": "#e9dfc9",
+      "paper": "#fffaf0",
+      "stamp": "#9c3524"
+    },
+    "fonts": {
+      "key words": "SimHei 600 / Oswald 600",
+      "quotes and captions": "SimSun / EB Garamond",
+      "code": "Cascadia Mono / Consolas"
+    },
+    "pictures": "no found photographs: mechanism cards, terminal records and code lines drawn as ink on ruled paper"
+  },
+  "voice": {
+    "engine": "edge",
+    "voice": "zh-CN-YunxiNeural",
+    "rate": "-4%"
+  },
+  "music": "public-domain solo strings or piano, one quiet bed under the film; reuse the approved Bach Cello Suite No. 1 Prelude bed from agent-01-baseloop and fade in the ending",
+  "pacing": {
+    "minutes": 2,
+    "turns": "five turns; one idea or one picture every two to four seconds"
+  },
+  "engine": {
+    "source": "DozenTwelve/Papermorph",
+    "ref": "engine-v2.16"
+  },
+  "models": {
+    "script": "deepseek-v4.1-flash",
+    "pictures": "deepseek-v4.1-flash",
+    "beats": "deepseek-v4.1-flash",
+    "checks": "deepseek-v4.1-flash",
+    "director": "deepseek-v4.1-flash"
+  },
+  "approved": []
+}

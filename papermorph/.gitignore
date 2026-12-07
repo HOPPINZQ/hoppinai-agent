@@ -1,5 +1,6 @@
 # local production material, not delivered
 tools/ffmpeg/
+__pycache__/
 books/*/review/
 books/*/music/*.ogg
 export/

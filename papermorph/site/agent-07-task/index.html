@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>把任务画成一张图</title>
+<meta name="description" content="Agent 07 演示片：DAG 任务图，让依赖自己解开。">
+<link rel="stylesheet" href="../lib/book.css">
+<style>
+  :root { --ink: #26221b; --soft: #6e6456; --paper: #f2ead8; --card: #fffaf0; --line: #d8cbb1; --accent: #b23a26;
+    --on-ink: #fff6e0; --ink-hover: #4a3826; --shadow: #4a33182e; --select: #b23a2633;
+    --ui: "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif; --serif: "Iowan Old Style", Palatino, Georgia, serif; color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { overflow-x: clip; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 18px/1.6 var(--ui); }
+  ::selection { background: var(--select); }
+  a { color: var(--accent); }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+  h1, h2 { text-wrap: balance; overflow-wrap: break-word; min-width: 0; } p { text-wrap: pretty; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 40px; align-items: center; max-width: 1180px; margin: 0 auto; padding: 48px 24px 40px; }
+  .cover { display: block; border-radius: 10px; }
+  .cover img { display: block; width: 100%; height: auto; border-radius: 10px; box-shadow: 0 14px 40px var(--shadow); }
+  h1 { margin: 0 0 8px; font: 700 clamp(34px, 4.6vw, 56px)/1.05 var(--serif); }
+  .lede { margin: 0; font-size: 20px; color: var(--soft); }
+  .action { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 24px 0 0; color: var(--soft); font-size: 16px; }
+  .watch { display: inline-flex; align-items: center; gap: 10px; padding: 14px 26px; border-radius: 99px; background: var(--ink); color: var(--on-ink); font-weight: 600; text-decoration: none; white-space: nowrap; }
+  .watch:hover { background: var(--ink-hover); }
+  .seen { color: var(--accent); font-style: normal; }
+  main { max-width: 1180px; margin: 0 auto; padding: 8px 24px 80px; }
+  .credits { max-width: 1180px; margin: 0 auto; padding: 8px 24px 70px; color: var(--soft); font-size: 15px; line-height: 1.6; }
+  .credits h3 { margin: 18px 0 6px; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; color: var(--ink); }
+  .credits ul { margin: 0; padding-left: 18px; columns: 2 340px; }
+</style>
+</head>
+<body>
+<header class="hero">
+  <a class="cover" href="ch01/" tabindex="-1"><img src="img/cover.webp" width="1400" height="788" alt="暖纸舞台上的任务图：Parse 分出 Transform 与 Emit，再汇到 Test。"></a>
+  <div>
+    <h1>把任务画成一张图</h1>
+    <p class="lede">Agent 07 演示片：DAG 任务图，让依赖自己解开。</p>
+    <p class="action"><a class="watch" href="ch01/"><svg viewBox="0 0 11 13" aria-hidden="true"><path d="M0 0l11 6.5L0 13z"/></svg>观看影片</a>
+      <span>约 2 分半</span> <em class="seen" id="seen" hidden>✓ 已看</em></p>
+  </div>
+</header>
+<main></main>
+<section class="credits" id="credits">
+  <h2>Sources and credits</h2>
+  <p>旁白与画面依据 hoppinzq-module-agent-07-task 的源码与 README；第三幕是用 README 的任务图示例做的流程演示（Parse → Transform/Emit → Test），不是一次真实会话。配音：Edge TTS 云希（zh-CN-YunxiNeural）。画面全部用 SVG 绘制。</p>
+  <h3>Music</h3>
+  <ul>
+    <li><a href="https://commons.wikimedia.org/wiki/File:Bach_Cello_Suite_1_Prelude_(BWV_1007)_Played_by_Chris.ogg">Bach Cello Suite 1 Prelude (BWV 1007) Played by Chris</a>, Fopseh, Own work, <a href="http://creativecommons.org/publicdomain/zero/1.0/deed.en">CC0</a></li>
+  </ul>
+</section>
+<script>
+'use strict';
+const key = getComputedStyle(document.documentElement).getPropertyValue('--progress-key').trim().replace(/^["']|["']$/g, '')
+  || 'animebook:progress:' + new URL('.', location.href).pathname;
+let done = [];
+try { done = JSON.parse(localStorage.getItem(key) || '{}').done || []; } catch {}
+if (done.includes(1)) document.getElementById('seen').hidden = false;
+</script>
+</body>
+</html>

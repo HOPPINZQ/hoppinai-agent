@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>六件工具，一个循环</title>
+<link rel="stylesheet" href="../../lib/engine.css">
+<link rel="expect" href="#bar" blocking="render">
+</head>
+<body>
+<!-- 六件工具，一个循环 — Agent 02 演示片。纸面技术笔记：横格纸、工具卡、终端记录、代码行。
+     配音 content/agent-02-tooluse/ch01/narration.zh.json（Edge 云希）；会话记录见 books/agent-02-tooluse/storyboard.md。 -->
+<script src="../../lib/engine.js"></script>
+<script src="../../lib/film.js"></script>
+<script src="audio/zh/timings.js"></script>
+<script src="../img/art.js"></script>
+<script>
+'use strict';
+// 每一幕的起手都手工定时（lead: false）：片头先立住，工具卡再一张张落下
+const CHAPTER = { number: 1, title: '六件工具，一个循环', minutes: 4, language: 'zh', lead: false };
+
+const OPEN_PRE = 5.5;   // 片名、横格纸先亮一会儿，旁白才开口
+
+const BEATS = [
+  /* ---------- 1. 钩子：一把锤子，还是六件工具 ---------- */
+  ['open', '片头', (m, D) => {
+    const p = panel(0);
+    ruled(p);
+    const t = key(p, '六件工具，一个循环', 800, 296, .7, { size: 84 });
+    const sub = T(p, 'hoppinzq-module-agent-02-tooluse  ·  Agent 02', { x: 800, y: 352, size: 23, font: SER, fill: SOFT, anchor: 'middle', o: 0 });
+    show(sub, 1.2, .6);
+    hide(t, m('bash') - 1.2, .6); hide(sub, m('bash') - 1.2, .6);
+
+    // 01 → 02：系列刻度，02 为红
+    const row = G(p, { x: 800, y: 72, o: 0 });
+    for (let i = 0; i < 25; i++) {
+      const x = -624 + i * 52;
+      mk('line', { x1: x, y1: -14, x2: x, y2: 14, stroke: i === 1 ? HOT : COL.faint, 'stroke-width': i === 1 ? 5 : 2.4 }, row);
+      T(row, String(i + 1).padStart(2, '0'), { x, y: 36, size: 15, font: MONO, fill: i === 1 ? HOT : COL.dim, anchor: 'middle' });
+    }
+    tw(row, { o: 1 }, m('bash') - 1.0, .7, out);
+    const rl = T(p, '01 —— 02 · 同一个循环', { x: 800, y: 132, size: 21, font: SER, fill: SOFT, anchor: 'middle', o: 0 });
+    show(rl, m('bash') - .7, .6);
+
+    // 一把锤子：bash 卡 + 三行抱怨
+    const b = paperCard(p, { x: 800, y: 470, w: 440, h: 168, t0: m('bash') - .8 });
+    T(b, 'bash', { x: -b._w / 2 + 34, y: -42, size: 38, font: MONO, fill: COL.chalk, weight: 600 });
+    T(b, '唯一的一件工具', { x: -b._w / 2 + 34, y: 2, size: 20, font: SER, fill: SOFT });
+    T(b, 'cat 截断 · sed 崩 · 无边界', { x: -b._w / 2 + 34, y: 38, size: 19, font: MONO, fill: COL.dim });
+    stamp(b, '安全面', b._w / 2 - 96, -b._h / 2 + 38, m('bash') + .4);
+
+    // 六件工具：五张卡从 bash 身后展开
+    const rack = [
+      ['read_file', '读文件', 258, 252], ['write_file', '写文件', 502, 228],
+      ['edit_file', '改文件', 800, 216], ['glob', '找文件', 1098, 228],
+      ['content_search', '搜内容', 1342, 252]
+    ];
+    rack.forEach(([name, cn, x, y], i) => {
+      const g = paperCard(p, { x, y, w: 226, h: 92, t0: m('tools') - .6 + i * .16 });
+      T(g, name, { x: 0, y: -10, size: 20, font: MONO, fill: COL.chalk, anchor: 'middle', weight: 600 });
+      T(g, cn, { x: 0, y: 22, size: 18, font: SER, fill: SOFT, anchor: 'middle' });
+    });
+
+    // six：一句话收束
+    const loop = G(p, { x: 800, y: 642, o: 0 });
+    mk('rect', { x: -212, y: -25, width: 424, height: 50, rx: 25, fill: '#f7ecdc', stroke: HOT, 'stroke-width': 2, 'stroke-dasharray': '7 5' }, loop);
+    T(loop, '六件工具 · 同一个循环', { x: 0, y: 7, size: 21, font: SER, fill: HOT, anchor: 'middle' });
+    tw(loop, { o: 1 }, m('six') - .2, .5, out);
+  }, { pre: OPEN_PRE }],
+
+  /* ---------- 2. 工具契约：名字、说明、参数、边界 ---------- */
+  ['tools', '工具契约', (m, D) => {
+    const p = panel(0);
+    ruled(p);
+    const hd = T(p, '每件工具只做一件事，参数都有明确的形状', { x: 800, y: 142, size: 24, font: SER, fill: SOFT, anchor: 'middle', o: 0 });
+    show(hd, .8, .6);
+
+    const tools = [
+      ['bash', 'command · type', '跑命令'],
+      ['read_file', 'path', '读文件'],
+      ['write_file', 'path · content', '写文件'],
+      ['edit_file', 'path · oldStr · newStr', '改文件'],
+      ['glob', 'pattern', '找文件'],
+      ['content_search', 'pattern · path · fileType · caseSensitive', '搜内容']
+    ];
+    const reqs = ['[command, type]', '[path]', '[path, content]', '[]', '[pattern]', '[pattern]'];
+    tools.forEach(([name, params, cn], i) => {
+      const x = 340 + (i % 3) * 460, y = 318 + Math.floor(i / 3) * 190;
+      const g = paperCard(p, { x, y, w: 410, h: 150, t0: .9 + i * .12 });
+      T(g, name, { x: -410 / 2 + 26, y: -44, size: 22, font: MONO, fill: COL.chalk, weight: 600 });
+      T(g, cn, { x: 410 / 2 - 26, y: -44, size: 19, font: SER, fill: SOFT, anchor: 'end' });
+      if (name === 'content_search') {
+        T(g, 'pattern · path · fileType', { x: -410 / 2 + 26, y: 0, size: 16, font: MONO, fill: COL.dim });
+        T(g, 'caseSensitive', { x: -410 / 2 + 26, y: 24, size: 16, font: MONO, fill: COL.dim });
+      } else {
+        T(g, params, { x: -410 / 2 + 26, y: 6, size: 16, font: MONO, fill: COL.dim });
+      }
+      // schema 行：required 列表
+      const s = T(g, 'required: ' + reqs[i], { x: -410 / 2 + 26, y: 52, size: 15, font: MONO, fill: HOT, o: 0 });
+      show(s, m('schema') - .5 + i * .1, .35);
+    });
+
+    // 边界：ROOT 虚线框 + 一条撞墙的路径
+    const fence = path(p, 'M70 214 H1530 V604 H70 Z', { stroke: COL.dim, 'stroke-width': 1.8, 'stroke-dasharray': '10 8' }, { d: 0 });
+    draw(fence, m('sandbox') - 1.0, .9);
+    tag(p, 'ROOT · 相对路径的解析起点', 96, 200, m('sandbox') - .5, { size: 18, fill: COL.dim });
+    const mode = T(p, 'UNRESTRICTED_PATH_MODE = true', { x: 600, y: 198, size: 15, font: MONO, fill: COL.dim, anchor: 'middle', o: 0 });
+    show(mode, m('sandbox') - .3, .4);
+    const bad = G(p, { x: 1050, y: 196, o: 0 });
+    T(bad, '..\\..\\etc\\passwd', { x: -16, y: 0, size: 17, font: MONO, fill: HOT, anchor: 'end' });
+    T(bad, '×', { x: 2, y: 0, size: 22, font: MONO, fill: HOT, anchor: 'start' });
+    tw(bad, { o: 1 }, m('sandbox') + .2, .3, lin);
+    tag(p, '默认放开 · 路径限制打开才拦住', 1478, 632, m('sandbox') + .6, { size: 17, fill: HOT, anchor: 'end' });
+
+    // 两条小上限
+    const cap1 = T(p, 'glob ≤ 200 条', { x: 218, y: 636, size: 17, font: MONO, fill: COL.dim, o: 0 });
+    const cap2 = T(p, 'bash ≤ 120 s', { x: 382, y: 636, size: 17, font: MONO, fill: COL.dim, o: 0 });
+    show(cap1, m('sandbox') + 1.0, .4); show(cap2, m('sandbox') + 1.2, .4);
+
+    // 契约：四枚词
+    const words = ['名字', '说明', '参数', '边界'];
+    words.forEach((w, i) => {
+      const e = T(p, w, { x: 665 + i * 100, y: 648, size: 22, font: SER, fill: SOFT, anchor: 'middle', o: 0 });
+      show(e, m('contract') - .3 + i * .16, .4);
+    });
+    stamp(p, '工具的契约', 1312, 178, m('contract') + .5);
+  }, { pre: 1.0 }],
+
+  /* ---------- 3. 搜索：content_search + ripgrep，替代整堆文件的上下文召回 ---------- */
+  ['search', '搜索', (m, D) => {
+    const p = panel(0);
+    ruled(p);
+    const hd = T(p, 'content_search · 搜索，而不是全读', { x: 800, y: 142, size: 24, font: SER, fill: SOFT, anchor: 'middle', o: 0 });
+    show(hd, .8, .6);
+
+    // 左：把整堆文件读进上下文（before）
+    const stack = paperCard(p, { x: 280, y: 430, w: 420, h: 300, t0: m('context') - .6 });
+    T(stack, 'src/**/*.java', { x: -stack._w / 2 + 26, y: -stack._h / 2 + 44, size: 20, font: MONO, fill: COL.chalk });
+    T(stack, '33 个文件', { x: stack._w / 2 - 26, y: -stack._h / 2 + 44, size: 17, font: MONO, fill: COL.dim, anchor: 'end' });
+    ['Agent02.java', 'ZQAgent.java', 'ToolDefinition.java', '……'].forEach((s, i) => {
+      T(stack, s, { x: -stack._w / 2 + 26, y: -stack._h / 2 + 96 + i * 34, size: 17, font: MONO, fill: i === 3 ? COL.faint : COL.dim });
+    });
+    const readAll = T(stack, '全部读进上下文', { x: 0, y: stack._h / 2 - 46, size: 18, font: SER, fill: HOT, anchor: 'middle', o: 0 });
+    show(readAll, m('context') + .3, .4);
+    line(stack, `M${-stack._w / 2 + 110} ${stack._h / 2 - 40} H${stack._w / 2 - 110}`, m('context') + .8, .4, 2.4, { stroke: HOT });
+    tag(p, '上下文会变大', 280, 610, m('context') + 1.0, { anchor: 'middle', size: 17, fill: COL.dim });
+
+    // 中：模型写正则 → 交给 rg
+    const sb = paperCard(p, { x: 820, y: 300, w: 540, h: 120, t0: m('rg') - 1.4 });
+    T(sb, 'content_search', { x: -sb._w / 2 + 26, y: -32, size: 19, font: MONO, fill: COL.chalk, weight: 600 });
+    const cx = -sb._w / 2 + 26;
+    const pre = '{"pattern": ';
+    T(sb, pre, { x: cx, y: 12, size: 18, font: MONO, fill: COL.chalk });
+    T(sb, '"TODO"', { x: cx + monoW(pre, 18), y: 12, size: 18, font: MONO, fill: HOT });
+    T(sb, ', "fileType": "java"}', { x: cx + monoW(pre + '"TODO"', 18), y: 12, size: 18, font: MONO, fill: COL.dim });
+    const rx = T(p, 'AI 写的正则', { x: 720, y: 224, size: 15, font: SER, fill: HOT, anchor: 'middle', o: 0 });
+    const tick = path(p, 'M720 230 V240', { stroke: HOT, 'stroke-width': 1.4 }, { d: 0 });
+    show(rx, m('regex') - .4, .4);
+    draw(tick, m('regex') - .4, .3);
+
+    const rg = paperCard(p, { x: 820, y: 500, w: 300, h: 100, t0: m('rg') - .6 });
+    T(rg, 'ripgrep', { x: 0, y: -6, size: 24, font: MONO, fill: COL.chalk, anchor: 'middle', weight: 600 });
+    T(rg, '按行 · 类型 · 大小写', { x: 0, y: 24, size: 15, font: SER, fill: SOFT, anchor: 'middle' });
+    inkArrow(p, [[820, 360], [820, 450]], m('rg') - .9, { w: 2.6, color: HOT, label: '交给 rg', labelAt: [890, 404, 'start'], size: 16 });
+
+    // 右：只回命中的几行
+    const out = paperCard(p, { x: 1310, y: 460, w: 420, h: 280, t0: m('regex') - .8 });
+    T(out, '只回命中的行', { x: -out._w / 2 + 24, y: -out._h / 2 + 40, size: 18, font: SER, fill: SOFT });
+    T(out, 'Agent02.java:26', { x: -out._w / 2 + 24, y: -out._h / 2 + 92, size: 17, font: MONO, fill: COL.chalk });
+    T(out, ' * …包含TODO注释的代码', { x: -out._w / 2 + 24, y: -out._h / 2 + 122, size: 15, font: MONO, fill: COL.dim });
+    T(out, 'ZQAgent.java:351', { x: -out._w / 2 + 24, y: -out._h / 2 + 172, size: 17, font: MONO, fill: COL.chalk });
+    T(out, ' * …基座工具、todo', { x: -out._w / 2 + 24, y: -out._h / 2 + 202, size: 15, font: MONO, fill: COL.dim });
+    inkArrow(p, [[970, 500], [1100, 500]], m('regex') - .6, { w: 2.6, color: HOT, label: 'path:line:content', labelAt: [1090, 472, 'end'], size: 14 });
+    tag(p, '上下文更小 · 匹配更准', 1310, 624, m('regex') + 1.2, { anchor: 'middle', size: 17, fill: HOT });
+
+    // 收束
+    const end = T(p, '模型写正则 · ripgrep 精确匹配 · 只带几行回来', { x: 800, y: 652, size: 20, font: SER, fill: SOFT, anchor: 'middle', o: 0 });
+    show(end, m('regex') + 1.6, .5);
+  }, { pre: 1.0 }],
+
+  /* ---------- 4. 调度：加工具，不改循环 ---------- */
+  ['dispatch', '调度', (m, D) => {
+    const p = panel(0);
+    ruled(p);
+
+    // 左：工具清单
+    const list = paperCard(p, { x: 430, y: 456, w: 440, h: 438, t0: .8 });
+    T(list, 'List<ToolDefinition> tools', { x: -list._w / 2 + 26, y: -list._h / 2 + 42, size: 19, font: MONO, fill: COL.dim });
+    const names = ['bash', 'edit_file', 'write_file', 'read_file', 'glob', 'content_search'];
+    names.forEach((n, i) => {
+      const y = -list._h / 2 + 96 + i * 48;
+      T(list, String(i + 1) + '.', { x: -list._w / 2 + 26, y, size: 16, font: MONO, fill: COL.faint });
+      T(list, n, { x: -list._w / 2 + 60, y, size: 20, font: MONO, fill: COL.chalk });
+    });
+    // register：第七行
+    const reg = T(list, '7. my_tool', { x: -list._w / 2 + 26, y: -list._h / 2 + 96 + 6 * 48, size: 20, font: MONO, fill: HOT, o: 0 });
+    show(reg, m('register') - .2, .4);
+    const rr = path(list, 'M22 186 H410', { stroke: HOT, 'stroke-width': 2.2 }, { d: 0 });
+    draw(rr, m('register') - .1, .5);
+
+    // 中：LLM
+    const llm = box(p, 800, 300, 210, 96, 'LLM', .9, { size: 34, weight: 600 });
+    // 名字条：模型说出 read_file
+    const chip = G(p, { x: 800, y: 410, o: 0 });
+    mk('rect', { x: -104, y: -22, width: 208, height: 44, rx: 4, fill: '#f6ddd2', stroke: HOT, 'stroke-width': 2 }, chip);
+    T(chip, '"read_file"', { x: 0, y: 7, size: 21, font: MONO, fill: HOT, anchor: 'middle' });
+    tw(chip, { o: 1 }, m('lookup') - .5, .35, out);
+    inkArrow(p, [[800, 348], [800, 384]], m('lookup') - .4, { w: 2.4, color: HOT });
+
+    // lookup：名字条指向清单，高亮停在 read_file
+    const hi = G(p, { x: 430, y: 456 - 438 / 2 + 96 + 3 * 48, o: 0 });
+    mk('rect', { x: -176, y: -20, width: 352, height: 40, rx: 4, fill: 'none', stroke: HOT, 'stroke-width': 3 }, hi);
+    tw(hi, { o: 1 }, m('lookup') + .1, .25, lin);
+    inkArrow(p, [[696, 410], [656, 464]], m('lookup') - .1, { w: 2.6, color: HOT, label: 'toolName', labelAt: [706, 448, 'start'], size: 16, mono: true });
+
+    // 右：循环
+    const loop = paperCard(p, { x: 1214, y: 430, w: 560, h: 330, t0: 1.0 });
+    [
+      ['while (hasPendingToolCalls(response)) {', COL.chalk],
+      ['    executeToolCalls(message);', COL.chalk],
+      ['    response = chatMessage(messageParams);', COL.chalk],
+      ['}', COL.chalk],
+      ['', COL.chalk],
+      ['// 循环体：01 与 02 逐字节一致', COL.dim]
+    ].forEach(([s, c], i) => T(loop, s, { x: -loop._w / 2 + 28, y: -loop._h / 2 + 58 + i * 38, size: 18, font: MONO, fill: c }));
+    const lw = monoW('while (hasPendingToolCalls(response)) {', 18);
+    const ul = path(loop, `M-252 -84 H${-252 + lw}`, { stroke: HOT, 'stroke-width': 3 }, { d: 0 });
+    draw(ul, m('unchanged') - .2, .5);
+    stamp(p, '循环 0 行改动', 1214, 632, m('unchanged') + .2, { size: 21 });
+  }, { pre: 1.0 }],
+
+  /* ---------- 深入：三个容易忽略的细节 ---------- */
+  ['deep', '深入', (m, D) => {
+    const p = panel(0);
+    ruled(p);
+    const hd = T(p, '三个容易忽略的细节', { x: 800, y: 160, size: 24, font: SER, fill: SOFT, anchor: 'middle', o: 0 });
+    show(hd, .8, .6);
+    const cards = [
+      ['三路 invoke', ['typedInvoker 优先', 'String function 次之', '对象先序列化成 JSON']],
+      ['五件套', ['name + description', 'Schema + 参数类型', 'handler 缺一不可']],
+      ['required 可为空', ['edit_file 的 required = []', 'glob 也没有必填', '模型按上下文决定填哪些']]
+    ];
+    const xs = [320, 800, 1280];
+    cards.forEach(([title, lines], i) => {
+      const g = paperCard(p, { x: xs[i], y: 440, w: 440, h: 400, t0: m('d' + (i + 1)) - .3 });
+      T(g, title, { x: -g._w / 2 + 26, y: -g._h / 2 + 42, size: 20, font: MONO, fill: HOT, weight: 600 });
+      lines.forEach((s, j) => T(g, s, { x: -g._w / 2 + 26, y: -g._h / 2 + 100 + j * 32, size: 16, font: SER, fill: COL.chalk }));
+    });
+    tag(p, '工具是说明书，不是 if/elif', 800, 654, m('d3') + .6, { anchor: 'middle', size: 18, fill: HOT });
+  }, { pre: 1.0 }],
+
+  /* ---------- 4. 一次会话：四件工具调用，一次自纠 ---------- */
+  ['run', '会话记录', (m, D) => {
+    const p = panel(0);
+    ruled(p);
+    const g = term(p, { x: 800, y: 438, w: 1400, h: 464, t0: .8, title: 'cmd — Agent02  ·  2026-12-07' });
+    const X = -g._w / 2 + 30, Y = i => -g._h / 2 + 74 + i * 39;
+    const line = (str, i, t0, t1, fill = COL.chalk) => typeText(g, str, { x: X, y: Y(i), size: 18, fill, t0, t1 });
+    line('你: 用 glob 找 src 下所有 Java 文件，再搜 TODO。', 0, 1.4, 2.8);
+    line('工具: glob({"pattern": "src/**/*.java"})', 1, m('glob') - .3, m('glob') + .9, HOT);
+    line('结果: 33 个 Java 文件（31 main + 2 test）', 2, m('glob') + 1.1, m('glob') + 2.3, COL.dim);
+    line('工具: content_search({"pattern": "TODO", "path": "src", ...})', 3, m('search') - .3, m('search') + 1.1, HOT);
+    line('结果: 错误: 搜索失败 (exit code=2) rg: src: 系统找不到指定的文件', 4, m('search') + 1.3, m('search') + 3.0, HOT);
+    line('工具: content_search({... "path": "D:\\…\\02-tooluse\\src" ...})', 5, m('retry') - .3, m('retry') + 1.3, HOT);
+    line('结果: Agent02.java:26 · ZQAgent.java:351（2 处）', 6, m('retry') + 1.5, m('retry') + 2.7, COL.dim);
+    line('工具: content_search({..., "caseSensitive": true})', 7, m('retry') + 3.4, m('retry') + 4.8, HOT);
+    line('结果: Agent02.java:26（1 处）', 8, m('retry') + 5.0, m('retry') + 6.0, COL.dim);
+    line('AI: 33 个文件；TODO 2 处，精确匹配 1 处。', 9, m('answer') - .2, m('answer') + 1.4);
+
+    // 计数器 0 → 4
+    const cx = g._w / 2 - 34, cy = -g._h / 2 + 29;
+    const counters = [0, 1, 2, 3, 4].map(k =>
+      T(g, '工具调用 ' + k, { x: cx, y: cy, size: 18, font: MONO, fill: k ? HOT : COL.dim, anchor: 'end', o: k === 0 ? 1 : 0 }));
+    [m('glob'), m('search'), m('retry'), m('retry') + 3.5].forEach((at, k) => {
+      hide(counters[k], at - .1, .2); show(counters[k + 1], at, .2);
+    });
+
+    // 自纠：错误行旁的批注
+    const note = G(p, { x: 980, y: 440, o: 0 });
+    T(note, '相对路径 → 进程目录', { x: 0, y: -18, size: 16, font: SER, fill: HOT, anchor: 'start' });
+    T(note, '模型自己换了绝对路径', { x: 0, y: 6, size: 16, font: SER, fill: HOT, anchor: 'start' });
+    tw(note, { o: 1 }, m('search') + 3.2, .4, out);
+
+    stamp(g, '会话记录 · 2026-12-07', g._w / 2 - 250, g._h / 2 - 44, m('answer') + 2.2, { size: 19 });
+
+    // 账本
+    const lb = paperCard(p, { x: 430, y: 142, w: 700, h: 92, t0: m('answer') + 4.2 });
+    T(lb, '4 次调用 · 10,565 输入 · 841 输出', { x: -lb._w / 2 + 26, y: -8, size: 20, font: MONO, fill: COL.chalk });
+    T(lb, '缓存命中 7,552（71.5%）', { x: -lb._w / 2 + 26, y: 24, size: 19, font: MONO, fill: COL.dim });
+    tag(p, '同一会话 /stats', 800, 92, m('answer') + 4.8, { anchor: 'middle', size: 17 });
+  }, { pre: 1.2 }],
+
+  /* ---------- 5. 代码：查表与 invoke ---------- */
+  ['code', '调度代码', (m, D) => {
+    const p = panel(0);
+    ruled(p);
+
+    const left = paperCard(p, { x: 438, y: 438, w: 760, h: 454, t0: .8 });
+    T(left, '注册：一行说明书', { x: -left._w / 2 + 28, y: -left._h / 2 + 40, size: 19, font: SER, fill: SOFT });
+    [
+      ['public static ToolDefinition ReadFileDefinition =', 0],
+      ['    new ToolDefinition(', 0],
+      ['        "read_file",', 1],
+      ['        "读取文件内容",', 0],
+      ['        createInputSchema(...),', 0],
+      ['        ReadFileInput.class,', 0],
+      ['        Tools::readFile);', 1]
+    ].forEach(([s, hot], i) => T(left, s, { x: -left._w / 2 + 30, y: -left._h / 2 + 90 + i * 42, size: 18, font: MONO, fill: hot ? HOT : COL.chalk }));
+    T(left, 'name · description · schema · handler', { x: -left._w / 2 + 30, y: left._h / 2 - 34, size: 16, font: MONO, fill: COL.dim });
+
+    const right = paperCard(p, { x: 1214, y: 438, w: 640, h: 454, t0: 1.0 });
+    T(right, '查表 + 三路 invoke', { x: -right._w / 2 + 26, y: -right._h / 2 + 40, size: 19, font: SER, fill: SOFT });
+    [
+      'for (ToolDefinition tool : tools) {',
+      '    if (tool.getName().equals(toolName)) {',
+      '        matched = tool; break;',
+      '    }',
+      '}',
+      '',
+      'if (typedInvoker != null)',
+      '    return typedInvoker.apply(input);',
+      'if (function != null)',
+      '    return function.apply(...);',
+      'throw new IllegalStateException(...);'
+    ].forEach((s, i) => T(right, s, { x: -right._w / 2 + 26, y: -right._h / 2 + 88 + i * 32, size: 17, font: MONO, fill: i === 1 || i === 6 || i === 8 ? HOT : i === 10 ? COL.dim : COL.chalk }));
+
+    // 红线：查表与两路分派
+    const codeX = -right._w / 2 + 26;
+    const wMatch = monoW('    if (tool.getName().equals(toolName)) {', 17);
+    const wTyped = monoW('if (typedInvoker != null)', 17);
+    const wFunc = monoW('if (function != null)', 17);
+    const m1 = path(right, `M${codeX} -93 H${codeX + wMatch}`, { stroke: HOT, 'stroke-width': 2.4 }, { d: 0 });
+    draw(m1, m('match') - .2, .5);
+    const t1 = path(right, `M${codeX} 67 H${codeX + wTyped}`, { stroke: HOT, 'stroke-width': 2.4 }, { d: 0 });
+    const t2 = path(right, `M${codeX} 131 H${codeX + wFunc}`, { stroke: HOT, 'stroke-width': 2.4 }, { d: 0 });
+    draw(t1, m('invoke') - .2, .5);
+    draw(t2, m('invoke') - .1, .5);
+
+    // 页边注：两张卡上方的窄带
+    const notes = [
+      ['ROOT.resolve(path).normalize()', '相对路径的解析起点', 316],
+      ['JSON Schema', '参数的形状与类型', 800],
+      ['模型想 · 工具做 · 循环接', '', 1272]
+    ];
+    notes.forEach(([a, b, x], i) => {
+      const e1 = T(p, a, { x, y: 118, size: 17, font: MONO, fill: HOT, anchor: 'middle', o: 0 });
+      const e2 = T(p, b, { x, y: 146, size: 16, font: SER, fill: SOFT, anchor: 'middle', o: 0 });
+      show(e1, m('sandbox2') - .4 + i * .4, .4); show(e2, m('sandbox2') - .3 + i * .4, .4);
+    });
+  }, { pre: 1.0 }],
+
+  /* ---------- 6. 尾声：一张说明书 ---------- */
+  ['end', '尾声', (m, D) => {
+    const p = panel(0);
+    ruled(p);
+    key(p, '六件工具，一个循环', 800, 270, .7, { size: 82 });
+    tag(p, 'Agent 02  ·  hoppinzq-module-agent-02-tooluse  ·  MIT', 800, 326, 1.4, { anchor: 'middle', size: 22 });
+
+    const g = term(p, { x: 800, y: 468, w: 1240, h: 150, t0: 2.2, title: 'bash' });
+    typeText(g, '$ mvn -pl hoppinzq-module-agent-02-tooluse exec:java \\', { x: -g._w / 2 + 32, y: -g._h / 2 + 82, size: 21, t0: 3.0, t1: 4.7 });
+    typeText(g, '    -Dexec.mainClass=com.hoppinzq.agent.Agent02', { x: -g._w / 2 + 32, y: -g._h / 2 + 116, size: 21, t0: 4.8, t1: 6.3 });
+
+    const tools = ['bash', 'read_file', 'write_file', 'edit_file', 'glob', 'content_search'];
+    tools.forEach((n, i) => {
+      const e = T(p, n, { x: 330 + i * 188, y: 612, size: 20, font: MONO, fill: SOFT, anchor: 'middle', o: 0 });
+      show(e, m('fin') - .2 + i * .12, .4);
+    });
+    tag(p, '下一站：03 待办清单 —— 让智能体记住自己要做什么', 800, 658, m('fin') + 1.6, { anchor: 'middle', size: 20, fill: HOT });
+  }, { pre: .8, minDur: 11.0 }],
+].map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+
+/* ---------- music ----------
+   一段安静的底，复用 01 已批准的巴赫大提琴；音乐在最前面的空镜里先起。 */
+window.MUSIC_UP_IN_PRE = ['open'];
+// 01 的巴赫床只有 160.6 s；在 run 第 22 s 淡出，赶在它循环之前，后半段留给旁白。
+window.MUSIC_OFF = { run: t => t > 22, code: () => true, end: () => true };
+music('../../audio/bgm/part1.mp3', ['open', 'tools', 'search', 'dispatch', 'run', 'code', 'end'], .32, 3);
+
+// 字体量好宽度再 boot
+Promise.all(['600 40px Oswald', '500 40px Oswald', 'italic 400 40px "EB Garamond"', '400 40px "EB Garamond"']
+  .map(f => document.fonts.load(f))).then(boot);
+</script>
+</body>
+</html>

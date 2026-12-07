@@ -43,3 +43,6 @@ web/out/
 **/.transcripts/*.jsonl
 
 **/.sessions/
+
+# Python bytecode from the papermorph helper scripts
+__pycache__/
