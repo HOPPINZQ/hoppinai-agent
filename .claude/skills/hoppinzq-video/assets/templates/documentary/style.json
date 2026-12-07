@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "tier": "documentary",
+  "book": { "title": "片名", "slug": "madness", "language": "en", "readers": "有基本好奇心、不需要前置知识的观众", "pilot": "ch01" },
+  "words": [
+    "使用者关于主题、角度与外观的原话，逐字记录。",
+    "ch01 反馈：后来改变标准的说法，以及它来自哪一支片子。"
+  ],
+  "angle": "观众看完该带走的那一件事，以及片子里必须有什么（一个场景、一句引文、一个人、一个结尾）",
+  "look": {
+    "palette": { "ground": "#5a0e16", "ink": "#f3ede0", "captions": "#d9b9b0", "accent": "#f08a4b" },
+    "fonts": { "key words": "Oswald 600", "quotes and captions": "EB Garamond italic" },
+    "pictures": "油画与照片走 print（保留纸面与边框），干净线稿的版画走 line（去纸留墨）；会自己画自己的线稿全片只用一两次"
+  },
+  "voice": { "engine": "edge", "voice": "en-GB-RyanNeural", "rate": "-4%" },
+  "music": "公版古典录音，一片段一首，在论证的转折处换，不要突变",
+  "pacing": { "minutes": 10, "turns": "一个论证五六个来回；每 2–4 秒一个新想法或新画面" },
+  "engine": { "source": "DozenTwelve/Papermorph", "ref": "engine-v2.16" },
+  "models": { "script": "opus", "pictures": "opus", "beats": "opus", "checks": "opus", "director": "opus" },
+  "approved": [{ "chapter": "ch01", "why": "旁白点到什么就特写什么；屏幕上的字很少" }]
+}

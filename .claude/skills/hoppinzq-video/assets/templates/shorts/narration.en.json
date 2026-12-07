@@ -1,0 +1,8 @@
+{
+  "engine": "edge",
+  "voice": "en-US-AndrewNeural",
+  "rate": "+4%",
+  "beats": {
+    "hook": "第一句话就是要点本身，说在一张 [[big]]已经在动的画面上。"
+  }
+}

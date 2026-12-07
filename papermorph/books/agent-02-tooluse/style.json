@@ -10,10 +10,11 @@
     "预算：全免费。Edge 中文配音、代码与图示全部用 SVG 绘制、复用 01 的公共领域巴赫大提琴。",
     "旁白：云希 · 男声（zh-CN-YunxiNeural）。",
     "结构：六幕——钩子（一把锤子→六件工具）→ 工具契约 → 调度（加工具不改循环）→ 一次多工具会话 → 调度代码 → 尾声。",
+    "2026-12-07 重写：只干 02 就行了。旁白重写重配音（七幕：open/tools/search/bash/run/code/end），画面按旁白逐词落位，第三幕换成有护栏数值的真实代码，第五幕用干净会话记录。",
     "真实运行：沿用 2026-12-07 已经留下的会话记录，不再启动 Agent。",
     "工程文件放在仓库内 papermorph/，新建 02 目录，来源 01 的只读复用。"
   ],
-  "angle": "工具变多，循环不变。加一件工具，只是往清单里加一张说明书：名字、描述、JSON Schema、处理函数；循环只负责按名字查表，然后把结果交回模型。content_search 用 ripgrep 把“全读”换成“让模型写正则、只取命中的行”。",
+  "angle": "加工具不改循环，加能力也不改循环。加一件工具，只是往清单里加一张说明书：名字、描述、JSON Schema、处理函数；循环只负责按名字查表，然后把结果交回模型。content_search 用 ripgrep 把“全读”换成“让模型写正则、只取命中的行”。",
   "look": {
     "palette": { "ground": "#f2ead8", "ink": "#26221b", "captions": "#6e6456", "accent": "#b23a26", "panel": "#e9dfc9", "paper": "#fffaf0", "stamp": "#9c3524" },
     "fonts": { "key words": "SimHei 600 / Oswald 600", "quotes and captions": "SimSun / EB Garamond", "code": "Cascadia Mono / Consolas" },
@@ -21,7 +22,7 @@
   },
   "voice": { "engine": "edge", "voice": "zh-CN-YunxiNeural", "rate": "-4%" },
   "music": "public-domain solo strings or piano, one quiet bed under the whole film, low under the voice; reuse the approved Bach Cello Suite No. 1 Prelude bed from agent-01-baseloop",
-  "pacing": { "minutes": 4, "turns": "seven turns; one idea or one picture every two to four seconds; content_search / ripgrep as its own turn; a real multi-tool session in the fifth turn" },
+  "pacing": { "minutes": 2, "turns": "seven turns; one idea or one picture every two to four seconds; content_search / ripgrep as its own turn; a real multi-tool session in the fifth turn" },
   "engine": { "source": "DozenTwelve/Papermorph", "ref": "engine-v2.16" },
   "models": { "script": "deepseek-v4.1-flash", "pictures": "deepseek-v4.1-flash", "beats": "deepseek-v4.1-flash", "checks": "deepseek-v4.1-flash", "director": "deepseek-v4.1-flash" },
   "approved": []

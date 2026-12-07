@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "tier": "shorts",
+  "book": { "title": "系列标题", "slug": "series", "language": "en", "readers": "这条信息流面向谁：海外的中文信息流，读者无需背景知识", "pilot": "ch01" },
+  "platform": "先发 YouTube Shorts；导出 1080 x 1920",
+  "source": "论点来自哪里：用户的大纲，或这个系列重拍的长片（它核对过的引文、图片、配音与音乐可直接沿用）",
+  "words": [
+    "用户关于要点、大纲与外观的原话，逐字保留。",
+    "ch01 的反馈：后来改变了标准的原话，并注明它们来自哪一集。"
+  ],
+  "series": {
+    "name": "系列标题",
+    "episodes": [
+      { "chapter": "ch01", "title": "单集标题", "point": "看完这一集，观众会相信或追问的那一件事" },
+      { "chapter": "ch02", "title": "下一集", "point": "ch01 的结尾把什么交给了下一集" }
+    ]
+  },
+  "look": {
+    "palette": { "ground": "#ece4d3", "ink": "#1f1b16", "accent": "#c8281e" },
+    "fonts": { "key words": "Oswald 600", "quotes": "EB Garamond italic" },
+    "pictures": "满幅的生成图或实拍图，每一到三秒换一张；真人以什么方式出现"
+  },
+  "voice": { "engine": "edge", "voice": "en-US-AndrewNeural", "rate": "+4%", "level": "-14 LUFS，峰值 -1.5" },
+  "music": { "ch01": "整集之下的一条音轨，以及它的来源" },
+  "sources": "哪些数字与引文需要在画面上标注来源，以及对匿名消息的严格程度",
+  "engine": { "source": "DozenTwelve/Papermorph", "ref": "engine-v2.16" },
+  "models": { "script": "opus", "pictures": "opus", "beats": "opus", "checks": "opus", "director": "opus" },
+  "approved": [{ "chapter": "ch01", "why": "用户认可之处：钩子的第一帧、节奏、结尾" }]
+}

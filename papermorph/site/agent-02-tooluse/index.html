@@ -58,12 +58,12 @@
 </head>
 <body>
 <header class="hero">
-  <a class="cover" href="ch01/" tabindex="-1"><img src="img/cover.webp" width="1400" height="788" alt="暖纸舞台上的六张工具卡从 bash 卡展开，旁边一枚红印章写着「安全面」。"></a>
+  <a class="cover" href="ch01/" tabindex="-1"><img src="img/cover.webp" width="1400" height="788" alt="暖纸舞台上的真实终端记录：glob 列出 33 个 Java 文件，content_search 命中 52 行、6 个文件，红章写着「真实运行 · 2026-12-07」。"></a>
   <div>
     <h1>六件工具，一个循环</h1>
-    <p class="lede">Agent 02 演示片：工具从一件变成六件，循环一行没改。加工具，只是加一张说明书。</p>
+    <p class="lede">Agent 02 演示片：六件工具各有形状——参数是 JSON Schema，搜内容是 ripgrep，bash 带看门狗；而循环一行没改。</p>
     <p class="action"><a class="watch" href="ch01/"><svg viewBox="0 0 11 13" aria-hidden="true"><path d="M0 0l11 6.5L0 13z"/></svg>观看影片</a>
-      <span>约 4 分钟</span> <em class="seen" id="seen" hidden>✓ 已看</em></p>
+      <span>约 2 分 25 秒</span> <em class="seen" id="seen" hidden>✓ 已看</em></p>
   </div>
 </header>
 <main>
@@ -74,7 +74,7 @@
 </main>
 <section class="credits" id="credits">
   <h2>Sources and credits</h2>
-  <p>旁白与画面依据 <code>hoppinzq-module-agent-02-tooluse</code> 的源码与 README；第四幕是 2026-12-07 用 DeepSeek <code>deepseek-v4-flash</code> 运行 Agent02 的会话记录（一次 glob、三次 content_search，其中一次相对路径报错后改为绝对路径）。配音：Edge TTS 云希（zh-CN-YunxiNeural）。字体：Oswald、EB Garamond（SIL Open Font License，<code>lib/fonts/</code>）；中文用系统黑体/宋体。画面全部用 SVG 绘制，没有使用生成图片。</p>
+  <p>旁白与画面依据 <code>hoppinzq-module-agent-02-tooluse</code> 的源码与 README（工具参数与 required 列表取自 <code>ToolDefinition.java</code>，护栏数值取自 <code>Tools.java</code>）；第五幕是 2026-12-07 用 DeepSeek <code>deepseek-v4-flash</code> 实际运行 Agent02 的会话记录（会话 20261207-223308-90b0：一次 glob 列出 33 个 .java，一次 content_search 命中 52 行 / 6 个文件；<code>/stats</code> 为 2 次调用、7,411 输入、1,136 输出、缓存命中 27.6%）。日志存在 <code>tools/agent-02-tooluse/run-clean.log</code>。配音：Edge TTS 云希（zh-CN-YunxiNeural）。字体：Oswald、EB Garamond（SIL Open Font License，<code>lib/fonts/</code>）；中文用系统黑体/宋体。画面全部用 SVG 绘制，没有使用生成图片。</p>
   <h3>Music</h3>
   <ul>
     <li><a href="https://commons.wikimedia.org/wiki/File:Bach_Cello_Suite_1_Prelude_(BWV_1007)_Played_by_Chris.ogg">Bach Cello Suite 1 Prelude (BWV 1007) Played by Chris</a>, Fopseh, Own work, <a href="http://creativecommons.org/publicdomain/zero/1.0/deed.en">CC0</a></li>
@@ -83,7 +83,7 @@
 <script>
 'use strict';
 const EPISODES = [
-  { ch: 'ch01', title: '六件工具，一个循环', minutes: 4, still: 'img/still-ch01.webp', alt: '纸面舞台上的六张工具卡、content_search 的 ripgrep 流水线与一次多工具会话记录。', line: '工具变多，循环不变；content_search 用 ripgrep，让模型写正则而不是全读。' },
+  { ch: 'ch01', title: '六件工具，一个循环', minutes: 2, still: 'img/still-ch01.webp', alt: '纸面舞台上的六张工具卡、content_search 的 ripgrep 流水线与一次多工具会话记录。', line: '六件工具各有说明书：JSON Schema 定参数，ripgrep 定搜索，120 秒看门狗定安全；循环仍是 01 的那一圈。' },
 ];
 const key = getComputedStyle(document.documentElement).getPropertyValue('--progress-key').trim().replace(/^["']|["']$/g, '')
   || 'animebook:progress:' + new URL('.', location.href).pathname;

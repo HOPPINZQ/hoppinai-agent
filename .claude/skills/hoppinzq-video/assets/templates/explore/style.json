@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "tier": "explore",
+  "book": { "title": "地图标题", "slug": "italy-made", "language": "en", "readers": "好奇的成年人，无需背景知识" },
+  "words": [
+    "用户关于主题、这段历史、人物与外观的原话，逐字保留。"
+  ],
+  "angle": "读者应当在图上看到什么变化，以及他们跟随谁的脚步穿过它",
+  "map": { "data": "topo.py：Natural Earth 的 admin-1，取 ITA 及其邻国，按大区合并", "years": "1859-1861", "states": "五个，每次边界变化一个" },
+  "look": {
+    "palette": { "sea": "#b9c9cc", "land": "#f1ead9", "ink": "#24211c", "accent": "#b2352a" },
+    "fonts": { "headings and labels": "Georgia bold", "text": "Georgia" },
+    "figures": "每个人物颜色的剪纸（lib/sprite.js），或手绘的抠图"
+  },
+  "voice": { "engine": "edge", "voice": "en-GB-RyanNeural", "rate": "-4%" },
+  "music": "无，或每个时代一首公有领域音轨（window.MUSIC）",
+  "models": { "story": "opus", "data": "opus", "checks": "opus" },
+  "approved": []
+}

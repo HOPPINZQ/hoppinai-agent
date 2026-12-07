@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en" data-stage="portrait">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>系列 · 单集标题</title>
+<link rel="stylesheet" href="../lib/engine.css">
+<link rel="expect" href="#bar" blocking="render">
+</head>
+<body>
+<!-- 一条短片：脚本的每一行对应一个 beat。先在 site/<book> 上运行 engine.py，然后把 lib/（shorts.js、book.css、
+     icons.js 及其许可）连同纪录片套件的 fonts.css 与 fonts/ 一起复制过去；本文件放到
+     site/<book>/chNN/index.html。影片自己的部件（演员尺寸、反复出现的卡片）放进第二个 lib 文件，
+     在 shorts.js 之后加载。 -->
+<script src="../lib/engine.js"></script>
+<script src="audio/en/timings.js"></script>
+<script src="../img/art.js"></script>          <!-- 图片尺寸（prep.py），供 plate() 与 wide() 使用 -->
+<script src="../lib/icons.js"></script>
+<script src="../lib/shorts.js"></script>
+<!-- 地图或地球：先加地图套件（assets/templates/maps/，数据来自 geo.py），当某个 beat 用到 globeShot() 时，
+     以 loadGlobe().then(startShorts) 启动
+<script src="../img/geo-lite.js"></script>
+<script src="../lib/map.js"></script> -->
+<script>
+'use strict';
+// next：下一集，影片结尾会提示它（按 Enter）；除系列最后一集外，每集都有
+const CHAPTER = { number: 1, title: '单集标题', minutes: 2, language: 'en', next: '../ch02/' };
+
+/* ---------- beats ----------
+   [id, title, run, extra]：id 决定 audio/en/<id>.mp3 与它的 TIMINGS 条目；m('mark') 是那个词对应的画面
+   落定的时刻（shortsBeat 会让它比听到这个词早 LEAD 秒）。shot() 开始一个全画幅镜头；一个 beat 的第一个镜头
+   从它的第一帧起就在屏幕上。 */
+const OPEN_PRE = .3;
+const BEATS = [
+  // 钩子：第一帧就已经是运动中的画面，第一句话就是钩子本身
+  ['hook', '钩子', (m, D) => {
+    const p = panel(0);
+    const s = shot(p, 0, undefined);
+    if (ART['hook-picture'])   // 套件自带的示例图：在 prep.py 按这个名字把图写进 img/art.js 之前，只有文字
+      photo(s, 'hook-picture', 0, D, { s0: 1.0, s1: 1.15, dim: .2 });
+    word(s, '大字', CX, 640, m('big'), { size: 140, fill: '#fff', stroke: DARK });
+    label(s, '系列 · 第 1 部分', CX, 1200, .3, { size: 44, fill: RED });
+  }, { pre: OPEN_PRE }],
+].map(shortsBeat);
+
+// 整部影片共用一条音轨，按它的时间线剪辑；?bgm= 可按耳朵调电平（压过旁白时为 30%）。
+// 把 audio/bgm/ep1.mp3 放好后取消注释。
+// music('audio/bgm/ep1.mp3', undefined, +(new URLSearchParams(location.search).get('bgm') || .4), .05);
+startShorts();
+</script>
+</body>
+</html>

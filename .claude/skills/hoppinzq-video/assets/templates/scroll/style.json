@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "tier": "scroll",
+  "book": { "title": "页面标题", "slug": "pandemic-scroll", "language": "en", "readers": "好奇的成年人，无需背景知识", "from": "这个页面取材的影片或来源" },
+  "words": [
+    "用户关于主题、角度与外观的原话，逐字保留。",
+    "后来改变了标准的原话，并注明来自哪一稿。"
+  ],
+  "angle": "读者读完应当记住的那一件事，以及页面上必须出现的内容（一个数字、一张地图、一个结尾）",
+  "look": {
+    "palette": { "paper": "#f3ede0", "ink": "#2b2520", "night": "#04060a", "accent": "#c4321f" },
+    "fonts": { "key words": "Oswald 600", "text": "EB Garamond" },
+    "pictures": "在 canvas 上绘制的地图与数字；铺满画面的实拍照片，调色到同一套配色"
+  },
+  "voice": "无：卡片是读的，不是听的",
+  "pacing": { "steps": 12, "words": "每张卡片 40 到 90 个词；每一步换一次画面" },
+  "models": { "script": "opus", "pictures": "opus", "checks": "sonnet" },
+  "approved": []
+}
