@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "tier": 2,
+  "book": { "title": "书名", "slug": "physics", "language": "en", "readers": "初中，第一节物理课", "pilot": "ch10" },
+  "words": [
+    "使用者关于外观的原话，逐字记录。",
+    "ch10 反馈：后来改变标准的说法，以及它来自哪一章。"
+  ],
+  "look": {
+    "palette": { "board": "#1f2b27", "ink": "#f2efe6", "accent": ["#e5533d", "#3d8be5"] },
+    "meaning": { "force": "#e5533d", "velocity": "#3d8be5" },
+    "fonts": { "text": "系统 UI", "math": "serif（引擎默认）" },
+    "notation": "SI 单位带一个空格（6 N）；四舍五入到一位小数；旁白里说“牛顿”"
+  },
+  "voice": { "engine": "edge", "voice": "en-US-AndrewNeural", "rate": "-4%" },
+  "pacing": { "minutes": [6, 10], "checks": "课里一到两个快问快答，最后是练习" },
+  "engine": { "source": "DozenTwelve/Papermorph", "ref": "engine-v2.16" },
+  "models": { "extract": "haiku", "narration": "sonnet", "picture": "opus", "checks": "haiku", "review": "sonnet", "rework": "opus", "register": "haiku" },
+  "scenes": {
+    "art": "深色板面上的像素场景，角色约舞台高度的三分之一",
+    "cast": [{ "name": "Mia", "look": "短发，红外套", "file": "site/physics/img/mia.png" }],
+    "storyboard": "样章动起来之前由使用者审看布局图；之后的章自检"
+  },
+  "components": [{ "name": "forceArrow", "file": "site/physics/lib/physics.js", "what": "从接触点画出的箭头，标签在箭头上，长度 = 大小" }],
+  "images": { "sources": ["用代码画", "CC0/CC-BY 的网络图片，致谢写在 img/CREDITS.md"] },
+  "approved": [{ "chapter": "ch10", "why": "整帧构图；演员表演推的动作" }]
+}

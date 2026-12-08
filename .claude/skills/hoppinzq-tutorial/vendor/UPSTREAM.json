@@ -1,0 +1,1181 @@
+{
+  "generatedAt": "2026-12-08T16:37:11Z",
+  "engineRef": "DozenTwelve/Papermorph@engine-v2.16",
+  "files": {
+    "assets/scorm/launch.html": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/scorm/launch.html",
+      "sha256": "88fc9e4d3b0591ee9da7e169cc3a863fbc296162648839d0aadf17f8db4afdb3"
+    },
+    "assets/scorm/scorm-bridge.js": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/scorm/scorm-bridge.js",
+      "sha256": "83d330ae75118fffec8a4cb2c56c83547922b691694202feb6bf6bc5f3078713"
+    },
+    "assets/scorm/scorm-host.js": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/scorm/scorm-host.js",
+      "sha256": "a2a21962a1cd87294b44d46221c517a3e11dbe22e16a8d86ed95b98a549a1f11"
+    },
+    "assets/scorm/test/check_scorm.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/scorm/test/check_scorm.py",
+      "sha256": "714312607106780c04c45938bc215255b45d5846ad48097e0c6689d59c8bbfa3"
+    },
+    "assets/scorm/test/mock-lms.html": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/scorm/test/mock-lms.html",
+      "sha256": "441d5c6b95d0627811f674b0a426483174eed4abe6f8271cae50a3f28b8c448c"
+    },
+    "assets/scorm/test/serve.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/scorm/test/serve.py",
+      "sha256": "7a55f72f94ba6216c91e8920258c75ed4b748452031b1c0a9b7d6a22d837f7fe"
+    },
+    "assets/sylvaread-app/.gitignore": {
+      "kind": "pristine",
+      "origin": "read",
+      "upstream": "assets/sylvaread-app/.gitignore",
+      "sha256": "db691f14fcf678985362a42c6aedb581e42cd6bb99962ce1b44aea460fb2a4df"
+    },
+    "assets/sylvaread-app/README.md": {
+      "kind": "pristine",
+      "origin": "read",
+      "upstream": "assets/sylvaread-app/README.md",
+      "sha256": "8aea1608b67b91ca0bf88f3805f88c29d410d15a628ef7d6401668956de970ce"
+    },
+    "assets/sylvaread-app/index.html": {
+      "kind": "pristine",
+      "origin": "read",
+      "upstream": "assets/sylvaread-app/index.html",
+      "sha256": "e7c75ed56069e7594df58b5a2e7989b2cc9f9eee6036a217bca5390bfa42dea7"
+    },
+    "assets/sylvaread-app/package.json": {
+      "kind": "pristine",
+      "origin": "read",
+      "upstream": "assets/sylvaread-app/package.json",
+      "sha256": "7baf8631d610ef340bc045e2a3adb1b8f4ce1ab67d56d5e3aaa6055f0f779b52"
+    },
+    "assets/sylvaread-app/src/App.tsx": {
+      "kind": "pristine",
+      "origin": "read",
+      "upstream": "assets/sylvaread-app/src/App.tsx",
+      "sha256": "176ac70553deb5c8a3e2a49f7744731bfca2d2d7e64e0e1d20f63867db434e5f"
+    },
+    "assets/sylvaread-app/src/animal-island-ui.d.ts": {
+      "kind": "pristine",
+      "origin": "read",
+      "upstream": "assets/sylvaread-app/src/animal-island-ui.d.ts",
+      "sha256": "468cf4a6b35902c92c44cebbb8466f4455959031a422aa62620991d031f41564"
+    },
+    "assets/sylvaread-app/src/components/ArchitectureDiagram.tsx": {
+      "kind": "pristine",
+      "origin": "read",
+      "upstream": "assets/sylvaread-app/src/components/ArchitectureDiagram.tsx",
+      "sha256": "4b6f15f58027a993e949638b8c2dd908f0abdda80b199fefeb6347889627c60c"
+    },
+    "assets/sylvaread-app/src/components/ArticleRenderer.tsx": {
+      "kind": "forked",
+      "origin": "read",
+      "upstream": "assets/sylvaread-app/src/components/ArticleRenderer.tsx",
+      "sha256": "eb132c3bc75e5d09ab6c28d48440533e5a9cca304c3af40535a8ae03903054b7",
+      "baseSha256": "eb132c3bc75e5d09ab6c28d48440533e5a9cca304c3af40535a8ae03903054b7"
+    },
+    "assets/sylvaread-app/src/components/BotanicalIllustrations.tsx": {
+      "kind": "pristine",
+      "origin": "read",
+      "upstream": "assets/sylvaread-app/src/components/BotanicalIllustrations.tsx",
+      "sha256": "c5b18e83e4500942b344462e31eeea39c839acc02b5142a4505b2bd80a9b3100"
+    },
+    "assets/sylvaread-app/src/components/CodeWalkthrough.tsx": {
+      "kind": "pristine",
+      "origin": "read",
+      "upstream": "assets/sylvaread-app/src/components/CodeWalkthrough.tsx",
+      "sha256": "db0cd02baa64160245ece0c5da257a45e3fc489c68180cce034fc116c0b85304"
+    },
+    "assets/sylvaread-app/src/components/CommandSearchModal.tsx": {
+      "kind": "pristine",
+      "origin": "read",
+      "upstream": "assets/sylvaread-app/src/components/CommandSearchModal.tsx",
+      "sha256": "53cdd15e8f3923e157e09a7591989a0b73642ee91cdd86a9cd5d77e8a48afb1f"
+    },
+    "assets/sylvaread-app/src/components/FileTreeExplorer.tsx": {
+      "kind": "pristine",
+      "origin": "read",
+      "upstream": "assets/sylvaread-app/src/components/FileTreeExplorer.tsx",
+      "sha256": "671299e9b81278719aaed70b19fef9b22e6a658dffa8c9ec15abdbd46edd5145"
+    },
+    "assets/sylvaread-app/src/components/FilmEmbed.tsx": {
+      "kind": "pristine",
+      "origin": "read",
+      "upstream": "assets/sylvaread-app/src/components/FilmEmbed.tsx",
+      "sha256": "115dbc264e25559f41f8084f2a8718380de39fa733ab6f293199a9fde4d85167"
+    },
+    "assets/sylvaread-app/src/components/FilmHome.tsx": {
+      "kind": "pristine",
+      "origin": "read",
+      "upstream": "assets/sylvaread-app/src/components/FilmHome.tsx",
+      "sha256": "53529e897f04a723c74f2c8672c84b3044a8a9fb977ef34933b340fbb37b5fa9"
+    },
+    "assets/sylvaread-app/src/components/GlossaryAndGuideView.tsx": {
+      "kind": "pristine",
+      "origin": "read",
+      "upstream": "assets/sylvaread-app/src/components/GlossaryAndGuideView.tsx",
+      "sha256": "533afa4fb5d628ca1d4e3fbb7fe2db843be5c99e28964b242cb4c73c948c9799"
+    },
+    "assets/sylvaread-app/src/components/island.tsx": {
+      "kind": "pristine",
+      "origin": "read",
+      "upstream": "assets/sylvaread-app/src/components/island.tsx",
+      "sha256": "ae59fb2d48eb3623f71129c84b68307f05bfd17798ed611bcfbf1d42c5518c9d"
+    },
+    "assets/sylvaread-app/src/data/booksRegistry.ts": {
+      "kind": "pristine",
+      "origin": "read",
+      "upstream": "assets/sylvaread-app/src/data/booksRegistry.ts",
+      "sha256": "e184c7e9c7e5219c2044f02aef62541cc4ebceb45bb8531d7dcc7fefbc53340b"
+    },
+    "assets/sylvaread-app/src/data/imported-books/welcome.book.json": {
+      "kind": "pristine",
+      "origin": "read",
+      "upstream": "assets/sylvaread-app/src/data/imported-books/welcome.book.json",
+      "sha256": "a0cf1ab7b041e22ca734a94c3a89f09851738af27913bdf8f2e8b057318bd19e"
+    },
+    "assets/sylvaread-app/src/data/skillSchemaSpec.ts": {
+      "kind": "pristine",
+      "origin": "read",
+      "upstream": "assets/sylvaread-app/src/data/skillSchemaSpec.ts",
+      "sha256": "357de0c592f602e62aa4c665a688d472b8399d0ab5b9bae9ac95aeb277078e42"
+    },
+    "assets/sylvaread-app/src/index.css": {
+      "kind": "pristine",
+      "origin": "read",
+      "upstream": "assets/sylvaread-app/src/index.css",
+      "sha256": "e780c3b36c26cb7229a3e5e0cf4dd9f46a381390f5da7715167e2bef20b50aa4"
+    },
+    "assets/sylvaread-app/src/main.tsx": {
+      "kind": "pristine",
+      "origin": "read",
+      "upstream": "assets/sylvaread-app/src/main.tsx",
+      "sha256": "905aae8e51252de3d3cd7dca51c4a2983ac326562d6fae05025932b14599d251"
+    },
+    "assets/sylvaread-app/src/types/bookSchema.ts": {
+      "kind": "forked",
+      "origin": "read",
+      "upstream": "assets/sylvaread-app/src/types/bookSchema.ts",
+      "sha256": "f4102b74e2254d7b392eecd422d1fa6d5f75b76904eab064f3393adade19a362",
+      "baseSha256": "f4102b74e2254d7b392eecd422d1fa6d5f75b76904eab064f3393adade19a362"
+    },
+    "assets/sylvaread-app/tsconfig.json": {
+      "kind": "pristine",
+      "origin": "read",
+      "upstream": "assets/sylvaread-app/tsconfig.json",
+      "sha256": "cbc914147cc208c35cb5f6d405f0f0bc3c1c76ae76bf45bbc4f588b924492d2a"
+    },
+    "assets/sylvaread-app/vite.config.ts": {
+      "kind": "pristine",
+      "origin": "read",
+      "upstream": "assets/sylvaread-app/vite.config.ts",
+      "sha256": "5c317b39e41ca016ab32286f970e72d6a20a8df2f7db81ac61e661a7d3e4760d"
+    },
+    "assets/templates/book.html": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/book.html",
+      "sha256": "8885cd97c606023cedd4e7c50719039af69124d214492565c85711756942a1ee"
+    },
+    "assets/templates/chapter.html": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/chapter.html",
+      "sha256": "80315e30f722e9ec68839f86fc769812538afbe900694de1c451bd58ded52b04"
+    },
+    "assets/templates/clay/example.html": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/clay/example.html",
+      "sha256": "0675026fc89fd2fb720ff73f9192d6e983f7db39bb6729375d7da906f27dbb6f"
+    },
+    "assets/templates/clay/lib/clay.js": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/clay/lib/clay.js",
+      "sha256": "42d417b825524524352c71679393f58bf07bbbbaf214bc7fc142a72166aaace6"
+    },
+    "assets/templates/clay/scene.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/clay/scene.py",
+      "sha256": "0d5475e870a0721337ec2744503275f8919b86ce1fce752d7c681f151fc55c05"
+    },
+    "assets/templates/documentary/chapter.html": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/documentary/chapter.html",
+      "sha256": "6cc1af5b904a2ae05aa90e684f4dbab408e820204385996b721a441aa9428f2c"
+    },
+    "assets/templates/documentary/lib/book.css": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/documentary/lib/book.css",
+      "sha256": "4e439f58f3ad735aae89b7350def9fc3bc2980ba9d03ffc03ed64c1462100e8a"
+    },
+    "assets/templates/documentary/lib/film.js": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/documentary/lib/film.js",
+      "sha256": "c7534fff7361e1ab52e8609f3c818f6df836cd2a710d40b632adf266b499c436"
+    },
+    "assets/templates/documentary/lib/fonts.css": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/documentary/lib/fonts.css",
+      "sha256": "7e2ce7f6209ecb1f8900755957c881a93355422c51f3180e5998239e8246ca30"
+    },
+    "assets/templates/documentary/lib/fonts/EBGaramond-italic-400-latin-ext.woff2": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/documentary/lib/fonts/EBGaramond-italic-400-latin-ext.woff2",
+      "sha256": "c9b9621f369fd9443d3dfbf3a77942813d85d91044e26ada13ba51e0afa3237d"
+    },
+    "assets/templates/documentary/lib/fonts/EBGaramond-italic-400-latin.woff2": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/documentary/lib/fonts/EBGaramond-italic-400-latin.woff2",
+      "sha256": "9568725329331cc56f84408d34fe0228b3471c243f4fd2f9fa851248033ae38d"
+    },
+    "assets/templates/documentary/lib/fonts/EBGaramond-normal-400-latin-ext.woff2": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/documentary/lib/fonts/EBGaramond-normal-400-latin-ext.woff2",
+      "sha256": "ea45b336c06b6342b5b4a4c694a49908de24551281fd9061f312fdcbce93b935"
+    },
+    "assets/templates/documentary/lib/fonts/EBGaramond-normal-400-latin.woff2": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/documentary/lib/fonts/EBGaramond-normal-400-latin.woff2",
+      "sha256": "a9280e8c4959b369c8acc47c0ebd9ee5060f724acf453e77bcf7654071aa9f5c"
+    },
+    "assets/templates/documentary/lib/fonts/EBGaramond-normal-500-latin-ext.woff2": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/documentary/lib/fonts/EBGaramond-normal-500-latin-ext.woff2",
+      "sha256": "9e8562787c6371384e4ca134ebf2338ad46592238203e2b54a01a80b66f9f899"
+    },
+    "assets/templates/documentary/lib/fonts/EBGaramond-normal-500-latin.woff2": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/documentary/lib/fonts/EBGaramond-normal-500-latin.woff2",
+      "sha256": "4d4285166339ed5201aa4743ef04389f1db06d426792b7d0efa52b4e0881348e"
+    },
+    "assets/templates/documentary/lib/fonts/OFL-EBGaramond.txt": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/documentary/lib/fonts/OFL-EBGaramond.txt",
+      "sha256": "1a9c0a1be6d76607dffdc1c98d377a51e98663fa5c848f11691e187215319afd"
+    },
+    "assets/templates/documentary/lib/fonts/OFL-Oswald.txt": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/documentary/lib/fonts/OFL-Oswald.txt",
+      "sha256": "0fd731a904b729a4e02eaf5e8ebd06783edd9abe400e8882760160230675b652"
+    },
+    "assets/templates/documentary/lib/fonts/Oswald-normal-500-latin-ext.woff2": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/documentary/lib/fonts/Oswald-normal-500-latin-ext.woff2",
+      "sha256": "cc710bb3d00e932d44bb76d01ccde54fd53e7f8f6c4987ba8a1f767aaa650d11"
+    },
+    "assets/templates/documentary/lib/fonts/Oswald-normal-500-latin.woff2": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/documentary/lib/fonts/Oswald-normal-500-latin.woff2",
+      "sha256": "6d8339648bd6dbaa63b27fa74309c88c09c0b2abd0d59e6929a4cd0012739c18"
+    },
+    "assets/templates/documentary/lib/fonts/Oswald-normal-600-latin-ext.woff2": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/documentary/lib/fonts/Oswald-normal-600-latin-ext.woff2",
+      "sha256": "f7353cf5d21ed947244d740622624eb49a2ab4ff21bc96ee42a918b5fd0f8015"
+    },
+    "assets/templates/documentary/lib/fonts/Oswald-normal-600-latin.woff2": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/documentary/lib/fonts/Oswald-normal-600-latin.woff2",
+      "sha256": "2f63e80d18b6fd405aedd0514b7feb1e953b8f50b0a0e0fa8d8c462b4ae4e83b"
+    },
+    "assets/templates/documentary/narration.en.json": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/documentary/narration.en.json",
+      "sha256": "faf0e272fd9bc97162e8680a5ec3a321e25cba63835de3b0d5e9452d05cba2d6"
+    },
+    "assets/templates/documentary/style.json": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/documentary/style.json",
+      "sha256": "1306c6f217ae1063fcb5b1732133a2377c275d1e8025ea00eb048afa2b110742"
+    },
+    "assets/templates/e2e.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/e2e.py",
+      "sha256": "76750e08851d8fb0dfd0e8ae521ab84adfd6e133090af7b9a613d473a4e75caa"
+    },
+    "assets/templates/explore/data/map.topo.json": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/explore/data/map.topo.json",
+      "sha256": "27e063e14df2e091b6c68816deb1ba1a72b8c0f966c18b12b1f3c0dfbe8ddb43"
+    },
+    "assets/templates/explore/index.html": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/explore/index.html",
+      "sha256": "d1183448b865abf117cd303dc7e0ab4ab20e5a5879191cab892fb3dde1e39f2f"
+    },
+    "assets/templates/explore/lib/events.js": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/explore/lib/events.js",
+      "sha256": "961d139b9e66260ef16d9f5b0476ed1419da837d42006332ee037a3bbf847478"
+    },
+    "assets/templates/explore/lib/explore.js": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/explore/lib/explore.js",
+      "sha256": "6081fda47b0ba06bd5ec3cdb77b0670139d35a47438d36898a9534965d76e4e6"
+    },
+    "assets/templates/explore/lib/page.css": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/explore/lib/page.css",
+      "sha256": "6f38cac3ba93036c30d2dd18b19f041ba9748d65723a3647e4bc670e2e327b28"
+    },
+    "assets/templates/explore/lib/sprite.js": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/explore/lib/sprite.js",
+      "sha256": "bcbdec2a0d160c09d40bd77299bf86f1f1251712581d3fc04233c92abbe742aa"
+    },
+    "assets/templates/explore/lib/states.js": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/explore/lib/states.js",
+      "sha256": "7495c519f014322d005c099f6756349d7108e4422023a1808a8ccf0102773c44"
+    },
+    "assets/templates/explore/lib/story.js": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/explore/lib/story.js",
+      "sha256": "d870fda54a69d78937a59323d854444440ae49d58d1e702e4de92fd6648a4566"
+    },
+    "assets/templates/explore/lib/topo.js": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/explore/lib/topo.js",
+      "sha256": "fed34d6e18acd97679d852880e7c0ca7114993c13ae1e8752e6ad1951a62a01e"
+    },
+    "assets/templates/explore/style.json": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/explore/style.json",
+      "sha256": "e4a42118809745d585666d3e2be78c1fd1d7cd74804d7a119aef6cbae233a610"
+    },
+    "assets/templates/maps/lib/globe.js": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/maps/lib/globe.js",
+      "sha256": "3d4b6197787250be74292015848d86575b2a9268d786746be6bfefc0cf635987"
+    },
+    "assets/templates/maps/lib/map.js": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/maps/lib/map.js",
+      "sha256": "e940b7ca26e1d422e6f2f35029f938538be7bc09f58da5d500079da0facc8e6c"
+    },
+    "assets/templates/maps/sample.html": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/maps/sample.html",
+      "sha256": "0cac899defc5348224f08c83dbb6744a22794a098902ee50674d37ebf57677a3"
+    },
+    "assets/templates/narration.en.json": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/narration.en.json",
+      "sha256": "577919cd471492e09ffe58a32cf05e97402213746d1def524dd091fe51ba9ab9"
+    },
+    "assets/templates/picture-book/chapter.html": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/picture-book/chapter.html",
+      "sha256": "baa8583bd4dc707737fd01ba95c9403d699108b181347efaaacaf351eb0e6792"
+    },
+    "assets/templates/picture-book/lib/cast.js": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/picture-book/lib/cast.js",
+      "sha256": "51e06ee22cc2dfba1fdf6b071636ee199cad71a76c50bb1ad61b96bd623e9a37"
+    },
+    "assets/templates/picture-book/lib/cut.js": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/picture-book/lib/cut.js",
+      "sha256": "1b768f359b4564ed8029b520a01584f5358c60f160f0414df42a93983b59a033"
+    },
+    "assets/templates/picture-book/lib/paper.js": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/picture-book/lib/paper.js",
+      "sha256": "818c713085dd2c21ea6dfde741ab93d277fef39a9aaf904194d4d5f2f02a4cc4"
+    },
+    "assets/templates/picture-book/lib/shared.js": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/picture-book/lib/shared.js",
+      "sha256": "d1e51861f03985ce388afb662d5b99421a07816a209b04805a5f473d74eeb8de"
+    },
+    "assets/templates/picture-book/narration.en.json": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/picture-book/narration.en.json",
+      "sha256": "24620b70a139e671fdcd6ea77e3c9b416d42fac47ea9522fa212f6a4850dd352"
+    },
+    "assets/templates/picture-book/painted.json": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/picture-book/painted.json",
+      "sha256": "30475e1cb5df928ffe4ff506977b977b7178b3455f32965bd257a3b91265ad92"
+    },
+    "assets/templates/picture-book/scene1.js": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/picture-book/scene1.js",
+      "sha256": "0602e026d269afa6de388e493630b6311e3e5ec193525dc7b18db3528da6cd4b"
+    },
+    "assets/templates/picture-book/series.html": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/picture-book/series.html",
+      "sha256": "552edfb52ac8d459bf01c797d4524a16676b61af36a8811c9c931e340330020f"
+    },
+    "assets/templates/picture-book/sets.js": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/picture-book/sets.js",
+      "sha256": "431d12fbe254ed01cfdf9a556c3a8b7148628303a00ecc54747060aebce8533f"
+    },
+    "assets/templates/picture-book/style.json": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/picture-book/style.json",
+      "sha256": "0aae229704fe6c8517dcc69675551aeb8b4dab873f3cda447ade53b21aa34ef7"
+    },
+    "assets/templates/scroll/e2e.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/scroll/e2e.py",
+      "sha256": "d844cf9713090301269eab89e82ee5181182f79895d72ca065e3da6103b568d4"
+    },
+    "assets/templates/scroll/img/geo-lite.js": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/scroll/img/geo-lite.js",
+      "sha256": "cf1b4a03e194150face7c6fa534189ea9c027ad8cd555408e49f11f46abfa030"
+    },
+    "assets/templates/scroll/index.html": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/scroll/index.html",
+      "sha256": "e50ce79a2f0afcdeb6fa833de37c31c780bf70caedacfd450d87862505a70e87"
+    },
+    "assets/templates/scroll/lib/scroll.css": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/scroll/lib/scroll.css",
+      "sha256": "d9f44db226ff6a4ecd571a4a2f04cd103291c1d2a773b71b128fd9fee7638b1d"
+    },
+    "assets/templates/scroll/lib/scroll.js": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/scroll/lib/scroll.js",
+      "sha256": "5dd9aaf53b729f984a4369054eb81c4faefb50f9ebc4682b38d2f24739f7da88"
+    },
+    "assets/templates/scroll/story.js": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/scroll/story.js",
+      "sha256": "4bca25a0839c7962482f2b7f174f181dd5b8fa0bf5f15d2a2a42057d5fdee470"
+    },
+    "assets/templates/scroll/style.json": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/scroll/style.json",
+      "sha256": "ce03236cefd8bcc4ad09cbe9782c022da0627762e352f37c449f253768c4f0e4"
+    },
+    "assets/templates/shorts/chapter.html": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/shorts/chapter.html",
+      "sha256": "b7ad832104de240137701b575705babf992aa6cd7229844d0f554260fd386637"
+    },
+    "assets/templates/shorts/lib/book.css": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/shorts/lib/book.css",
+      "sha256": "bf82f27a44b4528d35eee8b126ad05701b37976ced83128003a83d4c612f9667"
+    },
+    "assets/templates/shorts/lib/icons-LICENSE.txt": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/shorts/lib/icons-LICENSE.txt",
+      "sha256": "ddbe6082ec3cf979db47e5af549d2849c5d6182b3e005ef91ce1dbb9eb122f11"
+    },
+    "assets/templates/shorts/lib/icons.js": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/shorts/lib/icons.js",
+      "sha256": "344f5a51bc6bd3e1772c652f7ac5145415da625429af43dae3e4edd103c8e997"
+    },
+    "assets/templates/shorts/lib/shorts.js": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/shorts/lib/shorts.js",
+      "sha256": "11065819a448139d538c8f4f6311391425676fd0f0a0081b1ec67979e316edef"
+    },
+    "assets/templates/shorts/narration.en.json": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/shorts/narration.en.json",
+      "sha256": "59b236225902a33e709f542d69d443ade47851d289b1ec647450f6e621da8a03"
+    },
+    "assets/templates/shorts/style.json": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/shorts/style.json",
+      "sha256": "9540a9d880c913329585bbf0b7f94e2ae476abaea4fce1770179df935acd3c33"
+    },
+    "assets/templates/style.json": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/style.json",
+      "sha256": "97243b5544acea83a52f19e7c24decb9231aece5db9ec1f0eecd6ab35394e930"
+    },
+    "assets/templates/unit-art.js": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "assets/templates/unit-art.js",
+      "sha256": "736a8199a752ea6f4b2413df77988f97cdb50f2ae56628a26f26f7b1df908b71"
+    },
+    "engine/book.css": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "engine/book.css",
+      "sha256": "0c32d8117268e2d23e2975cbb016ce8e90897c04b49929bebb88a48628810e98"
+    },
+    "engine/check_find.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "engine/check_find.py",
+      "sha256": "71c247e7724d195beec3ff6bfa5cc7b42e18288f7be0172a9f14096025ca6fa8"
+    },
+    "engine/check_i18n.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "engine/check_i18n.py",
+      "sha256": "41e4b7bbc7906a97b07b78c6cbce6d1265c82880ef479bfd3880ea4740b67756"
+    },
+    "engine/check_latex.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "engine/check_latex.py",
+      "sha256": "0c5001217f66d6278bc98d6ebeb764db8c559c4a16d5fd94e2e7cb3d8e78c738"
+    },
+    "engine/check_volume.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "engine/check_volume.py",
+      "sha256": "a655d39f22d5a535c30f24678b348fb0781fef80aff4ff24184ce13e75eefc75"
+    },
+    "engine/contents.css": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "engine/contents.css",
+      "sha256": "5cac449566033451cd0c3fc5c55205a507a3c4163f2a0997d3baff452540618e"
+    },
+    "engine/contents.js": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "engine/contents.js",
+      "sha256": "7ba784bd51fe96a3b12ffc07dd29f6e104ce17c09b84e9cb973537756515bcf8"
+    },
+    "engine/engine.css": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "engine/engine.css",
+      "sha256": "e1f1f7e3b96f1a12983baeff9b6ae9f1acab0f75257dc915d45a2b38177ddc3c"
+    },
+    "engine/engine.js": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "engine/engine.js",
+      "sha256": "cacbdb9967c1f18e8db9727e453bcc9ddacf21d8c9cbfa3bd941cd6a8096b589"
+    },
+    "engine/math.js": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "engine/math.js",
+      "sha256": "9751857fccdf99d193f68176c4a21232ce06973424f88dca4add23a67b2d172c"
+    },
+    "engine/units.css": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "engine/units.css",
+      "sha256": "06a3a5854286dc11cff506c7add62595d160e9d36ac7eb406060a1745887b9de"
+    },
+    "engine/units.js": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "engine/units.js",
+      "sha256": "c87ef18cdb4fc76e66fee2ba725076679c1e2c89c00db69af6d685d487cb7dcb"
+    },
+    "engine/vendor/mathjax/LICENSE": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "engine/vendor/mathjax/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "engine/vendor/mathjax/README.md": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "engine/vendor/mathjax/README.md",
+      "sha256": "3d1105ac7a9fc9a96b89631c5fd9a743fd93b0078016577281d060ea4a3a10ce"
+    },
+    "engine/vendor/mathjax/tex-svg-full.js": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "engine/vendor/mathjax/tex-svg-full.js",
+      "sha256": "a4354ff94fd868aea0cc6eaaa79a57fda0588646fc46ee3700a349ee0a11cbe6"
+    },
+    "engine/volume.css": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "engine/volume.css",
+      "sha256": "66dc57ea1fff3c08e648254934a3b9c6f62b2ef1e9a4db952f150414fbf09d11"
+    },
+    "engine/volume.js": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "engine/volume.js",
+      "sha256": "c4216ce6142670d5214a5e15f02d83fb5cc6497b02545b22bf94388f736427b4"
+    },
+    "references/content-guide.md": {
+      "kind": "pristine",
+      "origin": "read",
+      "upstream": "references/content-guide.md",
+      "sha256": "e7394a19ef3082f38c0e456caaa42b7cb3ab3a8d09d1c92d0f668060c632d18b"
+    },
+    "references/example-book.json": {
+      "kind": "pristine",
+      "origin": "read",
+      "upstream": "references/example-book.json",
+      "sha256": "f08dd4847c23f2255d7c9731a4773a82ae495b97c24a6c52e92da2fc15757b6b"
+    },
+    "references/schema.md": {
+      "kind": "forked",
+      "origin": "read",
+      "upstream": "references/schema.md",
+      "sha256": "1bdbbf55a0e3d80ac56cd3e52dd63ccbbfdbae9a7f66e06f270033abc904a364",
+      "baseSha256": "80fa710168b23005928877ffae8b4a975f9702f47cd27570a9d7ac507f0a2366"
+    },
+    "references/video/core/clay.md": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "references/core/clay.md",
+      "sha256": "c7f5288d78421799e94bf842cfead27d2b96ec161e93fc2124aa58cb48fb7a67"
+    },
+    "references/video/core/engine.md": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "references/core/engine.md",
+      "sha256": "d1f069eeaa75b66b4132e3c64901f3a2184617bb7c3743ec95a535e82e94e893"
+    },
+    "references/video/core/publish.md": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "references/core/publish.md",
+      "sha256": "ef55915307131c1bff3aaeb9e55de9fc764730d226adff9c3d431bdc38927553"
+    },
+    "references/video/core/review.md": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "references/core/review.md",
+      "sha256": "df8f8ba906f52db374a5190ef524bf0ae4f0e1b774e45a3627baa4ef57695912"
+    },
+    "references/video/core/rtl.md": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "references/core/rtl.md",
+      "sha256": "f12453e1ab1f02008a8070ab2306ad25dfab9ebcdfd21e17de67245901fcc2d7"
+    },
+    "references/video/core/sound.md": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "references/core/sound.md",
+      "sha256": "5fad1d22b39e03e10d6375a8cf19f5ca9b58789b1138be7a7d95b56e3843aaac"
+    },
+    "references/video/core/style.md": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "references/core/style.md",
+      "sha256": "4fddbd9b2579aa164b9d1c647c2c2ff4d4923273b8bf52647ad35948cd355844"
+    },
+    "references/video/core/team.md": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "references/core/team.md",
+      "sha256": "bb2aacd56b9c8f85baad91c4e5166f578a26f2b92eb5b76c46772ccbd11071b6"
+    },
+    "references/video/explore/explore.md": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "references/explore/explore.md",
+      "sha256": "16b5970004073716969578953b91b49687562af6b03083812a7b1264beb4faf1"
+    },
+    "references/video/films/documentary.md": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "references/films/documentary.md",
+      "sha256": "a0a86dd80861c51fbbc74f5f3413103500bc27efe63c2910f6437b2060590cb1"
+    },
+    "references/video/films/effects-and-music.md": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "references/films/effects-and-music.md",
+      "sha256": "6fd069d40598e6e65a0a8f6c7016085fef5b8f1cbb6316ff30f71d2f9d2b9bf5"
+    },
+    "references/video/films/films.md": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "references/films/films.md",
+      "sha256": "99fc6458e87a5a315a3420a1fbadef72148124a676ef341d43750a731dc4ebce"
+    },
+    "references/video/films/scroll.md": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "references/films/scroll.md",
+      "sha256": "719836dd8cd6438fd2d94300ca7ff460cd3166d7bc4796dffa086a239e5e8893"
+    },
+    "references/video/films/shorts.md": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "references/films/shorts.md",
+      "sha256": "424e748af4e51b04a3a2329b6bc334ec1d16e14a6d8c7a3995bc91c4c20c5480"
+    },
+    "references/video/lessons/assets.md": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "references/lessons/assets.md",
+      "sha256": "788c0580c0d202c666a509d2e287166bf92bf6271a3fd0bd0e1a1d113a80d6f3"
+    },
+    "references/video/lessons/authoring.md": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "references/lessons/authoring.md",
+      "sha256": "8c4fe1e3334133cd0b2324861d19b924116a492a6bbc01e42f965cde77132c5c"
+    },
+    "references/video/lessons/checks.md": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "references/lessons/checks.md",
+      "sha256": "9907fde52dc5ed8aab69ec331b4dcaa549ed68af77fd6b11352432ff436bae70"
+    },
+    "references/video/lessons/courses.md": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "references/lessons/courses.md",
+      "sha256": "1e57c9d8361300210ed6d34ed68a9ae607c13a859e984add36beab65e508a3fe"
+    },
+    "references/video/lessons/cover.md": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "references/lessons/cover.md",
+      "sha256": "d124f57e4f3e1daffd3231af5a9ea7a4a7cfb9594647f7089b66eeb5cf23e687"
+    },
+    "references/video/lessons/diagrams.md": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "references/lessons/diagrams.md",
+      "sha256": "51884bb0cf1273f496be390dde19deb94de0aee7e4dfd1fa453b8bd736aff4c5"
+    },
+    "references/video/lessons/figures.md": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "references/lessons/figures.md",
+      "sha256": "351f688ad9b76dff0bf02e1efe44b51efaa4308c89cff3d3ddafbb406e3be8e8"
+    },
+    "references/video/lessons/intake.md": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "references/lessons/intake.md",
+      "sha256": "1ee30bfd4fa643ec539a2cee9906d9cad8861ffc9e2404dac6c411270d9c83cf"
+    },
+    "references/video/lessons/lessons.md": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "references/lessons/lessons.md",
+      "sha256": "6d62e841e96b9d03c870fcf58ed930388f09dac20a7d14af67cdeca820ca52fd"
+    },
+    "references/video/lessons/maths.md": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "references/lessons/maths.md",
+      "sha256": "079dc1af083fe5119076ec72e5eda931d4932faf3d6cd092ead6d212561d27cf"
+    },
+    "references/video/lessons/questions.md": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "references/lessons/questions.md",
+      "sha256": "59a14c7480e4c17c7e2674584fd0dad1d96a31936d50cea6adca90d6c2d1db17"
+    },
+    "references/video/lessons/scenes.md": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "references/lessons/scenes.md",
+      "sha256": "a0e86695f144d9958eb7e96526575bcefffa622485ff83d96b4f5b488b500f08"
+    },
+    "references/video/picture-books/listen-and-find.md": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "references/picture-books/listen-and-find.md",
+      "sha256": "bbf4bdb63cc0737b2045fbf1026efa54d56270c858b9d7923019a949251cdb7b"
+    },
+    "references/video/picture-books/painting.md": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "references/picture-books/painting.md",
+      "sha256": "e69d8bb4a0deaabd42d3917bab697e47852c8506f95b00a15a411985a0e097ff"
+    },
+    "references/video/picture-books/puppets.md": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "references/picture-books/puppets.md",
+      "sha256": "b7d16bc6f6c97f256158846df01011c4e961b38c57c69fa52a9ac946ee6eb5dc"
+    },
+    "references/video/picture-books/stories.md": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "references/picture-books/stories.md",
+      "sha256": "e3a777f1fdc60871b5f4de5533e69ab544f9f700bea9a15c6bc2262370a195ff"
+    },
+    "scripts/bake_puppets.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/bake_puppets.py",
+      "sha256": "a018f160a81a9a78b2328496b0af83ad77da2f1f645a671c73478e0fbcc4798b"
+    },
+    "scripts/bake_sets.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/bake_sets.py",
+      "sha256": "ad9382ab76dc7997f693a0f85a078c66787c47e8ac05548807cc7452937db3f1"
+    },
+    "scripts/browsers.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/browsers.py",
+      "sha256": "60b4a120eb5e0948dd3e0a0da1f9b1ec279dd0c20eb45c88d7e2a188f234841e"
+    },
+    "scripts/check.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/check.py",
+      "sha256": "a7383ffb6349cef79c02cac93b671f7a7fa700c507f47c70014ccf81818a7d59"
+    },
+    "scripts/check_blank.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/check_blank.py",
+      "sha256": "a43a44892ba21cfe70922626465f3e4901d842abe8b9b54dbce3e336dc4bd653"
+    },
+    "scripts/check_clay.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/check_clay.py",
+      "sha256": "7e3c973698877557832ceb8ce8ec1d5b78c136116068fbdfeee8aebb2ba46bf3"
+    },
+    "scripts/claykit.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/claykit.py",
+      "sha256": "fbac7b3be19c8fa934185c1aca1010a2ae7c3d909a4d9e76ed321a10a9d6eda9"
+    },
+    "scripts/clayprops.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/clayprops.py",
+      "sha256": "2290201cd15d1122de8bac2c0df92dae390d018e011a9f3ad79ce0b0eb7770a1"
+    },
+    "scripts/commons.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/commons.py",
+      "sha256": "3cef40ab531d0de802129183ef9bd8bf264b885dcb49089deca5e18998c38364"
+    },
+    "scripts/cutout.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/cutout.py",
+      "sha256": "15b03889ff22dc643c09dc23d54135c561d61bc1db6b63a51f4f9e9fa1c98ba9"
+    },
+    "scripts/eleven.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/eleven.py",
+      "sha256": "40f7535474debe265cf51ca82c33fa21f11fcd17444108229503d024329d8f5b"
+    },
+    "scripts/engine.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/engine.py",
+      "sha256": "2c2cac2c2b4a650f606e8957dcc8d1e59d7e6ad450d5cffeb031b21a23232fd9"
+    },
+    "scripts/explore.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/explore.py",
+      "sha256": "12c52c39996bf3cc2070757d8e656d197e645e66c037bc04787068fff61ea607"
+    },
+    "scripts/export.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/export.py",
+      "sha256": "b03e2166d5a772ba1dd0f032001dbff16d74a33d4c07aa848e554c7d05e8fbc4"
+    },
+    "scripts/frames.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/frames.py",
+      "sha256": "ace4e3020d17fd7cbd7e80e185e68e8ce3f5d1ae752cffeef1e8987261ea022e"
+    },
+    "scripts/geo.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/geo.py",
+      "sha256": "fcd36040a9f588fc681ca1062769e1c49313e549e03e4115d4e8610de6fccce9"
+    },
+    "scripts/items.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/items.py",
+      "sha256": "953e5b80dd490bb96f16da231e2d2149410e9fd01d6034f69dd41cee1f64bcda"
+    },
+    "scripts/join.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/join.py",
+      "sha256": "1efa611c17b514d091a9904008d3196e576531a8d897fdfb10857e69a69d612b"
+    },
+    "scripts/ledger.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/ledger.py",
+      "sha256": "d58d829cde91f14f31442b6c837178e3f6514c95268cb54acf857e8313d5b8e7"
+    },
+    "scripts/level.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/level.py",
+      "sha256": "495b2ae7e6887bfa0c3900fb1aba6280b7300c027ff307aa7fbc3700ad5a7164"
+    },
+    "scripts/lift.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/lift.py",
+      "sha256": "241769e0780ace42a52dac83699d15070da2d84570419651b2bff83073970fc6"
+    },
+    "scripts/lint.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/lint.py",
+      "sha256": "935ebebf3cc060ba89c294a570662e51639a3a53fe172075cca7e4c984299772"
+    },
+    "scripts/mouths.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/mouths.py",
+      "sha256": "55e25b780a1d59e12d8484f6c14200677e6ec827cd09bb4018398ad587e5c1ba"
+    },
+    "scripts/music.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/music.py",
+      "sha256": "83c9f77a99a71dd71d3efaaa116ca80cdb4d7cbcd45acecedcbc4e492e035b1d"
+    },
+    "scripts/new_book.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/new_book.py",
+      "sha256": "54d1391fe36882d219e289504043afa3fc55f0c46fb804f833744d3c1810a190"
+    },
+    "scripts/outline.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/outline.py",
+      "sha256": "ecca46fe10b74d5cee3e2e70e92c330e9386ef7c0c452451a9e8afaa57b77406"
+    },
+    "scripts/overlap.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/overlap.py",
+      "sha256": "9ff77ef35eaa78d3e226b6407ce75544829ec59bbaceda04c753f0e287b5960e"
+    },
+    "scripts/paint.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/paint.py",
+      "sha256": "41c039ef70e5c219ddef02aa2761be73638397aa566932ac992099b827002a20"
+    },
+    "scripts/paint_openai.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/paint_openai.py",
+      "sha256": "76b633078c3b72e9a065fbc3c251d1a0ad97a0944e025afe40b6d0b83e912b26"
+    },
+    "scripts/painted.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/painted.py",
+      "sha256": "cbe9bfc2f7441a6e42504b7294d09d9cb8a158f51a92270c58b6c0ce780538a2"
+    },
+    "scripts/perf.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/perf.py",
+      "sha256": "cacc47fdff66755d86a02d1f607ebd7951e6b83d6e3423cf08bbeb0680c1a758"
+    },
+    "scripts/playlog.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/playlog.py",
+      "sha256": "99b789be5ac6e38fc627ab201e96711ed510079fd780b633615f7aeb6a53c676"
+    },
+    "scripts/prep.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/prep.py",
+      "sha256": "2e427a0544b7aeca56809e0d43bcbc921546c99c2d4ad2d2208c41458a1503b1"
+    },
+    "scripts/refs.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/refs.py",
+      "sha256": "f1e69fa93be71a5b4648602064a0fa7b8aae046abba1858728e2caf17fc1378f"
+    },
+    "scripts/safe.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/safe.py",
+      "sha256": "8c811657fa63b305ef8ca96ff62543131c8e3a569aa86857903e7315bac2e6f5"
+    },
+    "scripts/scorm.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/scorm.py",
+      "sha256": "d6ed6e36dab6db6fb8ba1d15897b05c418127683177b72fee71287eb56cac345"
+    },
+    "scripts/serve.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/serve.py",
+      "sha256": "94669e7fe4dcdfa7ad064babecee11982b4a1456547ff7ae24a0415d0f0c3823"
+    },
+    "scripts/sfx.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/sfx.py",
+      "sha256": "ac447af0b1a1e93cffabeb619f40fb4aa60a9895abffdc1c3180a28ca5835ede"
+    },
+    "scripts/shot.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/shot.py",
+      "sha256": "56cae256db6729b880529e85f723cb316acfed07ffc49a97c4b9ff7671f15cff"
+    },
+    "scripts/silence.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/silence.py",
+      "sha256": "1fac7aa50e35cdff51d1211e0d5296601713c00c60ffe2f6780814dd3c349be2"
+    },
+    "scripts/split_pages.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/split_pages.py",
+      "sha256": "685a111ebe31eac2673c953e1904905222b5379f9a11c227860432690ad5c97b"
+    },
+    "scripts/sprites.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/sprites.py",
+      "sha256": "0f8c36cc8f25ec808311cb48cd7feb1016844fceb1bafc83ad3c55c295422398"
+    },
+    "scripts/still.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/still.py",
+      "sha256": "36a16b8b318a1fcb0e6e215bf6835b8aa9f976784f8eee080a23e5c587b483ab"
+    },
+    "scripts/strip.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/strip.py",
+      "sha256": "f19f8c8e21520694967e6dedd08e6fa6de9b44d5eed2e10f4809addb289e8de9"
+    },
+    "scripts/style_selftest.py": {
+      "kind": "pristine",
+      "origin": "read",
+      "upstream": "scripts/style_selftest.py",
+      "sha256": "88551cc33c9ad423b149fbe33706fa4834e40194cf232fcba31aa76762479b94"
+    },
+    "scripts/topo.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/topo.py",
+      "sha256": "c8af30baba486cd751cee3e414e43dfe9d250c7bd59c8c061872d455e0eba114"
+    },
+    "scripts/trace.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/trace.py",
+      "sha256": "b35aedaaced3b183b2481ece7945184e8efba757ed2e45cfa1791f3b811dc9cb"
+    },
+    "scripts/tts.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/tts.py",
+      "sha256": "d4df3a309c6857345cb2fd9237e9fca5071789184ecaa81eb8a6dc9e5dcc8b37"
+    },
+    "scripts/validate_book.py": {
+      "kind": "forked",
+      "origin": "read",
+      "upstream": "scripts/validate_book.py",
+      "sha256": "58c5b939f04d222ce258672cd1713ad16dd89bc396e3fa3304233b4d03a8b9fb",
+      "baseSha256": "b581e1f8b73856021d94eae8991b96425442ced1721f49fc041f0a732b6c1235"
+    },
+    "scripts/video.py": {
+      "kind": "pristine",
+      "origin": "video",
+      "upstream": "scripts/video.py",
+      "sha256": "33015ff11d831810afad33f8127ac50c0924359b17fb62e638646e529609af1d"
+    }
+  },
+  "syncedAt": "2026-12-08T16:02:02Z"
+}

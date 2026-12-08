@@ -1,0 +1,493 @@
+@import "tailwindcss";
+
+/*
+ * 动物岛风主题层。
+ *
+ * 颜色、圆角、阴影、动效全部来自 animal-island-ui 打包样式在 :root 上声明的
+ * --animal-* 令牌；这里只做语义别名和版式外壳，不另写一套色号。
+ */
+@layer base {
+  :root {
+    --font-editorial: "Nunito", "Noto Sans SC", -apple-system, "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --font-sans-body: var(--animal-font-family);
+    --font-mono-code: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo,
+      Monaco, Consolas, monospace;
+
+    --island-surface: var(--animal-bg-color);
+    --island-surface-soft: var(--animal-bg-color-secondary);
+    --island-surface-disabled: var(--animal-bg-color-disabled);
+    --island-ink: var(--animal-text-color);
+    --island-ink-soft: var(--animal-text-color-secondary);
+    --island-ink-disabled: var(--animal-text-color-disabled);
+    --island-line: var(--animal-border-color);
+    --island-line-light: var(--animal-border-color-light);
+    --island-accent: var(--animal-primary-color);
+    --island-accent-soft: var(--animal-primary-color-bg);
+    --island-warning: var(--animal-warning-color);
+    --island-danger: var(--animal-error-color);
+    --island-radius-sm: var(--animal-border-radius-sm);
+    --island-radius-md: var(--animal-border-radius-base);
+    --island-radius-lg: var(--animal-border-radius-lg);
+    --island-ease: var(--animal-motion-ease);
+  }
+
+  html {
+    font-family: var(--animal-font-family);
+    font-weight: 500;
+    color: var(--island-ink);
+    background-color: var(--island-surface-soft);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+  }
+
+  /* 统一动效曲线；具体时长由各交互件自己控制（0.15–0.35s）。 */
+  *,
+  *::before,
+  *::after {
+    transition-timing-function: var(--island-ease);
+  }
+
+  ::selection {
+    color: var(--animal-text-color);
+    background: var(--animal-primary-color-bg);
+  }
+
+  a:focus-visible {
+    outline: 2px solid var(--animal-primary-color);
+    outline-offset: 2px;
+  }
+}
+
+/*
+ * 暗色令牌层（叠加，不改亮色）。
+ *
+ * 只能覆盖 --animal-* 变量——这是动物岛组件包公开的主题入口；不要去改组件内部的
+ * className/style。暗色不是把亮色反过来：暖深夜棕做纸面、墨绿做远景、暖沙做字、
+ * 薄荷做强调，避免纯黑与冷灰。
+ *
+ * 这段必须写在 @layer 之外：组件包 dist/index.css 的 :root 没有进层，层内声明
+ * 优先级低于无层声明，写进 @layer base 会被包里的亮色令牌盖回去。
+ *
+ * 已知边界：包里的 Card（#f7f3df）、Button primary（#f8f8f0/#794f27）、
+ * Title 飘带/tab（#82d5bb）和 Tag soft 都硬编码了浅色，不读这些令牌；
+ * 暗色下它们仍是浅色块。需要暗色时请换用走令牌的中性容器，不要覆盖组件样式。
+ */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* 薄荷强调：亮色下压深，暗色下提亮，保证在深底上仍能当文字/描边。 */
+  --animal-primary-color: #5fe3cd;
+  --animal-primary-color-hover: #7eecda;
+  --animal-primary-color-active: #3fc7b2;
+  --animal-primary-color-bg: #173b34;
+
+  --animal-success-color: #93d65e;
+  --animal-success-color-hover: #a8e379;
+  --animal-success-color-active: #78b747;
+
+  --animal-warning-color: #f2c94c;
+  --animal-warning-color-hover: #f6d873;
+  --animal-warning-color-active: #d6ab2c;
+
+  --animal-error-color: #f08a8a;
+  --animal-error-color-hover: #f5a4a4;
+  --animal-error-color-active: #d66d6d;
+
+  /* 暖沙字：不用纯白，避免夜间刺眼。 */
+  --animal-text-color: #f0e4cd;
+  --animal-text-color-secondary: #c8b79a;
+  --animal-text-color-muted: #f0e4cd;
+  --animal-text-color-disabled: #7f7260;
+
+  --animal-border-color: #4b4133;
+  --animal-border-color-hover: #a48d69;
+  --animal-border-color-light: #383025;
+
+  /* 纸面暖深夜棕、远景墨绿褐；两者拉开层次但仍同属暖调。 */
+  --animal-bg-color: #241f17;
+  --animal-bg-color-secondary: #1a1d17;
+  --animal-bg-color-disabled: #322b21;
+  --animal-mask-bg: rgba(28, 21, 12, 0.68);
+
+  --animal-shadow-sm: 0 2px 4px 0 rgba(30, 22, 12, 0.35);
+  --animal-shadow-base: 0 3px 10px 0 rgba(30, 22, 12, 0.45);
+  --animal-shadow-lg: 0 8px 24px 0 rgba(30, 22, 12, 0.55);
+}
+
+/* 暖羊皮纸桌面：只由 animal 令牌混出层次，不使用冷灰。 */
+.island-desk-bg {
+  background:
+    radial-gradient(
+      ellipse 80% 58% at 12% 2%,
+      color-mix(in srgb, var(--animal-primary-color-bg) 70%, transparent) 0%,
+      transparent 62%
+    ),
+    radial-gradient(
+      ellipse 70% 52% at 92% 8%,
+      color-mix(in srgb, var(--animal-bg-color) 78%, transparent) 0%,
+      transparent 58%
+    ),
+    linear-gradient(
+      155deg,
+      var(--animal-bg-color) 0%,
+      var(--animal-bg-color-secondary) 52%,
+      var(--animal-bg-color) 100%
+    );
+}
+
+/* 阅读页/侧栏的奶油纸面，保留极轻的暖色颗粒感。 */
+.island-surface {
+  background-color: var(--animal-bg-color);
+  background-image: radial-gradient(
+    circle at 18% 12%,
+    color-mix(in srgb, var(--animal-bg-color-secondary) 55%, transparent) 0%,
+    transparent 58%
+  );
+}
+
+.island-surface-soft {
+  background-color: var(--animal-bg-color-secondary);
+}
+
+/* 架构图底板：薄荷色方格，替换原来的森林绿蓝图。 */
+.island-grid {
+  background-color: var(--animal-bg-color);
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--animal-primary-color) 10%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--animal-primary-color) 10%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 20px 20px;
+}
+
+.font-editorial {
+  font-family: var(--font-editorial);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+.font-code {
+  font-family: var(--font-mono-code);
+}
+
+/* 演示片装载遮罩；只混 animal 令牌，不另造色号。 */
+.film-loading-veil {
+  background-color: color-mix(
+    in srgb,
+    var(--animal-text-color) 85%,
+    transparent
+  );
+}
+
+/* 岛风滚动条：暖棕滑块 + 胶囊圆角。 */
+.island-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.island-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.island-scroll::-webkit-scrollbar-thumb {
+  background: color-mix(
+    in srgb,
+    var(--animal-border-color-hover) 42%,
+    transparent
+  );
+  border-radius: 999px;
+}
+.island-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--animal-primary-color-active);
+}
+
+.island-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--animal-border-color) transparent;
+}
+
+/*
+ * 暗色专用容器/控件类。
+ *
+ * 只在 <IslandThemeProvider mode="dark"> 下由 src/components/island.tsx 渲染，
+ * 亮色仍走 animal-island-ui 原组件。所有颜色只引用 --animal-* 令牌，
+ * 不覆写包内的 .animal-card-* / .animal-btn-* 等类名。
+ */
+.island-card {
+  background-color: var(--animal-bg-color);
+  background-image: radial-gradient(
+    circle at 18% 12%,
+    color-mix(in srgb, var(--animal-bg-color-secondary) 55%, transparent) 0%,
+    transparent 58%
+  );
+  border: 2px solid var(--animal-border-color);
+  color: var(--animal-text-color);
+  border-radius: 20px;
+  padding: 16px 24px;
+  font-weight: 500;
+  transition: all 0.3s var(--animal-motion-ease);
+}
+
+.island-card-dashed {
+  border-style: dashed;
+  border-color: var(--animal-border-color-hover);
+}
+
+.island-card-hoverable {
+  cursor: pointer;
+}
+
+.island-card-hoverable:hover {
+  transform: translateY(-2px);
+}
+
+.island-card-tint-accent {
+  background-color: color-mix(
+    in srgb,
+    var(--animal-primary-color) 12%,
+    var(--animal-bg-color)
+  );
+}
+
+.island-card-tint-warning {
+  background-color: color-mix(
+    in srgb,
+    var(--animal-warning-color) 12%,
+    var(--animal-bg-color)
+  );
+}
+
+.island-title {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2em;
+  padding: 0 1.2em;
+  border-radius: 999px;
+  background: var(--animal-primary-color-bg);
+  color: var(--animal-text-color);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.island-title-small {
+  font-size: 12px;
+}
+
+.island-title-middle {
+  font-size: 15px;
+}
+
+.island-title-large {
+  font-size: 17px;
+}
+
+.island-title-tab {
+  border-radius: 0.42em;
+}
+
+.island-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 10px;
+  border: 1.5px solid var(--animal-border-color);
+  border-radius: 999px;
+  background: var(--animal-primary-color-bg);
+  color: var(--animal-text-color);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.island-chip-medium {
+  height: 28px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+.island-chip-large {
+  height: 32px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+
+.island-chip-solid {
+  border-color: var(--animal-primary-color);
+}
+
+.island-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 18px;
+  border: 2px solid var(--animal-primary-color);
+  border-radius: 50px;
+  background: var(--animal-primary-color-bg);
+  color: var(--animal-text-color);
+  font-family: var(--animal-font-family);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  box-shadow: 0 3px var(--animal-primary-color-active);
+  transition: all var(--animal-motion-duration-base) var(--animal-motion-ease);
+}
+
+.island-btn-primary-small {
+  height: 32px;
+  padding: 0 14px;
+  font-size: 12px;
+}
+
+.island-btn-primary-large {
+  height: 48px;
+  padding: 0 22px;
+  font-size: 16px;
+}
+
+.island-btn-primary-block {
+  width: 100%;
+}
+
+.island-btn-primary:hover:not(:disabled) {
+  background: color-mix(
+    in srgb,
+    var(--animal-primary-color) 22%,
+    var(--animal-bg-color)
+  );
+}
+
+.island-btn-primary:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px var(--animal-primary-color-active);
+}
+
+.island-btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.island-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 40px;
+  padding: 0 18px;
+  border: 2px solid var(--animal-border-color);
+  border-radius: 50px;
+  background: var(--animal-bg-color);
+  color: var(--animal-text-color);
+  font-size: 14px;
+  box-shadow: 0 3px var(--animal-border-color-light);
+  transition: all var(--animal-motion-duration-base) var(--animal-motion-ease);
+}
+
+.island-field-small {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 40px;
+  font-size: 12px;
+}
+
+.island-field-large {
+  height: 48px;
+  padding: 0 22px;
+  font-size: 16px;
+}
+
+.island-field:focus-within {
+  border-color: var(--animal-primary-color);
+}
+
+.island-field-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--animal-text-color);
+  font: inherit;
+}
+
+.island-field-input::placeholder {
+  color: var(--animal-text-color-secondary);
+}
+
+.island-field-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--animal-text-color-secondary);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.island-field-clear:hover {
+  color: var(--animal-text-color);
+}
+
+.island-select {
+  width: 100%;
+  height: 40px;
+  padding: 0 13px;
+  border: 2px solid var(--animal-border-color);
+  border-radius: 12px;
+  background: var(--animal-bg-color);
+  color: var(--animal-text-color);
+  font-family: var(--animal-font-family);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  outline: none;
+}
+
+.island-select:hover {
+  border-color: var(--animal-border-color-hover);
+}
+
+.island-select:focus-visible {
+  border-color: var(--animal-primary-color);
+}
+
+.island-select option {
+  background: var(--animal-bg-color);
+  color: var(--animal-text-color);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

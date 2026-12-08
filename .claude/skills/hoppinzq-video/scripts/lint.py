@@ -165,9 +165,11 @@ def timings(path):
 
 
 def words(s):
-    # a pair's shown form is the page's, taken whole (so "{{[2]|two}}" reads 2); marks and audio tags come out elsewhere
-    parts = SAY.split(s)   # text, shown, spoken, text, ...
-    s = ' '.join(p if i % 3 == 1 else '' if i % 3 == 2 else TAG.sub(' ', MARK.sub('', p)) for i, p in enumerate(parts))
+    # a pair's shown form is the page's, taken whole (so "{{[2]|two}}" reads 2); marks and audio tags come out elsewhere.
+    # Replace in place rather than joining parts with spaces: an inline Chinese respelling ({{还|环}}) is glued to its
+    # neighbours in both the narration and the caption, so an inserted space would make the same words look different.
+    s = SAY.sub(lambda m: m.group(1), s)
+    s = TAG.sub(' ', MARK.sub('', s))
     return re.sub(r'[^\w]+', ' ', s).lower().split()
 
 

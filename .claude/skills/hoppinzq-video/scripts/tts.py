@@ -2,6 +2,7 @@
 
 用法（在项目根目录运行；SKILL 是本 skill 的目录）：
     uv run --with edge-tts $SKILL/scripts/tts.py content/<book>/ch01/narration.en.json site/<book>/ch01/audio/en
+    uv run --with edge-tts $SKILL/scripts/tts.py ... --lexicon pron.json   # 全局发音表，见下
     uv run --python 3.12 --with kokoro $SKILL/scripts/tts.py ...      # 旁白文件里写 "engine": "kokoro"
 
 旁白文件指定引擎（"edge"，默认，或 "kokoro"）、音色与语速。Edge 需要联网。Kokoro（Apache 2.0）在本地运行：第一次
@@ -19,6 +20,15 @@ eleven.py 一样："asetrate=24000*1.22,aresample=24000,atempo=1/1.22" 能升高
 用 {{shown|spoken}} 为声音改写一个词的读法：声音读 "spoken"，字幕显示 "shown"
 （{{Safety-II|Safety Two}}、{{IT|I T}}、{{Luria|LOO-ree-uh}}）。缓存只认读出来的文字，所以把声音本来就读对的词这样
 包起来不花任何代价。
+
+用 --lexicon FILE 给一份全局发音表（JSON 对象，左→右）：{"还": "环", "get_id": "get id",
+"user.dir": "user dot dir"}。每个词条在解析时展开成等价的 {{左|右}}：声音读右，字幕仍显示左，
+与手写的 {{ }} 和 [[mark]] 走同一条通道，所以 mark 的时间定位不变；已经手写在 {{ }} 里的词不会被
+再换一次。每个命中都单独成一对，同一词出现多次时沿用既有的"第 n 次整词出现"规则。英文/标识符键
+按整词匹配（get_id 不会命中 forget_id），更长的键先匹配（"归还"不会被"还"抢先）。**单个汉字键是
+全局替换**：一幕里每一个该字都会换，包括"还有"里想读 hái 的那一处——所以它不安全，多音字优先逐处
+写 {{还|环}}。整份旁白里一次都没被用到的键会打 WARNING（过期项或拼写不同？）；读法为空、或与原文
+相同的词条直接报错退出。Edge 不支持 SSML，也别写拼音：右侧写中文同音字或英文拼读。
 
 旁白文字可以在一个词前放 [[mark]] 标签。输出的 timings.js 记录每个 clip 的时长，以及每个 mark 后面那个词开始的时间
 （秒），页面动画就能等那个词，另外每句一条字幕 cue。只有文字或音色变了的 beat 会重新生成；读出的字时间有缓存，所以
@@ -56,6 +66,8 @@ sys.excepthook = _no_ffmpeg
 
 MARK = re.compile(r"\[\[(\w+)\]\]")
 SAY = re.compile(r"\{\{([^|{}]+)\|([^{}]+)\}\}")   # {{shown|spoken}}: the voice reads "spoken", captions show "shown"
+LEXICON_REGION = re.compile(r"\{\{[^{}]*\}\}|\[\[[^\]]*\]\]")   # hand-written pairs and marks: never rewritten by --lexicon
+LEXICON_BAD = re.compile(r"[{}|\[\]]")   # would break {{shown|spoken}} or [[mark]] syntax
 MAX_ATTEMPTS = 5          # requests per beat when Edge returns no audio
 FIRST_RETRY_DELAY = 2     # seconds before the second request; doubles after each failure
 PROBE_TEXT = "1, 2, 3."   # checks the voice after a beat fails; any voice reads digits in its own language
@@ -171,6 +183,81 @@ def split_marks(raw):
             clean.append(part)
             pos += len(part)
     return "".join(clean), marks, shown
+
+
+def load_lexicon(path):
+    """Read and validate --lexicon: a JSON object mapping written text to what the voice should say."""
+    p = Path(path)
+    if not p.is_file():
+        raise SystemExit(f"--lexicon：找不到文件 {path}")
+    def unique(pairs):
+        d = {}
+        for k, v in pairs:
+            if k in d:
+                raise SystemExit(f"--lexicon {path}：键 {k!r} 重复了（JSON 里后一个会悄悄盖掉前一个）")
+            d[k] = v
+        return d
+    try:
+        data = json.loads(p.read_text(encoding="utf-8-sig"), object_pairs_hook=unique)
+    except json.JSONDecodeError as e:
+        raise SystemExit(f"--lexicon {path}：不是合法的 JSON：{e}") from None
+    if not isinstance(data, dict):
+        raise SystemExit(f"--lexicon {path}：要一个 JSON 对象，例如 {{\"还\": \"环\", \"get_id\": \"get id\"}}")
+    for key, spoken in data.items():
+        if not isinstance(key, str) or not isinstance(spoken, str):
+            raise SystemExit(f"--lexicon {path}：键和值都要是字符串（{key!r}: {spoken!r}）")
+        if not key.strip():
+            raise SystemExit(f"--lexicon {path}：有一个空键")
+        if not spoken.strip():
+            raise SystemExit(f"--lexicon {path}：词条 {key!r} 的读法是空的；删掉它，或写成要读的文字")
+        if spoken == key:
+            raise SystemExit(f"--lexicon {path}：词条 {key!r} 的读法与原文相同，这条没有作用；删掉它")
+        if LEXICON_BAD.search(key) or LEXICON_BAD.search(spoken):
+            raise SystemExit(f"--lexicon {path}：词条 {key!r}: {spoken!r} 里有 {{ }} | [ ]；这些字符会破坏旁白语法")
+    return data
+
+
+def word_bounded(key):
+    """Latin and identifier keys need word edges: get_id must not hit forget_id, user.dir must not hit xuser.dir.
+    A key with any CJK character is matched literally (Chinese has no spaces to bound a word by)."""
+    return (bool(re.search(r"[A-Za-z0-9]", key)) and not re.search(rf"[{CJK}]", key)
+            and bool(re.fullmatch(r"[A-Za-z0-9_.%+\-/# ']+", key)))
+
+
+def lexicon_pattern(lexicon):
+    """One alternation for every key, longest first: a longer word wins over a single character at the same spot."""
+    parts = []
+    for key in sorted(lexicon, key=lambda k: (-len(k), k)):
+        p = re.escape(key)
+        if word_bounded(key):
+            p = rf"(?<![A-Za-z0-9_]){p}(?![A-Za-z0-9_])"
+        parts.append(p)
+    return re.compile("|".join(parts))
+
+
+def apply_lexicon(raw, lexicon, used):
+    """Expand each lexicon hit into its own {{shown|spoken}} pair, outside hand-written pairs and [[mark]]s.
+
+    The expansion reuses split_marks' existing channel instead of a second caption rewriter, so marks keep
+    pointing at the spoken word and each hit gets the usual n-th-occurrence caption swap. A word the author
+    already respelled in {{shown|spoken}} is left alone (not respelled twice); `used` collects the keys that
+    actually fired, for the stale-entry warning."""
+    if not lexicon:
+        return raw
+    pattern = lexicon_pattern(lexicon)
+    def plain(text):
+        def hit(m):
+            key = m.group(0)
+            used.add(key)
+            return f"{{{{{key}|{lexicon[key]}}}}}"
+        return pattern.sub(hit, text)
+    out, last = [], 0
+    for region in LEXICON_REGION.finditer(raw):   # the regions keep their text; only the gaps go through the table
+        out.append(plain(raw[last:region.start()]))
+        out.append(region.group(0))
+        last = region.end()
+    out.append(plain(raw[last:]))
+    return "".join(out)
 
 
 def bare(text):
@@ -368,8 +455,10 @@ def write_atomic(path, text):
         tmp.unlink(missing_ok=True)
 
 
-async def main(src, out_dir):
+async def main(src, out_dir, lexicon_path=None):
     spec = json.loads(Path(src).read_text(encoding="utf-8-sig"))
+    lexicon = load_lexicon(lexicon_path) if lexicon_path else {}
+    used = set()   # lexicon keys that actually fired anywhere in this narration (for the stale-entry warning)
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     cache_path = Path(src).with_suffix(".timings.json")  # build cache, kept out of the site
@@ -390,6 +479,7 @@ async def main(src, out_dir):
         who = voices[name] if name is not None else spec   # no speaker: the file's own voice
         sub = raw.get("sub") if isinstance(raw, dict) else None   # the line's subtitle, one cue for the whole clip
         raw = raw["text"] if isinstance(raw, dict) else raw
+        raw = apply_lexicon(raw, lexicon, used)   # before split_marks: a hit becomes an ordinary {{shown|spoken}} pair
         if "voice" not in who:
             raise SystemExit(f"{beat}：没有 \"voice\"：请给旁白文件一个 \"voice\"（en-US-AndrewNeural）"
                              + (f"，或在它的 speaker {name!r} 下给一个" if name is not None else "，或给这一行一个 speaker"))
@@ -464,13 +554,50 @@ async def main(src, out_dir):
         finally:
             if tmp:
                 tmp.unlink(missing_ok=True)
+    if lexicon:   # a table entry that never fires is usually stale, or written differently from the narration
+        if unused := sorted(set(lexicon) - used):
+            print(f"WARNING --lexicon {lexicon_path}：词条 {', '.join(map(repr, unused))} 在这份旁白里一次都没有被用到"
+                  "（过期项？与正文写法不一致？）", file=sys.stderr)
     write_atomic(cache_path, json.dumps(result, indent=1))
     js = {b: public(v) for b, v in result.items()}
     write_atomic(timings_path, "window.TIMINGS = " + json.dumps(js, indent=1) + ";\n")
 
 
-if __name__ == "__main__":
-    if len(sys.argv) != 3:
+def cli(argv):
+    """(src, out_dir, lexicon_path) from the command line; --lexicon FILE may appear anywhere."""
+    positional, lexicon, i = [], None, 0
+    while i < len(argv):
+        arg = argv[i]
+        if arg in ("-h", "--help"):
+            print(__doc__)
+            sys.exit(0)
+        if arg == "--lexicon":
+            if i + 1 >= len(argv) or not argv[i + 1]:
+                print(__doc__)
+                sys.exit("--lexicon 后面要跟一个 JSON 文件")
+            if lexicon is not None:
+                print(__doc__)
+                sys.exit("--lexicon 只能给一次")
+            lexicon, i = argv[i + 1], i + 2
+        elif arg.startswith("--lexicon="):
+            if lexicon is not None:
+                print(__doc__)
+                sys.exit("--lexicon 只能给一次")
+            lexicon, i = arg.split("=", 1)[1], i + 1
+            if not lexicon:
+                print(__doc__)
+                sys.exit("--lexicon= 后面要跟一个 JSON 文件")
+        elif arg.startswith("-"):
+            print(__doc__)
+            sys.exit(f"不认识的选项 {arg!r}")
+        else:
+            positional.append(arg)
+            i += 1
+    if len(positional) != 2:
         print(__doc__)
-        sys.exit(0 if sys.argv[1:] in (["-h"], ["--help"]) else 2)
-    asyncio.run(main(*sys.argv[1:3]))
+        sys.exit(2)
+    return positional[0], positional[1], lexicon
+
+
+if __name__ == "__main__":
+    asyncio.run(main(*cli(sys.argv[1:])))

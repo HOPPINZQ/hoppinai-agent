@@ -1,0 +1,6 @@
+# 副本里带来的 / 跑出来的缓存
+__pycache__/
+*.pyc
+node_modules/
+dist/
+build/

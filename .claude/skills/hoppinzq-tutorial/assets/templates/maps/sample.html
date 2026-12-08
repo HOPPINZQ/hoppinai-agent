@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en" data-stage="portrait">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>地图套件 · 示例</title>
+<link rel="stylesheet" href="../lib/engine.css">
+<link rel="expect" href="#bar" blocking="render">
+</head>
+<body>
+<!-- 地图套件的示例，竖屏；?wide 会在横屏舞台上播放。五个 beat 演示各部件：地球交给纸地图、一个点亮的国家、
+     一个大区、路线与标签；网纹与一块区域；一座城市的细节；一张静止不动的地图；同一张地图延续到下一个 beat，
+     文字在色带上，一条墨色海路走到终点，故事的转折把带过来的一切（圆点与路线）一起压灰。?mapgrid 画出每座
+     城市落在哪里，便于规划。
+     它不是章节：没有旁白，所以下面的 beat 直接给定长度，它们的片段是静音。
+     要播放它，在 engine.py 之后（以及 shorts 或 documentary 套件的 lib/，用它的 book.css 与字体）于 site/<book>/：
+       cp assets/templates/maps/lib/* site/<book>/lib/ && mkdir -p site/<book>/maps && cp assets/templates/maps/sample.html site/<book>/maps/index.html
+       uv run --with pillow --with shapely python3 scripts/geo.py site/<book>/img --regions CHN,ITA:region \
+         --detail Wuhan=114.27,30.58,1.2 --cities Codogno=9.705,45.16,Bergamo,Milan,Wuhan --globe site/<book>/lib
+       mkdir -p site/<book>/maps/audio/en && for b in globe orders wuhan still carry; do
+         ffmpeg -v error -f lavfi -i anullsrc=r=44100:cl=mono -t 7 -q:a 9 site/<book>/maps/audio/en/$b.mp3; done -->
+<script>if (new URLSearchParams(location.search).has('wide')) document.documentElement.dataset.stage = 'landscape';</script>
+<script src="../lib/engine.js"></script>
+<script>window.TIMINGS = Object.fromEntries(['globe', 'orders', 'wuhan', 'still', 'carry'].map(id => [id, { dur: 6.4, marks: {}, cues: [] }]));</script>
+<script src="../img/geo-lite.js"></script>
+<script src="../lib/map.js"></script>
+<script>
+'use strict';
+const CHAPTER = { number: 0, title: '地图套件', minutes: 1, language: 'en', lead: false };
+// 每个 beat 的示例标题：文字放在地面色带上，叠在地图上仍可阅读
+const title = (p, str, t0) => mapBand(p, str, SW / 2, SH > SW ? 250 : 110, t0, { size: SH > SW ? 72 : 60 });
+const r01 = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));   // 不用 ramp01：shorts.js 里已有一个
+const MILAN = CITIES.Milan, WUHAN = CITIES.Wuhan;
+// 静止地图的视图与标记，与延续它的那个 beat 共用
+const STILL = [15, 30, 1.15], STILL_DOTS = Object.keys(CITIES).slice(0, 40);
+
+const BEATS = [
+  // 地球转向意大利，在 1.8 秒交给纸地图：同一视图，所以不会跳；伦巴第点亮，从米兰出发的路线，标签
+  ['globe', '从地球到地图', (m, D) => {
+    const p = panel(0), tH = 1.8;
+    mk('rect', { x: 0, y: 0, width: SW, height: SH, fill: MAP_COL.night }, p);
+    const view = mapKeys([[0, 60, 20, 1.1], [tH + .2, 10, 44, .16], [D, 4, 42, .3]]);
+    Globe.clearMarks(); Globe.dot(...MILAN);
+    globeShot(p, D, view, () => 1, null, { on: [0, tH + .4] });
+    const mp = G(p, { o: 0 });
+    show(mp, tH, .4, lin);
+    paperMap(mp, D, view, {
+      lit: (c, t) => c === 'ITA' ? .35 * r01(t, tH + .3, tH + .6) : 0,
+      region: (n, t) => n === 'Lombardia' ? r01(t, tH + .5, tH + .8) : 0,
+      routes: ['Paris', 'London', 'Madrid', 'Berlin'].map((n, i) => [MILAN, CITIES[n], tH + 1.4 + i * .3, .7]),
+      cities: [['Milan', tH + .6, 'l'], ['Paris', tH + 2.1], ['London', tH + 2.4]],
+      on: [tH - .05, D + 1],
+    });
+    title(p, '从地球到纸', .2);
+  }],
+  // 只有纸地图：各国逐个加网纹（一道命令），一块 15 km 的区域加网纹并描边，一个国家点亮
+  ['orders', '网纹与一块区域', (m, D) => {
+    const p = panel(0);
+    const order = ['ITA', 'ESP', 'FRA', 'DEU', 'GBR', 'AUT', 'CHE', 'BEL', 'NLD', 'PRT'];
+    const view = mapKeys([[0, 8, 47, .2], [3, 8, 47, .2], [4.6, 9.7, 45.2, .012]]);
+    paperMap(p, D, view, {
+      hatch: (c, t) => r01(t, .3 + order.indexOf(c) * .2, .5 + order.indexOf(c) * .2) * (order.includes(c) ? 1 : 0),
+      lit: (c, t) => c === 'SWE' ? .5 * r01(t, 2.6, 2.9) : 0, litFill: MAP_COL.mark,
+      areas: [[[mapCircle(CITIES.Codogno, 15)], 4.4, { fill: MAP_COL.hot, line: MAP_COL.ink }], ['ITA/Lombardia', 3.4, { fill: null, width: 4 }]],
+      cities: [['Codogno', 4.6], ['Bergamo', 4.8]],
+    });
+    title(p, '命令与一块区域', .2);
+  }],
+  // 推近一座城市：随着视图收近，河流、湖泊与建成区淡入（geo.py --detail）
+  ['wuhan', '城市特写', (m, D) => {
+    const p = panel(0);
+    const view = mapKeys([[0, 112, 31, .42], [D - .6, ...WUHAN, .006]]);
+    paperMap(p, D, view, { regions: ['CHN'], region: (n, t) => n === 'Hubei' ? .3 * r01(t, .5, 1) * (1 - r01(t, 2.5, 3.5)) : 0, detail: 'Wuhan',
+      dots: [[...WUHAN, 4.5, 10]], cities: [['Wuhan', 1]] });
+    title(p, '城市特写', .2);
+  }],
+  // 保持不动的视图：在标记弹出时绘制，之后不再重画（性能：3 秒后每帧约 0 ms）
+  ['still', '静止的地图', (m, D) => {
+    const p = panel(0);
+    paperMap(p, D, mapKeys([[0, ...STILL]]), {
+      dots: STILL_DOTS.map((n, i) => [...CITIES[n], .3 + i * .06, 5]),
+      routes: [[CITIES.Lagos, CITIES.London, 2.2, .8]],
+      cities: [['Lagos', 1.7], ['London', 1.9, 'l']],
+    });
+    title(p, '静止的地图', .2);
+  }],
+  // 一张地图跨越切换：这个 beat 从上一个 beat 的最后一帧开始，并带着 t0 < 0 的标记（一出现就已画好），
+  // 所以什么都不会闪；接着故事转折：带过来的红色内容一起变灰（圆点与路线，由颜色函数控制）；一条墨色海路
+  // 绕过好望角（不是主题的红色），在它的 t1 结束，拉各斯的标签也是，同时相机推近欧洲，新标签在那里互相让位
+  ['carry', '同一张地图，继续', (m, D) => {
+    const p = panel(0);
+    const turn = t => mix(MAP_COL.hot, MAP_COL.dim, r01(t, .4, 1));
+    const CAPE = [[-12, 36], [-19, 12], [-2, -14], [17, -36], [36, -32], [52, -6], [64, 14]];
+    paperMap(p, D, mapKeys([[0, ...STILL], [3.6, ...STILL], [5.6, 6, 50, .14]]), {
+      dots: STILL_DOTS.map(n => [...CITIES[n], -1, 5, turn]),
+      routes: [[CITIES.Lagos, CITIES.London, -2, .8, { colour: turn }],   // t0 为 -2：它的落点在切换前就已弹出
+        [CITIES.London, CITIES.Mumbai, 1, 2.2, { colour: MAP_COL.ink, dash: [10, 8], via: CAPE, t1: 3.4 }]],
+      cities: [['Lagos', -1, 'r', 3.4], ['London', -1, 'l'], ['Paris', 4.6], ['Brussels', 4.8], ['Amsterdam', 5]],
+    });
+    title(p, '同一张地图', .2);
+  }],
+].map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+
+loadGlobe().then(() => document.fonts.load('600 40px Oswald')).then(boot);
+</script>
+</body>
+</html>

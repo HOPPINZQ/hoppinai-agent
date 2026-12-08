@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>hoppinzq-read — 本地代码精读与知识书卷</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='10' fill='%2319C8B9'/%3E%3Cpath d='M9 10.5h5.4v13H9zM17.6 10.5H23v13h-5.4z' fill='%23F8F8F0'/%3E%3Ccircle cx='16' cy='24.5' r='1.6' fill='%23F5C31C'/%3E%3C/svg%3E"
+    />
+    <meta name="theme-color" content="#19c8b9" />
+    <script>
+      // 首屏前恢复主题，避免刷新时先闪一下亮色；没有记录就保持亮色默认。
+      (function () {
+        try {
+          var saved = localStorage.getItem('hoppinzq-read-theme');
+          if (saved === 'light' || saved === 'dark') {
+            document.documentElement.setAttribute('data-theme', saved);
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <meta name="description" content="hoppinzq-read 本地代码精读与知识书卷：薄荷青与暖沙基底的动物岛风实体书页，提供分层架构蓝图、代码逐行批注与调用链步进。" />
+    <meta property="og:title" content="hoppinzq-read — 本地代码精读与知识书卷" />
+    <meta property="og:description" content="hoppinzq-read 本地代码精读与知识书卷：薄荷青与暖沙基底的动物岛风实体书页，提供分层架构蓝图、代码逐行批注与调用链步进。" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="hoppinzq-read — 本地代码精读与知识书卷" />
+    <meta name="twitter:description" content="薄荷青与暖沙基底的动物岛风代码精读书卷。" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

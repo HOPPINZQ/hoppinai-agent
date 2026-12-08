@@ -354,7 +354,7 @@ def build(entries, out, allow):
     refs = {e["key"]: {"cite": e["cite"], "ref": apa(e), "url": link(e), **({"match": e["match"]} if e.get("match") else {})}
             for e in entries}
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text("// 由 hoppinzq-video skill 的 scripts/refs.py 从本书的 refs.json 生成。请改那个文件再重建。\n"
+    out.write_text("// 由 skill 的 scripts/refs.py 从本书的 refs.json 生成。请改那个文件再重建。\n"
                    "window.REFS = " + json.dumps(refs, ensure_ascii=False, indent=1) + ";\n", encoding="utf-8")
     print(f"{out}：{len(refs)} 条参考文献")
 

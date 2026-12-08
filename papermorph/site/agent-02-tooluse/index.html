@@ -51,9 +51,8 @@
   .episodes .seen { margin-top: 6px; font-size: 15px; }
   @media (prefers-reduced-motion: reduce) { .episodes a, .watch { transition: none; } .episodes a:hover, .episodes a:focus-visible, .episodes a:active, .watch:active { transform: none; } }
   @media (max-width: 760px) { .hero { grid-template-columns: minmax(0, 1fr); padding-top: 28px; gap: 24px; } .episodes a { grid-template-columns: minmax(0, 1fr); } .episodes div { padding: 12px 16px 16px; } }
-  .credits { max-width: 1180px; margin: 0 auto; padding: 8px 24px 70px; color: var(--soft); font-size: 15px; line-height: 1.6; }
-  .credits h3 { margin: 18px 0 6px; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; color: var(--ink); }
-  .credits ul { margin: 0; padding-left: 18px; columns: 2 340px; }
+
+
 </style>
 </head>
 <body>
@@ -72,14 +71,6 @@
     <ol class="episodes" id="episodes"></ol>
   </section>
 </main>
-<section class="credits" id="credits">
-  <h2>Sources and credits</h2>
-  <p>旁白与画面依据 <code>hoppinzq-module-agent-02-tooluse</code> 的源码与 README（工具参数与 required 列表取自 <code>ToolDefinition.java</code>，护栏数值取自 <code>Tools.java</code>）；第五幕是 2026-12-07 用 DeepSeek <code>deepseek-v4-flash</code> 实际运行 Agent02 的会话记录（会话 20261207-223308-90b0：一次 glob 列出 33 个 .java，一次 content_search 命中 52 行 / 6 个文件；<code>/stats</code> 为 2 次调用、7,411 输入、1,136 输出、缓存命中 27.6%）。日志存在 <code>tools/agent-02-tooluse/run-clean.log</code>。配音：Edge TTS 云希（zh-CN-YunxiNeural）。字体：Oswald、EB Garamond（SIL Open Font License，<code>lib/fonts/</code>）；中文用系统黑体/宋体。画面全部用 SVG 绘制，没有使用生成图片。</p>
-  <h3>Music</h3>
-  <ul>
-    <li><a href="https://commons.wikimedia.org/wiki/File:Bach_Cello_Suite_1_Prelude_(BWV_1007)_Played_by_Chris.ogg">Bach Cello Suite 1 Prelude (BWV 1007) Played by Chris</a>, Fopseh, Own work, <a href="http://creativecommons.org/publicdomain/zero/1.0/deed.en">CC0</a></li>
-  </ul>
-</section>
 <script>
 'use strict';
 const EPISODES = [

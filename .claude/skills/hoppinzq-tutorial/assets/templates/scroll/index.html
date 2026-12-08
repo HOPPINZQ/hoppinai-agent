@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>十九座城市</title>
+<meta name="description" content="滚动页套件的示例：世界上的千万人口城市，画在 Natural Earth 的地图上。">
+<link rel="stylesheet" href="lib/scroll.css">
+<!-- 这本书的颜色与字体：scroll.js 用同一套绘制 -->
+<style>:root { --accent: #19c8b9; --accent-ink: #794f27; }</style>
+</head>
+<body>
+<!-- 滚动页套件的示例（assets/templates/scroll/）。每个 <section class="step"> 是故事的一步；它的
+     data-key 是 story.js 访问它时用的名字，at('cities', .5)。画面说出的每个字也都写在卡片里：
+     canvas 是 aria-hidden 的，所以屏幕阅读器、以及跳过画面的读者，都能从卡片读到故事。 -->
+<div class="progress" aria-hidden="true"><i></i></div>
+
+<header class="hero">
+  <nav class="shelf"><a href="../">← 书架</a></nav>
+  <h1>十九座城市</h1>
+  <p class="kicker">一则滚动叙事</p>
+  <p class="dek">世界上最大的城市在哪里，画在一张免费的世界地图上。</p>
+  <p class="more">向下滚动开始；向上滚动倒放。</p>
+  <p class="cue" aria-hidden="true">↓</p>
+</header>
+
+<main class="scrolly">
+  <figure class="graphic" aria-hidden="true"><canvas></canvas><div class="grain"></div></figure>
+  <div class="steps">
+    <section class="step" id="step-1" data-key="world">
+      <div class="card">
+        <p><b>Natural Earth</b>，一份公有领域的世界地图，把它画成 177 个国家。</p>
+      </div>
+    </section>
+    <section class="step" id="step-2" data-key="cities">
+      <div class="card">
+        <p>其中十九座城市有<b>一千万人</b>以上，按每座城市周边的整个城市群计算。</p>
+        <p class="src">每个圆的面积代表这座城市的人口。</p>
+      </div>
+    </section>
+    <section class="step" id="step-3" data-key="asia">
+      <div class="card">
+        <p><b>十九座中有十座在亚洲</b>：东京与大阪、上海与北京、马尼拉、达卡、加尔各答、德里、孟买与卡拉奇。</p>
+      </div>
+    </section>
+    <section class="step" id="step-4" data-key="rank">
+      <div class="card">
+        <p>还有一座遥遥领先。<b class="accent">东京</b>：约 3600 万人，几乎是第二名纽约的两倍。</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="credits">
+  <h2>来源与致谢</h2>
+  <p>地图与人口：<a href="https://www.naturalearthdata.com/">Natural Earth</a>（公有领域）：1:1.1 亿的国家，以及 populated places 对每座城市整个城市群的估算（<code>pop_max</code>）。</p>
+  <p>字体：Oswald 与 EB Garamond（SIL Open Font License 1.1）。代码 MIT。</p>
+</footer>
+
+<script src="img/geo-lite.js"></script>
+<script src="lib/scroll.js"></script>
+<script src="story.js"></script>
+</body>
+</html>

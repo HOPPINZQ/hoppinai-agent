@@ -3,38 +3,40 @@
    从 820px 宽起：文字栏在左，画面固定在右。--trig 是一步从哪里开始（距视口顶部的高度比例），
    也是卡片吸附到的那条线；scroll.js 读取它，锚点（#step-2）会把步骤顶部落到那里。
    书在自己的 <style> 里设置颜色与字体（:root { --accent: … }）；scroll.js 用同一套值绘制。
+   默认是动物岛风：暖羊皮纸的纸、土棕的墨、薄荷青的强调。薄荷在浅纸上读不成正文，所以强调文字走 --accent-ink
+   （土棕），薄荷只做进度条、引线、标记与下划线；两者的对比度都保持在正文可读的范围。
    --grain-img：盖在纸感场景上的纸纹（url(../img/paper.webp)），默认没有。 */
 @import url("fonts.css");
 :root {
-  --paper: #f3ede0; --ink: #2b2520; --soft: #6a6258; --accent: #c4321f; --night: #04060a;
-  --font-key: "Oswald", "Arial Narrow", "Segoe UI", "SF Arabic", "Geeza Pro", "Noto Sans Arabic", sans-serif;
-  --font-text: "EB Garamond", Georgia, "Noto Naskh Arabic", "Traditional Arabic", "Times New Roman", serif;   /* 阿拉伯字母会用到第一种之后的字体 */
+  --paper: #f8f8f0; --ink: #794f27; --soft: #725d42; --accent: #19c8b9; --accent-ink: #794f27; --night: #725d42;
+  --font-key: Nunito, 'Noto Sans SC', "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Oswald", "Arial Narrow", "Segoe UI", "SF Arabic", "Geeza Pro", "Noto Sans Arabic", sans-serif;
+  --font-text: "EB Garamond", 'Noto Sans SC', "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Georgia, "Noto Naskh Arabic", "Traditional Arabic", "Times New Roman", serif;   /* 拉丁文保留书卷的衬线；中文回落到黑体，不让它掉进随机宋体 */
   --grain-img: none; --graphic-h: 60svh; --trig: .62;
   color-scheme: light;
 }
 * { box-sizing: border-box; }
 html { background: var(--paper); }
 html, body { overflow-x: clip; }
-a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 400 19px/1.5 var(--font-text); }
-a { color: inherit; text-decoration-color: var(--accent); text-underline-offset: .15em; }
-b { font-weight: 500; }
-.accent { color: var(--accent); }
+a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 500 19px/1.5 var(--font-text); }
+a { color: inherit; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: .15em; }
+b { font-weight: 600; }
+.accent { color: var(--accent-ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 3px; text-underline-offset: .18em; }
 
-.progress { position: fixed; inset: 0 0 auto; height: 3px; z-index: 5; pointer-events: none; }
-.progress i { display: block; height: 100%; background: var(--accent); transform-origin: 0 0; transform: scaleX(0); }
-[dir="rtl"] .progress i { transform-origin: 100% 0; }   /* 从右侧开始填充，与页面阅读方向一致 */
+.progress { position: fixed; inset: 0 0 auto; height: 4px; z-index: 5; pointer-events: none; }
+.progress i { display: block; height: 100%; background: var(--accent); border-radius: 0 999px 999px 0; transform-origin: 0 0; transform: scaleX(0); }
+[dir="rtl"] .progress i { transform-origin: 100% 0; border-radius: 999px 0 0 999px; }   /* 从右侧开始填充，与页面阅读方向一致 */
 
 /* 回到书架的路：故事上方一条安静的文字，脱离文档流 */
 .shelf { position: absolute; top: 12px; inset-inline-start: max(16px, env(safe-area-inset-left)); font-size: 17px; }
 .shelf a { display: inline-block; padding: 10px 0; color: var(--soft); text-decoration: none; }
 .shelf a:hover { color: var(--ink); }
 .hero { min-height: 92svh; padding: 18svh 16px 8svh; max-width: 40rem; margin: 0 auto; display: flex; flex-direction: column; justify-content: center; }
-.kicker { font: 500 17px/1.2 var(--font-key); color: var(--accent); margin: -8px 0 20px; }
-h1 { font: 600 clamp(48px, 13vw, 112px)/.95 var(--font-key); text-transform: uppercase; letter-spacing: .02em; margin: 0 0 20px; }
+.kicker { font: 600 17px/1.2 var(--font-key); color: var(--accent-ink); margin: -8px 0 20px; letter-spacing: .02em; }
+h1 { font: 700 clamp(48px, 13vw, 112px)/.95 var(--font-key); text-transform: uppercase; letter-spacing: .02em; margin: 0 0 20px; }
 .dek { font-size: 23px; line-height: 1.35; margin: 0 0 16px; }
 .more { color: var(--soft); font-size: 17px; margin: 0; }
-.cue { font: 500 28px var(--font-key); color: var(--accent); margin: 6svh 0 0; }
+.cue { font: 700 28px var(--font-key); color: var(--accent-ink); margin: 6svh 0 0; }
 
 .scrolly { position: relative; }
 .graphic { position: sticky; top: 0; height: var(--graphic-h); margin: 0; z-index: 2; background: var(--night); }
@@ -53,7 +55,7 @@ h1 { font: 600 clamp(48px, 13vw, 112px)/.95 var(--font-key); text-transform: upp
 .step .src { font-size: 15px; color: var(--soft); }
 
 .credits { max-width: 40rem; margin: 0 auto; padding: 12svh 16px 20svh; font-size: 16px; color: var(--soft); }
-.credits h2 { font: 500 15px/1.2 var(--font-key); letter-spacing: .04em; text-transform: uppercase; color: var(--ink); }
+.credits h2 { font: 700 15px/1.2 var(--font-key); letter-spacing: .04em; text-transform: uppercase; color: var(--ink); }
 .credits li { margin-bottom: .4em; }
 .credits code { font-size: .9em; }
 

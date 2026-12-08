@@ -1,0 +1,27 @@
+# 工作目录 .gitignore 模板
+# tutorial.py new 生成新工作目录时会把这个文件拷进去。
+#
+# 交付物必须跟踪：public/films/ —— 成片、封面、字幕等成品都在这里，不进忽略规则。
+# 不入库：export/、tools/ffmpeg/、node_modules/、dist/
+#
+# ---- 本地制作材料，不随交付走 ----
+tools/ffmpeg/
+__pycache__/
+books/*/review/
+books/*/music/*.ogg
+export/
+
+# ---- 源素材：不要混进静态站点 ----
+*.pdf
+books/*/pages/
+
+# ---- 前端依赖与构建产物 ----
+node_modules/
+dist/
+build/
+
+# ---- 临时 / 中间视频 ----
+*.tmp.mp4
+
+# ---- 环境变量与本地密钥 ----
+.env*

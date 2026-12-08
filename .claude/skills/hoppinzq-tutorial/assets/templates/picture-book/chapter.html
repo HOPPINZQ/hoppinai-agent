@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>绘本标题</title>
+<link rel="stylesheet" href="../lib/engine.css">
+<link rel="expect" href="#bar" blocking="render">
+</head>
+<body>
+<!-- 一集绘本：一个场景一拍。把 lib/*.js 拷到引擎旁的 site/<book>/lib/，把本文件拷到
+     site/<book>/chNN/index.html，并把 scene1.js 放在它旁边。加载顺序很重要：引擎、布景与烘焙好的纸片、套件、
+     角色、音频数据（tts.py：timings.js；mouths.py：mouths.js；join.py：shots.js）、共享辅助函数，最后是场景。 -->
+<script src="../lib/engine.js"></script>
+<script src="../img/sets/sets.js"></script>
+<script src="../img/puppets/baked.js" onerror="0"></script>
+<script src="../lib/paper.js"></script>
+<script src="../lib/cast.js"></script>
+<!-- 用扫描书自己的图画当角色（lift.py、stories.md）：去掉下面两行的注释符号
+<script src="../img/cut/cut.js"></script>
+<script src="../lib/cut.js"></script> -->
+<script src="audio/en/timings.js"></script>
+<script src="audio/en/mouths.js"></script>
+<script src="audio/en/shots.js"></script>
+<script src="../lib/shared.js"></script>
+<script src="scene1.js"></script>
+<script>
+'use strict';
+// film: true 会播放音乐与音效；questionKeys: false 让帮助里不列问题键，因为唯一的问题是"听一听、找一找"。
+// 面向较大读者、没有找一找环节的片子，可以两者都去掉，连同 ask。
+const CHAPTER = { number: 1, title: '绘本标题', minutes: 2, language: 'en', film: true, questionKeys: false };   // next: '../ch02/' 等它存在后
+try { if (localStorage.getItem('captions') === null) setCaptions(true, false); } catch {}   // 首次访问时打开字幕；读者自己的选择会被保留
+
+/* ---------- 拍：一个场景一拍 ----------
+   [id, title, run, { lead: false, pre }]：id 对应 audio/en/<id>.mp3（拼接后的场景片段）与它的 TIMINGS 条目；
+   `pre` 是台词开始前的画面秒数（场景的 PRE 常量）。run 收到 m，即引擎的标记时钟：m('s02b.open') 是拼接场景
+   里 s02b 行的 [[open]] 标记在拍时钟上的时间，已含 pre。给小读者的"听一听、找一找"是某一拍的 `ask`：场景结束后
+   画面继续活动，引擎的 findWords(things, asks, done) 一次问一样东西。场景填好它的 things（{ g, word }：
+   scene1.js 里的 THINGS1）；每样东西被点到时播放 audio/en/w-<word>.mp3，每个问题播放它的片段，再问时播放
+   r-<word>（"猫在哪儿？"）；q-done 在最后表扬，q-there 帮助始终不点的小孩。这些台词都在旁白里，提示音在
+   audio/sfx/chime.mp3（sfx.py chime），lint.py 会点名任何缺失的片段。把词与片段写成字面量，lint 才能检查。 */
+const FIND1 = [{ word: 'cat', clip: 'q-cat' }, { word: 'dad', clip: 'q-dad' }];
+const BEATS = [
+  ['scene1', '来访', (m, D) => scene1(panel(0), D, m), { lead: false, pre: PRE1, ask: done => findWords(THINGS1, FIND1, done),
+    video: PRE1 + TIMINGS.scene1.dur }],   // export.py 点不了：视频保留场景，跳过互动
+].map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+
+/* ---------- 背景音乐 ----------
+   引擎的 music(file, [scene ids], gain, fade)：每组场景一条循环音轨，按它第一个场景开始后经过的时间对齐，所以
+   暂停和拖动进度都保持同步；音轨之间 0.8 秒交叉淡化（或用 `fade` 秒）；说话时压低到 30%。无声片可以整段省略；
+   某个场景可以用 window.MUSIC_OFF = { sceneId: t => boolean } 暂时静音。 */
+// music('audio/bgm/theme.mp3', ['scene1', 'scene2'], .3);
+// 加载时在屏幕外把每个纸偶和道具构建一次，这样第一拍需要它们时位图已经就绪。
+paperWarm(g => { kidPuppet(g); catPuppet(g); });
+boot();
+</script>
+</body>
+</html>

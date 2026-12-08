@@ -1,0 +1,361 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "hoppinzq-read-welcome",
+  "slug": "hoppinzq-read-welcome",
+  "title": "欢迎使用 hoppinzq-read 阅读器",
+  "subtitle": "一份 ProjectBook JSON 三步变成一本可交互的知识书卷",
+  "repoName": "hoppinzq-read 阅读器",
+  "languageStack": ["React 19", "Vite 8", "Tailwind 4"],
+  "license": "MIT",
+  "updatedAt": "2026-12-04",
+  "summary": "这是随快照出厂的欢迎书卷：演示阅读器如何把 JSON 渲染成书籍界面，并说明如何用 hoppinzq-read 技能产出你自己的书卷。",
+  "quickMetrics": {
+    "filesAnalyzed": 15,
+    "coreModules": 3,
+    "readingTimeMinutes": 8,
+    "entryPoints": ["src/main.tsx"]
+  },
+  "chapters": [
+    {
+      "id": "ch-first",
+      "title": "开始使用",
+      "description": "理解阅读器并产出第一本书卷",
+      "order": 1,
+      "articles": [
+        {
+          "id": "getting-started",
+          "slug": "getting-started",
+          "chapterTitle": "开始使用",
+          "title": "三步生成你的书卷",
+          "subtitle": "拆解引擎、数据契约、渲染器各司其职",
+          "readingMinutes": 2,
+          "viewsLabel": "出厂导读",
+          "scopeLabel": "适用: 所有读者",
+          "updatedAt": "2026-12-04",
+          "hasBotanicalBanner": true,
+          "leadSummary": "你现在看到的每一页——书签目录、架构图、代码批注——都由一个 JSON 文件驱动。让 AI 生成它是第一步。",
+          "nextArticleId": "json-anatomy",
+          "sections": [
+            {
+              "id": "sec-steps",
+              "title": "从代码仓库到书卷",
+              "level": 2,
+              "blocks": [
+                {
+                  "type": "comparison_table",
+                  "title": "三步工作流",
+                  "headers": ["步骤", "做什么", "产出"],
+                  "rows": [
+                    ["1. 拆解", "让装了 hoppinzq-read 技能的 AI 通读你的项目", "一份 ProjectBook JSON"],
+                    ["2. 校验", "技能自带的 validate_book.py 检查行号与交叉引用", "0 error 的合法书卷"],
+                    ["3. 投放", "把 JSON 放进 src/data/imported-books/", "刷新后出现在左上角切换器"]
+                  ]
+                },
+                {
+                  "type": "callout",
+                  "variant": "insight",
+                  "title": "书卷放对了却看不到？",
+                  "body": "打开浏览器 Console，搜索 imported-books entry skipped——运行时校验失败的文件会被静默跳过并给出原因。"
+                }
+              ]
+            }
+          ],
+          "relatedFiles": [
+            { "path": "src/data/booksRegistry.ts", "role": "启动时装载书卷目录" }
+          ]
+        },
+        {
+          "id": "json-anatomy",
+          "slug": "json-anatomy",
+          "chapterTitle": "开始使用",
+          "title": "书卷 JSON 的结构",
+          "readingMinutes": 3,
+          "viewsLabel": "格式说明",
+          "scopeLabel": "适用: 想手写或改书卷的人",
+          "updatedAt": "2026-12-04",
+          "leadSummary": "ProjectBook 由五大块组成：根元信息、章节树、文件图谱、术语表、启动指引。字段契约都写在 bookSchema.ts 里。",
+          "prevArticleId": "getting-started",
+          "nextArticleId": "about-renderer",
+          "sections": [
+            {
+              "id": "sec-anatomy",
+              "title": "五大块与渲染去向",
+              "level": 2,
+              "blocks": [
+                {
+                  "type": "prose",
+                  "paragraphs": [
+                    "chapters 是左侧书签目录的数据源：一级大类、直属文章、可折叠 subGroups 三层结构在侧栏原样投影；每篇文章的 sections 则映射到右侧的「本文目录」锚点列表。",
+                    "fileTree 驱动「文件树图谱」页的检视面板，glossary 与 entryGuide 填充「术语与启动」页——一个 JSON 文件就是整本书的全部。"
+                  ]
+                },
+                {
+                  "type": "file_responsibility_list",
+                  "title": "渲染侧的关键文件",
+                  "items": [
+                    { "path": "src/types/bookSchema.ts", "symbol": "ProjectBook", "role": "数据契约", "keyDetail": "书卷所有字段的 TypeScript 定义，也是校验器的语义来源。" },
+                    { "path": "src/data/booksRegistry.ts", "symbol": "BUILT_IN_BOOKS", "role": "自动装载", "keyDetail": "用 import.meta.glob 收集 imported-books 目录下全部 JSON 并合并进项目切换器。" },
+                    { "path": "src/data/skillSchemaSpec.ts", "symbol": "validateProjectBookJson", "role": "导入校验", "keyDetail": "粘贴或自动装载 JSON 时的运行时闸口，错误列表直接渲染在导入页。" }
+                  ]
+                }
+              ]
+            }
+          ],
+          "relatedFiles": [
+            { "path": "src/types/bookSchema.ts", "role": "字段契约定义" },
+            { "path": "src/data/skillSchemaSpec.ts", "role": "运行时校验器" }
+          ]
+        }
+      ],
+      "subGroups": [
+        {
+          "id": "sg-renderer",
+          "title": "渲染器内幕",
+          "defaultOpen": false,
+          "articles": [
+            {
+              "id": "about-renderer",
+              "slug": "about-renderer",
+              "chapterTitle": "开始使用",
+              "title": "七种正文块如何被渲染",
+              "readingMinutes": 3,
+              "viewsLabel": "实现速览",
+              "scopeLabel": "适用: 前端与内容作者",
+              "updatedAt": "2026-12-04",
+              "leadSummary": "ArticleRenderer 按 block.type 分发到七条渲染分支，没有富文本引擎——所有交互都是对 JSON 结构的直接映射。",
+              "prevArticleId": "json-anatomy",
+              "sections": [
+                {
+                  "id": "sec-blocks",
+                  "title": "块类型与组件对应",
+                  "level": 2,
+                  "blocks": [
+                    {
+                      "type": "architecture_diagram",
+                      "id": "arch-renderer",
+                      "title": "书卷渲染流水线",
+                      "subtitle": "点击节点查看该模块的职责说明",
+                      "caption": "图 0.1 — 从 imported-books 目录到书籍界面的三级流水",
+                      "layers": [
+                        {
+                          "id": "layer-data",
+                          "label": "数据层",
+                          "role": "书卷发现与校验",
+                          "nodes": [
+                            {
+                              "id": "node-books",
+                              "title": "imported-books 目录",
+                              "subtitle": "hoppinzq-read 技能产出的 JSON",
+                              "techTag": "src/data/imported-books",
+                              "icon": "database",
+                              "filePath": "src/data/booksRegistry.ts",
+                              "responsibility": "每个 *.json 都是完整一本书；glob 收集后先过 validateProjectBookJson 再进入切换器。",
+                              "keySymbols": ["import.meta.glob", "BUILT_IN_BOOKS"]
+                            }
+                          ]
+                        },
+                        {
+                          "id": "layer-shell",
+                          "label": "外壳层",
+                          "role": "导航与工作区切换",
+                          "nodes": [
+                            {
+                              "id": "node-app",
+                              "title": "App.tsx",
+                              "subtitle": "书签侧栏 / 书页 / 本文目录三栏",
+                              "techTag": "reader·file-tree·glossary·schema",
+                              "icon": "gateway",
+                              "filePath": "src/App.tsx",
+                              "responsibility": "管理当前书卷与文章状态、四工作区切换、scrollspy 与 ⌘K 检索。",
+                              "keySymbols": ["WorkspaceMode", "handleSelectArticle"]
+                            }
+                          ]
+                        },
+                        {
+                          "id": "layer-render",
+                          "label": "渲染层",
+                          "role": "block 分发",
+                          "nodes": [
+                            {
+                              "id": "node-article",
+                              "title": "ArticleRenderer",
+                              "subtitle": "七种 block 类型 switch 分发",
+                              "techTag": "src/components",
+                              "icon": "module",
+                              "filePath": "src/components/ArticleRenderer.tsx",
+                              "responsibility": "prose/callout/table 自渲染；架构图与代码批注委托给 ArchitectureDiagram、CodeWalkthrough 组件。",
+                              "keySymbols": ["renderBlock", "renderInlineRichText"]
+                            }
+                          ]
+                        }
+                      ],
+                      "connections": [
+                        { "from": "node-books", "to": "node-app", "label": "书卷数组", "style": "solid" },
+                        { "from": "node-app", "to": "node-article", "label": "当前文章", "style": "solid" }
+                      ]
+                    },
+                    {
+                      "type": "callout",
+                      "variant": "warning",
+                      "title": "行内标记只支持两种",
+                      "body": "prose 与 callout 的正文仅渲染加粗与行内代码；leadSummary、表格单元格、批注 explanation 都是纯文本字段，写了星号会原样显示在书页上。"
+                    }
+                  ]
+                }
+              ],
+              "relatedFiles": [
+                { "path": "src/components/ArticleRenderer.tsx", "role": "block 分发主渲染器" },
+                { "path": "src/components/CodeWalkthrough.tsx", "role": "行号坐标系与批注卡" },
+                { "path": "src/components/ArchitectureDiagram.tsx", "role": "可拖拽架构蓝图" }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "fileTree": [
+    {
+      "id": "dir-src",
+      "name": "src",
+      "path": "src",
+      "kind": "directory",
+      "children": [
+        {
+          "id": "file-main",
+          "name": "main.tsx",
+          "path": "src/main.tsx",
+          "kind": "file",
+          "role": "应用入口",
+          "language": "typescript",
+          "linesOfCode": 5,
+          "exportedSymbols": [],
+          "dependencies": ["App", "index.css"],
+          "linkedArticleId": "getting-started"
+        },
+        {
+          "id": "file-app",
+          "name": "App.tsx",
+          "path": "src/App.tsx",
+          "kind": "file",
+          "role": "三栏书架外壳与状态中枢",
+          "language": "typescript",
+          "linesOfCode": 683,
+          "exportedSymbols": ["App"],
+          "dependencies": ["booksRegistry", "ArticleRenderer", "FileTreeExplorer"],
+          "linkedArticleId": "about-renderer"
+        },
+        {
+          "id": "dir-components",
+          "name": "components",
+          "path": "src/components",
+          "kind": "directory",
+          "children": [
+            {
+              "id": "file-article-renderer",
+              "name": "ArticleRenderer.tsx",
+              "path": "src/components/ArticleRenderer.tsx",
+              "kind": "file",
+              "role": "七种 block 的分发渲染",
+              "language": "typescript",
+              "linesOfCode": 385,
+              "exportedSymbols": ["ArticleRenderer"],
+              "linkedArticleId": "about-renderer"
+            },
+            {
+              "id": "file-code-walkthrough",
+              "name": "CodeWalkthrough.tsx",
+              "path": "src/components/CodeWalkthrough.tsx",
+              "kind": "file",
+              "role": "代码片段 + 绝对行号批注联动",
+              "language": "typescript",
+              "linesOfCode": 290,
+              "exportedSymbols": ["CodeWalkthroughBlock", "CallFlowStepper"],
+              "linkedArticleId": "about-renderer"
+            },
+            {
+              "id": "file-arch-diagram",
+              "name": "ArchitectureDiagram.tsx",
+              "path": "src/components/ArchitectureDiagram.tsx",
+              "kind": "file",
+              "role": "分层蓝图与可拖拽连线",
+              "language": "typescript",
+              "linesOfCode": 519,
+              "exportedSymbols": ["ArchitectureDiagram"],
+              "linkedArticleId": "about-renderer"
+            }
+          ]
+        },
+        {
+          "id": "dir-data",
+          "name": "data",
+          "path": "src/data",
+          "kind": "directory",
+          "children": [
+            {
+              "id": "file-registry",
+              "name": "booksRegistry.ts",
+              "path": "src/data/booksRegistry.ts",
+              "kind": "file",
+              "role": "imported-books 自动装载",
+              "language": "typescript",
+              "linesOfCode": 27,
+              "exportedSymbols": ["BUILT_IN_BOOKS"],
+              "dependencies": ["skillSchemaSpec", "imported-books/*.json"],
+              "linkedArticleId": "json-anatomy"
+            },
+            {
+              "id": "file-schema-spec",
+              "name": "skillSchemaSpec.ts",
+              "path": "src/data/skillSchemaSpec.ts",
+              "kind": "file",
+              "role": "运行时校验与规范文本",
+              "language": "typescript",
+              "linesOfCode": 380,
+              "exportedSymbols": ["validateProjectBookJson", "SKILL_PROMPT_TEMPLATE"],
+              "linkedArticleId": "json-anatomy"
+            }
+          ]
+        },
+        {
+          "id": "file-schema-type",
+          "name": "bookSchema.ts",
+          "path": "src/types/bookSchema.ts",
+          "kind": "file",
+          "role": "ProjectBook 数据契约",
+          "language": "typescript",
+          "linesOfCode": 208,
+          "exportedSymbols": ["ProjectBook", "ArticleBlock", "FileTreeNode"],
+          "linkedArticleId": "json-anatomy"
+        }
+      ]
+    }
+  ],
+  "glossary": [
+    {
+      "term": "hoppinzq-read",
+      "category": "技能",
+      "definition": "生成书卷 JSON 的 AI 技能：真实通读代码仓库，产出符合 ProjectBook 契约的教程数据并投放到 imported-books 目录。",
+      "sourceFile": "src/data/booksRegistry.ts"
+    },
+    {
+      "term": "ProjectBook",
+      "category": "数据契约",
+      "definition": "一本书卷的根类型：元信息 + chapters 章节树 + fileTree 图谱 + glossary 术语 + entryGuide 启动指引。",
+      "sourceFile": "src/types/bookSchema.ts"
+    },
+    {
+      "term": "imported-books",
+      "category": "装载机制",
+      "definition": "书卷投放目录。Vite glob 在构建/开发时收集其中全部 JSON，校验通过后出现在项目切换器。",
+      "sourceFile": "src/data/booksRegistry.ts"
+    }
+  ],
+  "entryGuide": {
+    "prerequisites": ["Node.js 20+"],
+    "setupSteps": [
+      { "title": "安装依赖", "command": "npm install", "note": "React 19 + Vite 8 + Tailwind 4，无需后端。" },
+      { "title": "启动阅读器", "command": "npm run dev", "note": "默认 http://localhost:3000，首页即本书卷。" }
+    ]
+  }
+}

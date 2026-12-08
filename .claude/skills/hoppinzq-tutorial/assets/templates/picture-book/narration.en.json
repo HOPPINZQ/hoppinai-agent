@@ -1,0 +1,24 @@
+{
+  "engine": "edge",
+  "voice": "en-GB-RyanNeural",
+  "rate": "+0%",
+  "voices": {
+    "kid": { "voice": "en-US-AnaNeural", "rate": "+0%", "pitch": "+0Hz" },
+    "dad": { "voice": "en-US-GuyNeural", "rate": "-5%", "pitch": "-10Hz" }
+  },
+  "beats": {
+    "s01": "从前，一个小孩敲了敲门。",
+    "s02": { "speaker": "kid", "text": "爸爸？你在家吗？" },
+    "s02b": { "speaker": "dad", "text": "当然在。[[open]]进来吧。" },
+    "s03": { "speaker": "kid", "text": "太好了。我给你带来一只猫。" },
+    "q-cat": "你能找到猫吗？点一点它！",
+    "r-cat": "猫在哪儿？",
+    "w-cat": "是猫！",
+    "q-dad": "现在找爸爸！",
+    "r-dad": "爸爸在哪儿？",
+    "w-dad": "是爸爸！",
+    "w-kid": "那是小孩。",
+    "q-done": "你全找到了！",
+    "q-there": "看！在那儿！"
+  }
+}

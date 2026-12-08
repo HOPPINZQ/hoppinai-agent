@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8f8f0"><!-- 岛风的暖羊皮纸：手机浏览器自己的顶栏也跟着走 -->
+<title>片名</title>
+<link rel="stylesheet" href="../lib/engine.css">
+<link rel="expect" href="#bar" blocking="render">
+</head>
+<body>
+<!-- 纪录片的一章：剧本里一段话一幕。（new_book.py 已把套件的 lib/ ——film.js、book.css、fonts.css 与字体——
+     放在引擎旁边。）img/art.js（prep.py 写的）列出找来的图与尺寸；会自己画自己的线稿（traced()）与
+     生成的动片（anim()）还要各自的脚本文件：等 trace.py 或 frames.py 生成之后，把下面两行的注释去掉。 -->
+<script src="../lib/engine.js"></script>
+<script src="../lib/film.js"></script>
+<script src="audio/en/timings.js"></script>
+<script src="../img/art.js"></script>
+<!-- <script src="../lib/lines.js"></script>   traced()：trace.py --lines site/<书>/lib/lines.js -->
+<!-- <script src="../img/frames.js"></script>  anim()：frames.py -->
+<!-- 地图或地球仪：地图套件（new_book.py --maps，数据由 geo.py 生成）；某幕用到 globeShot() 时，
+     要在下面的字体之前先 loadGlobe()：loadGlobe().then(() => Promise.all(…)).then(boot)
+<script src="../img/geo-lite.js"></script>
+<script src="../lib/map.js"></script> -->
+<script>
+'use strict';
+// lead: false —— 每个开场都手工定时，这样引擎不会把一幕的首个揭示提前
+const CHAPTER = { number: 1, title: '片名', minutes: 10, language: 'en', lead: false };
+
+const OPEN_PRE = 5;   // 片名与音乐先走这么多秒，旁白才开口
+
+/* ---------- 幕 ----------
+   [id, 标题, run, extra]：id 决定 audio/en/<id>.mp3 与它在 TIMINGS 里的条目；m('标记') 是那个词被听到的时刻。
+   `pre` 给画面（和音乐）在旁白开始之前这么多秒。 */
+const BEATS = [
+  ['open', '片头', (m, D) => {
+    const p = panel(0);
+    const ti = key(p, '片名', 800, 420, .5, { size: 96 });
+    hide(ti, OPEN_PRE - .9, .6);
+    if (ART['first-picture']) {   // 套件的示例图：prep.py 还没按这个名字写进 img/art.js 之前，只有片名站着
+      const g = pic(p, 'first-picture', { x: 800, y: 360, h: 460, at: OPEN_PRE - .6 });   // 给下面打出来的那行让开位置
+      push(g, OPEN_PRE, D);   // 说到它的时候缓慢推近
+    }
+    // 保持在字幕之上：字幕占舞台底部（CAPTION_TOP，见 film.js）
+    say(p, ['第一句话，按念到的速度逐字打出来。'], 800, CAPTION_TOP - 20, m('first'), m('first') + 2, { size: 48, anchor: 'middle' });
+  }, { pre: OPEN_PRE }],
+].map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+
+/* ---------- 音乐 ----------
+   一部片子的一段一首 music(file, [幕 id], gain, fade)；window.MUSIC_UP_IN_PRE 让纯音乐的开场把底音抬起来。 */
+window.MUSIC_UP_IN_PRE = ['open'];
+// music('audio/bgm/part1.mp3', ['open'], .4, 3);
+
+// 字宽要等字体到位再量
+Promise.all(['600 40px Oswald', '500 40px Oswald', 'italic 400 40px "EB Garamond"', '400 40px "EB Garamond"']
+  .map(f => document.fonts.load(f))).then(boot);
+</script>
+</body>
+</html>

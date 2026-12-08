@@ -1,0 +1,546 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "demo-notes-api",
+  "slug": "demo-notes-api",
+  "title": "Demo Notes API 源码精读",
+  "subtitle": "600 行代码、23 个源文件、4 个模块——一次 PATCH 请求就能看清它的全部结构",
+  "repoName": "demo-notes-api",
+  "languageStack": ["Node.js 20", "Express 4", "SQLite"],
+  "license": "MIT",
+  "updatedAt": "2026-12-04",
+  "summary": "一个 600 行的 Express + SQLite 笔记服务。书卷从一条 PATCH 请求展开，拆开路由校验、乐观锁事务和启动装配三条主路径——顺便演示 ProjectBook 全部 7 种正文块该怎么写。",
+  "quickMetrics": {
+    "filesAnalyzed": 23,
+    "coreModules": 4,
+    "readingTimeMinutes": 16,
+    "entryPoints": ["src/app.js", "src/cli.js"]
+  },
+  "chapters": [
+    {
+      "id": "ch-start",
+      "title": "快速开始",
+      "description": "先跑通本地实例，再按三层拓扑找入口",
+      "order": 1,
+      "articles": [
+        {
+          "id": "overview",
+          "slug": "overview",
+          "chapterTitle": "快速开始",
+          "title": "服务全景与三层拓扑",
+          "subtitle": "600 行代码里没有任何全局单例，这是它能被 CLI 复用的前提",
+          "readingMinutes": 5,
+          "viewsLabel": "核心导读",
+          "scopeLabel": "适用: 后端入门",
+          "updatedAt": "2026-12-04",
+          "hasBotanicalBanner": true,
+          "leadSummary": "先花五分钟把整棵 src 目录压缩成一张三层蓝图，再决定你要深入哪条链路。",
+          "nextArticleId": "setup",
+          "sections": [
+            {
+              "id": "sec-topology",
+              "title": "接入层 / 编排层 / 存储层",
+              "level": 2,
+              "blocks": [
+                {
+                  "type": "prose",
+                  "paragraphs": [
+                    "所有 HTTP 语义止步于 **routes 层**：`notes.js` 只做参数校验与状态码映射，业务规则集中在 `services/NotesService`，SQL 只出现在 `lib/storage.js`。三层靠构造函数注入串联，没有一处 `require` 循环。",
+                    "把 `app.js` 拆成 `createApp(deps)` 工厂而不是直接导出实例，是为了让 `cli.js` 能以同样的装配顺序在进程内复用这套服务。"
+                  ]
+                },
+                {
+                  "type": "architecture_diagram",
+                  "id": "arch-topology",
+                  "title": "请求视角的三层拓扑",
+                  "subtitle": "点击节点查看职责，绿色按钮可定位源码",
+                  "caption": "图 1.1 — 一次 PATCH /notes/:id 依次穿过的三个模块",
+                  "layers": [
+                    {
+                      "id": "layer-http",
+                      "label": "接入层",
+                      "role": "HTTP 语义与参数校验",
+                      "nodes": [
+                        {
+                          "id": "node-routes",
+                          "title": "notes 路由",
+                          "subtitle": "zod schema 前置校验",
+                          "techTag": "src/routes/notes.js",
+                          "icon": "gateway",
+                          "filePath": "src/routes/notes.js",
+                          "responsibility": "解析请求体、映射错误码（400/404/409），是全部 HTTP 知识的唯一存放点。",
+                          "keySymbols": ["notesRouter", "toHttpError"],
+                          "targetArticleId": "lifecycle"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "layer-service",
+                      "label": "编排层",
+                      "role": "业务规则与事务边界",
+                      "nodes": [
+                        {
+                          "id": "node-service",
+                          "title": "NotesService",
+                          "subtitle": "唯一持有事务概念的一层",
+                          "techTag": "src/services/NotesService.js",
+                          "icon": "server",
+                          "filePath": "src/services/NotesService.js",
+                          "responsibility": "乐观锁比对 version 字段，决定覆盖还是抛 409。",
+                          "keySymbols": ["updateNote"],
+                          "targetArticleId": "storage"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "layer-store",
+                      "label": "存储层",
+                      "role": "SQL 与连接生命周期",
+                      "nodes": [
+                        {
+                          "id": "node-storage",
+                          "title": "SQLite Storage",
+                          "subtitle": "WAL 模式 + 单连接复用",
+                          "techTag": "src/lib/storage.js",
+                          "icon": "database",
+                          "filePath": "src/lib/storage.js",
+                          "responsibility": "封装 better-sqlite3，进程退出时统一 close，CLI 与 HTTP 共享同一连接。"
+                        }
+                      ]
+                    }
+                  ],
+                  "connections": [
+                    { "from": "node-routes", "to": "node-service", "label": "DTO 下传", "style": "solid" },
+                    { "from": "node-service", "to": "node-storage", "label": "事务内读写", "style": "solid" }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "sec-tradeoff",
+              "title": "为什么不是 Postgres",
+              "level": 2,
+              "blocks": [
+                {
+                  "type": "callout",
+                  "variant": "insight",
+                  "title": "单写者假设换掉了整个连接池",
+                  "body": "服务定位是单机个人笔记，`better-sqlite3` 的同步 API 让事务边界就是函数边界——代价是它无法水平扩容，README 里明确写了这条红线。"
+                },
+                {
+                  "type": "comparison_table",
+                  "title": "存储选型对比",
+                  "headers": ["维度", "SQLite (现状)", "Postgres (曾评估)"],
+                  "rows": [
+                    ["事务写法", "同步函数即事务", "async/await + 连接池"],
+                    ["部署形态", "零外部依赖单容器", "需独立实例与备份链路"],
+                    ["并发模型", "单写多读", "行级锁多写"]
+                  ]
+                }
+              ]
+            }
+          ],
+          "relatedFiles": [
+            { "path": "src/app.js", "role": "应用装配工厂 createApp" },
+            { "path": "src/lib/storage.js", "role": "SQLite 连接与迁移入口" }
+          ]
+        },
+        {
+          "id": "setup",
+          "slug": "setup",
+          "chapterTitle": "快速开始",
+          "title": "本地启动与配置剖面",
+          "readingMinutes": 3,
+          "viewsLabel": "动手实验",
+          "scopeLabel": "适用: 首次接触本仓库",
+          "updatedAt": "2026-12-04",
+          "leadSummary": "两条命令跑起来，顺便看一眼配置对象到底从哪里注入。",
+          "prevArticleId": "overview",
+          "nextArticleId": "lifecycle",
+          "sections": [
+            {
+              "id": "sec-run",
+              "title": "三步跑通",
+              "level": 2,
+              "blocks": [
+                {
+                  "type": "prose",
+                  "paragraphs": [
+                    "`npm install && npm run dev` 会先执行 `scripts/migrate.js` 建表再启动，端口默认 **3047**（刻意避开常用的 3000/8080，见 `config.js` 的注释）。",
+                    "配置全部走构造函数注入：`main()` 读取 `NOTES_DB_PATH` 环境变量后传给 `createApp`，业务代码里搜不到任何 `process.env`。"
+                  ]
+                },
+                {
+                  "type": "callout",
+                  "variant": "warning",
+                  "title": "删掉 data/notes.db 前先停 CLI",
+                  "body": "CLI 与 HTTP 服务共享同一个 WAL 文件，服务运行中删库会让已打开连接写入孤儿页面文件，表现为下次启动报 SQLITE_CORRUPT。"
+                }
+              ]
+            },
+            {
+              "id": "sec-files",
+              "title": "启动涉及的文件",
+              "level": 3,
+              "blocks": [
+                {
+                  "type": "file_responsibility_list",
+                  "title": "从命令行到监听端口",
+                  "items": [
+                    { "path": "src/cli.js", "symbol": "main()", "role": "进程入口", "keyDetail": "解析环境变量、装配依赖、注册 SIGINT 优雅退出。" },
+                    { "path": "src/config.js", "symbol": "loadConfig", "role": "唯一 env 读取点", "keyDetail": "集中默认值与类型转换，非法值在启动期 fail-fast。" },
+                    { "path": "scripts/migrate.js", "symbol": "migrate", "role": "幂等建表", "keyDetail": "CREATE TABLE IF NOT EXISTS + version 列补迁逻辑。" }
+                  ]
+                }
+              ]
+            }
+          ],
+          "relatedFiles": [
+            { "path": "src/cli.js", "role": "进程入口" },
+            { "path": "src/config.js", "role": "配置装载" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch-deep",
+      "title": "深入解析",
+      "description": "两条核心链路的源码级拆解",
+      "order": 2,
+      "articles": [],
+      "subGroups": [
+        {
+          "id": "sg-runtime",
+          "title": "请求与存储运行时",
+          "defaultOpen": true,
+          "articles": [
+            {
+              "id": "lifecycle",
+              "slug": "lifecycle",
+              "chapterTitle": "深入解析",
+              "title": "一次更新请求的完整链路",
+              "readingMinutes": 4,
+              "viewsLabel": "链路追踪",
+              "scopeLabel": "适用: 后端与全栈",
+              "updatedAt": "2026-12-04",
+              "leadSummary": "从 PATCH 请求进来到 409 冲突返回，数据在四个函数之间换了三次形态。",
+              "prevArticleId": "setup",
+              "nextArticleId": "storage",
+              "sections": [
+                {
+                  "id": "sec-callflow",
+                  "title": "调用链步进",
+                  "level": 2,
+                  "blocks": [
+                    {
+                      "type": "call_flow",
+                      "title": "PATCH /notes/42 的一生",
+                      "trigger": "客户端携带 version=7 更新笔记正文",
+                      "steps": [
+                        {
+                          "stepNumber": 1,
+                          "title": "路由层 schema 校验",
+                          "filePath": "src/routes/notes.js",
+                          "functionName": "notesRouter.patch('/:id')",
+                          "inputSummary": "raw body {title, body, version}",
+                          "outputSummary": "DTO {id:42, patch, ifVersion:7}，非法字段已被剥离",
+                          "description": "zod strict 模式拒掉未知键，防止部分更新被误当成全量覆盖。"
+                        },
+                        {
+                          "stepNumber": 2,
+                          "title": "服务层乐观锁比对",
+                          "filePath": "src/services/NotesService.js",
+                          "functionName": "updateNote",
+                          "inputSummary": "DTO + 当前行 version=8",
+                          "outputSummary": "版本不匹配，抛出 ConflictError",
+                          "description": "先读后写在同一事务内完成，比对失败立即回滚，不留半更新行。"
+                        },
+                        {
+                          "stepNumber": 3,
+                          "title": "错误映射回 HTTP",
+                          "filePath": "src/routes/notes.js",
+                          "functionName": "toHttpError",
+                          "inputSummary": "ConflictError {currentVersion: 8}",
+                          "outputSummary": "HTTP 409 + body 携带服务端最新版本号",
+                          "description": "409 响应体里回带 currentVersion，客户端可以自动合并而不是盲目重试。"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "sec-middleware",
+                  "title": "请求日志中间件的顺序陷阱",
+                  "level": 2,
+                  "blocks": [
+                    {
+                      "type": "code_walkthrough",
+                      "title": "finish 事件而非 response 事件",
+                      "filePath": "src/middleware/accessLog.js",
+                      "language": "javascript",
+                      "startLine": 12,
+                      "summary": "用 res.on('finish') 记录耗时，确保流式响应也拿到完整时间戳。",
+                      "code": "module.exports = function accessLog(req, res, next) {\n  const startedAt = process.hrtime.bigint();\n  res.on('finish', () => {\n    const ms = Number(process.hrtime.bigint() - startedAt) / 1e6;\n    logger.info({\n      method: req.method,\n      path: req.originalUrl,\n      status: res.statusCode,\n      durationMs: Math.round(ms),\n    });\n  });\n  next();\n};",
+                      "annotations": [
+                        {
+                          "id": "ann-finish",
+                          "marker": "①",
+                          "lineStart": 13,
+                          "lineEnd": 15,
+                          "symbolName": "res.on('finish')",
+                          "title": "为什么监听 finish 而不是 close",
+                          "explanation": "close 在客户端提前断开时也会触发，此时 statusCode 还没写入，日志会漏掉真实状态；finish 只在响应完整写完后触发。"
+                        },
+                        {
+                          "id": "ann-next",
+                          "marker": "②",
+                          "lineStart": 23,
+                          "lineEnd": 23,
+                          "symbolName": "next()",
+                          "title": "next 必须在注册监听之后调用",
+                          "explanation": "如果把 next() 挪到函数第一行，同步完成的处理器会在监听器挂上之前就结束响应，日志静默丢失——这是本文件唯一的顺序契约。"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "relatedFiles": [
+                { "path": "src/routes/notes.js", "role": "HTTP 参数校验与错误码映射" },
+                { "path": "src/middleware/accessLog.js", "role": "请求日志中间件" }
+              ]
+            },
+            {
+              "id": "storage",
+              "slug": "storage",
+              "chapterTitle": "深入解析",
+              "title": "存储层的事务与迁移",
+              "readingMinutes": 4,
+              "viewsLabel": "源码拆解",
+              "scopeLabel": "适用: 数据层兴趣者",
+              "updatedAt": "2026-12-04",
+              "leadSummary": "better-sqlite3 的同步事务让并发控制代码短得可疑，但每个分支都有测试钉住。",
+              "prevArticleId": "lifecycle",
+              "sections": [
+                {
+                  "id": "sec-transaction",
+                  "title": "乐观锁更新的核心二十行",
+                  "level": 2,
+                  "blocks": [
+                    {
+                      "type": "code_walkthrough",
+                      "title": "updateNote 的事务体",
+                      "filePath": "src/services/NotesService.js",
+                      "language": "javascript",
+                      "startLine": 31,
+                      "summary": "db.transaction 回调内先 SELECT 比对 version 再 UPDATE，异常自动回滚。",
+                      "code": "const updateNote = db.transaction((id, patch, ifVersion) => {\n  const current = getByVersionStmt.get(id);\n  if (!current) throw new NotFoundError(id);\n  if (current.version !== ifVersion) {\n    throw new ConflictError(id, current.version);\n  }\n  const nextVersion = current.version + 1;\n  updateStmt.run(patch.title, patch.body, nextVersion, id);\n  return { ...current, ...patch, version: nextVersion };\n});",
+                      "annotations": [
+                        {
+                          "id": "ann-txn",
+                          "marker": "①",
+                          "lineStart": 31,
+                          "lineEnd": 31,
+                          "symbolName": "db.transaction",
+                          "title": "同步事务免锁",
+                          "explanation": "better-sqlite3 的 transaction 回调同步独占连接，读-改-写之间不可能插入其他请求，所以不需要额外行锁。"
+                        },
+                        {
+                          "id": "ann-conflict",
+                          "marker": "②",
+                          "lineStart": 34,
+                          "lineEnd": 36,
+                          "symbolName": "ConflictError",
+                          "title": "把最新版本号塞进异常",
+                          "explanation": "异常携带 currentVersion，路由层据此构造 409 body，客户端拿到即可本地三方合并，省一次 GET。"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "sec-map",
+                  "title": "数据层文件分工",
+                  "level": 3,
+                  "blocks": [
+                    {
+                      "type": "file_responsibility_list",
+                      "title": "SQL 只存在于这两个文件",
+                      "items": [
+                        { "path": "src/lib/storage.js", "symbol": "openStorage", "role": "连接与 PRAGMA", "keyDetail": "WAL、foreign_keys、busy_timeout 三个 PRAGMA 在此一次性设定。" },
+                        { "path": "src/services/NotesService.js", "symbol": "prepared statements", "role": "全部 DML", "keyDetail": "语句在模块顶层 prepare 复用，SQL 文本集中便于审计。" }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "relatedFiles": [
+                { "path": "src/lib/storage.js", "role": "SQLite 连接与 PRAGMA 设定" },
+                { "path": "src/services/NotesService.js", "role": "事务与全部 DML 语句所在" }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "fileTree": [
+    {
+      "id": "dir-src",
+      "name": "src",
+      "path": "src",
+      "kind": "directory",
+      "children": [
+        {
+          "id": "file-app",
+          "name": "app.js",
+          "path": "src/app.js",
+          "kind": "file",
+          "role": "createApp 装配工厂",
+          "language": "javascript",
+          "linesOfCode": 46,
+          "exportedSymbols": ["createApp"],
+          "dependencies": ["routes/notes", "middleware/accessLog", "services/NotesService"],
+          "summary": "把路由、中间件、服务实例组装成可测试的 Express app，不监听端口。",
+          "linkedArticleId": "overview"
+        },
+        {
+          "id": "dir-services",
+          "name": "services",
+          "path": "src/services",
+          "kind": "directory",
+          "children": [
+            {
+              "id": "file-notes-service",
+              "name": "NotesService.js",
+              "path": "src/services/NotesService.js",
+              "kind": "file",
+              "role": "业务规则与事务边界",
+              "language": "javascript",
+              "linesOfCode": 88,
+              "exportedSymbols": ["NotesService", "ConflictError"],
+              "dependencies": ["lib/storage"],
+              "summary": "乐观锁更新、版本比对与异常定义都集中在这里。",
+              "snippet": "const updateNote = db.transaction((id, patch, ifVersion) => {\n  const current = getByVersionStmt.get(id);\n  if (!current) throw new NotFoundError(id);",
+              "linkedArticleId": "storage"
+            }
+          ]
+        },
+        {
+          "id": "file-storage",
+          "name": "storage.js",
+          "path": "src/lib/storage.js",
+          "kind": "file",
+          "role": "SQLite 连接生命周期",
+          "language": "javascript",
+          "linesOfCode": 37,
+          "exportedSymbols": ["openStorage", "closeStorage"],
+          "dependencies": ["better-sqlite3"],
+          "linkedArticleId": "storage"
+        },
+        {
+          "id": "file-cli",
+          "name": "cli.js",
+          "path": "src/cli.js",
+          "kind": "file",
+          "role": "进程入口",
+          "language": "javascript",
+          "linesOfCode": 32,
+          "exportedSymbols": ["main"],
+          "dependencies": ["app", "config"],
+          "linkedArticleId": "setup"
+        },
+        {
+          "id": "file-config",
+          "name": "config.js",
+          "path": "src/config.js",
+          "kind": "file",
+          "role": "唯一环境变量读取点",
+          "language": "javascript",
+          "linesOfCode": 24,
+          "exportedSymbols": ["loadConfig"],
+          "linkedArticleId": "setup"
+        },
+        {
+          "id": "dir-routes",
+          "name": "routes",
+          "path": "src/routes",
+          "kind": "directory",
+          "children": [
+            {
+              "id": "file-routes-notes",
+              "name": "notes.js",
+              "path": "src/routes/notes.js",
+              "kind": "file",
+              "role": "REST 路由与错误码映射",
+              "language": "javascript",
+              "linesOfCode": 76,
+              "exportedSymbols": ["notesRouter", "toHttpError"],
+              "dependencies": ["services/NotesService"],
+              "linkedArticleId": "lifecycle"
+            }
+          ]
+        },
+        {
+          "id": "dir-middleware",
+          "name": "middleware",
+          "path": "src/middleware",
+          "kind": "directory",
+          "children": [
+            {
+              "id": "file-access-log",
+              "name": "accessLog.js",
+              "path": "src/middleware/accessLog.js",
+              "kind": "file",
+              "role": "请求耗时日志",
+              "language": "javascript",
+              "linesOfCode": 24,
+              "exportedSymbols": ["accessLog"],
+              "linkedArticleId": "lifecycle"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dir-scripts",
+      "name": "scripts",
+      "path": "scripts",
+      "kind": "directory",
+      "children": [
+        {
+          "id": "file-migrate",
+          "name": "migrate.js",
+          "path": "scripts/migrate.js",
+          "kind": "file",
+          "role": "幂等建表迁移",
+          "language": "javascript",
+          "linesOfCode": 41,
+          "exportedSymbols": ["migrate"],
+          "dependencies": ["lib/storage"],
+          "linkedArticleId": "setup"
+        }
+      ]
+    }
+  ],
+  "glossary": [
+    {
+      "term": "乐观锁 version",
+      "category": "并发控制",
+      "definition": "notes 表自带的整数列，每次成功更新 +1；客户端必须回传所读版本，不匹配即 409。",
+      "sourceFile": "src/services/NotesService.js"
+    },
+    {
+      "term": "ConflictError.currentVersion",
+      "category": "错误协议",
+      "definition": "409 响应体中携带的服务端最新版本号，供客户端做三方合并而非盲目重试。",
+      "sourceFile": "src/routes/notes.js"
+    }
+  ],
+  "entryGuide": {
+    "prerequisites": ["Node.js 20+", "npm 10+"],
+    "setupSteps": [
+      { "title": "安装依赖并启动（自动先跑迁移）", "command": "npm install && npm run dev", "note": "默认端口 3047，库文件落在 data/notes.db。" },
+      { "title": "烟囱测试", "command": "curl -s localhost:3047/notes | jq .", "note": "返回空数组即服务就绪。" }
+    ]
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "schemaVersion": "1.0.0",
+  "films": [
+    {
+      "chapterId": "ch01",
+      "videoBook": "agent-01-baseloop",
+      "chapterDir": "ch01",
+      "source": "existing",
+      "srcSite": "D:/myProject/github/hoppinai-agent/papermorph/site",
+      "lang": "zh",
+      "status": "embedded",
+      "exportMp4": false,
+      "beats": [
+        {
+          "id": "open",
+          "title": "片头",
+          "pre": 5.5,
+          "dur": 21.508
+        },
+        {
+          "id": "loop",
+          "title": "循环",
+          "pre": 0.8,
+          "dur": 33.008
+        },
+        {
+          "id": "deep",
+          "title": "深入",
+          "pre": 1.0,
+          "dur": 30.52
+        },
+        {
+          "id": "run",
+          "title": "真实运行",
+          "pre": 1.0,
+          "dur": 40.168
+        },
+        {
+          "id": "code",
+          "title": "循环本身",
+          "pre": 1.0,
+          "dur": 36.976
+        },
+        {
+          "id": "echo",
+          "title": "回响",
+          "pre": 1.0,
+          "dur": 27.064
+        },
+        {
+          "id": "end",
+          "title": "尾声",
+          "pre": 0.8,
+          "dur": 9.416
+        }
+      ],
+      "durationsExact": false,
+      "sha256": "e96b60e9b57b456cd2d7e18ce49e470f95203739b4458333e14cafd585bdedb3",
+      "engineDrift": {
+        "path": "lib/engine.js",
+        "sourceSha256": "c4bc10463f17dda14469e7b80d59a03f4ee18d9f40715c75549a65ddb7c593a0",
+        "skillSha256": "cacbdb9967c1f18e8db9727e453bcc9ddacf21d8c9cbfa3bd941cd6a8096b589",
+        "identical": false,
+        "changedLines": 1,
+        "note": "site/lib/engine.js 按字节原样搬运；与 skill/engine 的差异只记录，不修。"
+      },
+      "embeddedAt": "2026-12-08T22:14:32+08:00",
+      "beatsParsedBy": "static",
+      "checks": null
+    }
+  ],
+  "app": {
+    "dir": "app",
+    "port": 3000,
+    "depsInstalled": false,
+    "build": {
+      "status": "not-built"
+    }
+  },
+  "upstream": {
+    "skill": "hoppinzq-tutorial",
+    "engine": "engine/engine.js",
+    "engineSha256": "cacbdb9967c1f18e8db9727e453bcc9ddacf21d8c9cbfa3bd941cd6a8096b589",
+    "site": "D:/myProject/github/hoppinai-agent/papermorph/site"
+  },
+  "trackSite": "D:/myProject/github/hoppinai-agent/papermorph/site",
+  "id": "agent-01-baseloop",
+  "mode": "both",
+  "repo": {
+    "path": "D:/myProject/github/hoppinai-agent/hoppinzq-module-agent-01-baseloop",
+    "head": "665cc8821e994a36cf0353fc8a3188af3e1419ab"
+  },
+  "exportMp4Default": false
+}

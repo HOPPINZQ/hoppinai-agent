@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "tier": "picture",
+  "book": { "title": "系列标题", "slug": "jokes", "language": "en", "readers": "家庭，所有年龄段", "pilot": "ch01" },
+  "words": [
+    "使用者对故事与外观的原话，逐字保留。",
+    "ch01 反馈：后来改变了标准的原话，注明来自哪一集。"
+  ],
+  "look": "使用者选定的样子：例如纸偶站在撕纸拼贴画成的布景前，暖光",
+  "voice": {
+    "engine": "edge",
+    "narrator": { "voice": "en-US-AndrewNeural", "rate": "-4%" },
+    "cast": { "Bo": { "voice": "en-US-AnaNeural", "rate": "+0%" }, "Clerk": { "voice": "ja-JP-NanamiNeural", "rate": "+0%", "subtitles": "en" } }
+  },
+  "illustration": {
+    "sets": "布景由图像模型绘制，纸偶和一切会动的东西用代码画",
+    "budget": "每集图片花费低于 $1",
+    "cast": [{ "name": "Bo", "look": "圆脸，校服", "file": "site/jokes/lib/cast.js" }]
+  },
+  "engine": { "source": "DozenTwelve/Papermorph", "ref": "engine-v2.16" },
+  "models": { "script": "opus", "kit": "opus", "scenes": "sonnet", "sound": "haiku", "director": "opus", "reviewers": "sonnet" },
+  "approved": [{ "chapter": "ch01", "why": "笑点之前先铺垫；给说话者特写" }]
+}

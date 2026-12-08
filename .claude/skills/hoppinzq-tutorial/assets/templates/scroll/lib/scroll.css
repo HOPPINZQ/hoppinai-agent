@@ -1,0 +1,80 @@
+/* 滚动页：一块固定的 canvas 与从它旁边滚过的文字。手机优先：画面占住屏幕顶部，文字在下方条带里流动；
+   每一步的卡片在该步播放时吸在条带顶部，下一步到来时向上滑到画面下面，所以卡片永远不会盖住图片。
+   从 820px 宽起：文字栏在左，画面固定在右。--trig 是一步从哪里开始（距视口顶部的高度比例），
+   也是卡片吸附到的那条线；scroll.js 读取它，锚点（#step-2）会把步骤顶部落到那里。
+   书在自己的 <style> 里设置颜色与字体（:root { --accent: … }）；scroll.js 用同一套值绘制。
+   默认是动物岛风：暖羊皮纸的纸、土棕的墨、薄荷青的强调。薄荷在浅纸上读不成正文，所以强调文字走 --accent-ink
+   （土棕），薄荷只做进度条、引线、标记与下划线；两者的对比度都保持在正文可读的范围。
+   --grain-img：盖在纸感场景上的纸纹（url(../img/paper.webp)），默认没有。 */
+@import url("fonts.css");
+:root {
+  --paper: #f8f8f0; --ink: #794f27; --soft: #725d42; --accent: #19c8b9; --accent-ink: #794f27; --night: #725d42;
+  --font-key: Nunito, 'Noto Sans SC', "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Oswald", "Arial Narrow", "Segoe UI", "SF Arabic", "Geeza Pro", "Noto Sans Arabic", sans-serif;
+  --font-text: "EB Garamond", 'Noto Sans SC', "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Georgia, "Noto Naskh Arabic", "Traditional Arabic", "Times New Roman", serif;   /* 拉丁文保留书卷的衬线；中文回落到黑体，不让它掉进随机宋体 */
+  --grain-img: none; --graphic-h: 60svh; --trig: .62;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { background: var(--paper); }
+html, body { overflow-x: clip; }
+a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 500 19px/1.5 var(--font-text); }
+a { color: inherit; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: .15em; }
+b { font-weight: 600; }
+.accent { color: var(--accent-ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 3px; text-underline-offset: .18em; }
+
+.progress { position: fixed; inset: 0 0 auto; height: 4px; z-index: 5; pointer-events: none; }
+.progress i { display: block; height: 100%; background: var(--accent); border-radius: 0 999px 999px 0; transform-origin: 0 0; transform: scaleX(0); }
+[dir="rtl"] .progress i { transform-origin: 100% 0; border-radius: 999px 0 0 999px; }   /* 从右侧开始填充，与页面阅读方向一致 */
+
+/* 回到书架的路：故事上方一条安静的文字，脱离文档流 */
+.shelf { position: absolute; top: 12px; inset-inline-start: max(16px, env(safe-area-inset-left)); font-size: 17px; }
+.shelf a { display: inline-block; padding: 10px 0; color: var(--soft); text-decoration: none; }
+.shelf a:hover { color: var(--ink); }
+.hero { min-height: 92svh; padding: 18svh 16px 8svh; max-width: 40rem; margin: 0 auto; display: flex; flex-direction: column; justify-content: center; }
+.kicker { font: 600 17px/1.2 var(--font-key); color: var(--accent-ink); margin: -8px 0 20px; letter-spacing: .02em; }
+h1 { font: 700 clamp(48px, 13vw, 112px)/.95 var(--font-key); text-transform: uppercase; letter-spacing: .02em; margin: 0 0 20px; }
+.dek { font-size: 23px; line-height: 1.35; margin: 0 0 16px; }
+.more { color: var(--soft); font-size: 17px; margin: 0; }
+.cue { font: 700 28px var(--font-key); color: var(--accent-ink); margin: 6svh 0 0; }
+
+.scrolly { position: relative; }
+.graphic { position: sticky; top: 0; height: var(--graphic-h); margin: 0; z-index: 2; background: var(--night); }
+.graphic::after { /* 条带的顶部边缘：文字滑到一条柔和的界线下面，而不是硬切 */
+  content: ""; position: absolute; inset: auto 0 -14px; height: 14px; background: linear-gradient(var(--paper), transparent); }
+.graphic canvas { display: block; width: 100%; height: 100%; }
+/* 盖在 canvas 上的暗角（以及 --grain-img）；scroll.js 按屏幕上纸感内容的多少设置它的不透明度（paperTop） */
+.graphic .grain { position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: radial-gradient(closest-corner at 50% 50%, rgba(26, 18, 8, 0) 50%, rgba(26, 18, 8, .4) 100%); mix-blend-mode: multiply; }
+.graphic .grain::before { content: ""; position: absolute; inset: 0; background: var(--grain-img) center / 100% 100%; opacity: .4; }
+.steps { position: relative; z-index: 1; padding: 2svh 0 50svh; }
+.step { min-height: 100svh; max-width: 34rem; margin: 0 auto; scroll-margin-top: calc(var(--trig) * 100svh); }
+.card { position: sticky; top: calc(var(--trig) * 100svh); padding: 4px 20px 0; }
+.step p { margin: 0 0 .7em; }
+.step blockquote { margin: 0 0 .7em; padding-inline-start: 14px; border-inline-start: 3px solid var(--accent); font-style: italic; }
+.step .src { font-size: 15px; color: var(--soft); }
+
+.credits { max-width: 40rem; margin: 0 auto; padding: 12svh 16px 20svh; font-size: 16px; color: var(--soft); }
+.credits h2 { font: 700 15px/1.2 var(--font-key); letter-spacing: .04em; text-transform: uppercase; color: var(--ink); }
+.credits li { margin-bottom: .4em; }
+.credits code { font-size: .9em; }
+
+@media (max-width: 819px) and (max-height: 720px) {   /* 矮手机：画面与字号都小一些，好让卡片放进条带 */
+  :root { --graphic-h: 52svh; --trig: .54; }
+  body { font-size: 17px; }
+}
+@media (min-width: 820px) {
+  :root { --trig: .3; }
+  .scrolly { display: grid; grid-template-columns: minmax(320px, 36fr) 64fr; }
+  .graphic { grid-column: 2; grid-row: 1; height: 100vh; }
+  .graphic::after { display: none; }
+  .steps { grid-column: 1; grid-row: 1; padding: 30vh 0 60vh; }
+  .step { min-height: 110vh; padding: 0 max(28px, 3vw); scroll-margin-top: calc(var(--trig) * 100vh); }
+  .card { top: calc(var(--trig) * 100vh); padding: 0; }
+  body { font-size: 21px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+/* 右起页面（<html lang="ar" dir="rtl">）通过上面的逻辑属性镜像；从 820px 起文字栏在右、画面在左。
+   阿拉伯字母连写且没有斜体：不加字距，也不倾斜。 */
+[dir="rtl"] :is(h1, .credits h2) { letter-spacing: 0; }
+[dir="rtl"] .step blockquote { font-style: normal; }

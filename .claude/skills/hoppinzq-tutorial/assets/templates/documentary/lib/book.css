@@ -1,0 +1,26 @@
+/* 影片的调色板（默认：动物岛风——暖羊皮纸的舞台、土棕的墨、薄荷青的强调色）。
+   --board 是舞台底色，--chalk 是压在上面的墨，--dim 是字幕与次要字；--accent、--paper、--paper-ink、--stamp
+   由 film.js 读取。每本书可以把这里整套换掉（style.json 的 look.palette 是这本书自己的锚点），但一整套要一起换：
+   check.py 会量 --chalk 压在 --board / --page 上的对比度（这一套约 6.4:1，不是只改一半色板就能过的）。
+   薄荷青只做填充与装饰：它在羊皮纸上的对比度不足以当正文，正文一律用土棕（--chalk / --dim）；薄荷底上的字
+   用 --on-quiz 的土棕，只在按钮这种大号粗体上成立（约 3.4:1，WCAG 大字号门槛）。 */
+@import url("fonts.css");
+:root {
+  color-scheme: light;
+  --ui: Nunito, 'Noto Sans SC', "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  /* 暖沙底 + 土棕字 + 薄荷强调；播放器外壳（字幕条/进度轨/卡片/帮助框/填空格）全部读这套令牌，
+     改色只改这一处。--paper / --paper-ink / --stamp 由 film.js 的画面卡片读取，和外壳保持同族。 */
+  --page: #f9f4e6; --board: #f6eed8; --panel: #fffaea; --edge: #c9b994;
+  --chalk: #794f27; --dim: #725d42; --faint: #8a7b66;
+  --task: #11a89b; --quiz: #19c8b9; --good: #5a9e1e; --bad: #c94444;
+  --vignette: rgba(121, 79, 39, .12);
+  --rule: #dccfb6; --track: #dccfb6; --track-ask: #e6f9f6;
+  --bar-edge: #dccfb6; --hover: #e6f9f6; --veil: #f1e7d2;
+  --accent: #19c8b9; --paper: #fffaea; --paper-ink: #794f27; --stamp: #c94444;
+  /* 播放器外壳补充的令牌（engine.css 有同样的默认回退）：--accent-ink 是强调色的文字版（羊皮纸上用土棕），
+     --on-quiz 是薄荷填充上的字（土棕填充上的字取 --board），--focus-ring 是焦点环，--btn-shadow 是主按钮的 3D 底。 */
+  --accent-ink: #794f27; --on-quiz: #794f27;
+  --focus-ring: #725d42; --btn-shadow: #bdaea0;
+  --primary-hover: #3dd4c6; --primary-active: #11a89b;
+  --ease: cubic-bezier(.4, 0, .2, 1);
+}

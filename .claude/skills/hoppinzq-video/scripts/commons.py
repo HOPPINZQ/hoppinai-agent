@@ -179,11 +179,9 @@ def credits(page, logs):
             items.append("    <li>" + ", ".join([link(title, r.get("source", "")), *map(esc, who), link(lic, r.get("licence url", ""))]) + "</li>")
         out.append(f"  <h3>{esc(head or ('音乐' if audio else '图片'))}</h3>\n  <ul>\n" + "\n".join(items) + "\n  </ul>")
     s = open(page, encoding="utf-8").read()
-    if START not in s:   # the first run: the section, empty, and its style
-        if "</main>" not in s or "</style>" not in s:
-            sys.exit(f"credits：{page} 既没有致谢一节，也没有可用来插入的 </main> 与 </style>")
-        s = s.replace("</style>", CREDITS_CSS + "</style>", 1).replace("</main>", "</main>\n" + CREDITS.rstrip("\n"), 1)
-        print(f"credits：已在 {page} 加上这一节；第一段说明请手写")
+    if START not in s:   # 该页已不再使用致谢区块：跳过，历史脚本调用也不报错
+        print(f"credits：{page} 不再使用致谢区块，跳过")
+        return
     a = s.index(START); a = s.index("-->", a) + 3; b = s.index(END, a)
     s = s[:a] + "\n" + "".join(x + "\n" for x in out) + "  " + s[b:]
     open(page, "w", encoding="utf-8").write(s)

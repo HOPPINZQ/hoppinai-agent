@@ -65,7 +65,7 @@
 `python3 SKILL/scripts/new_book.py picture <book>` 建出它（[core/publish.md](../core/publish.md)）：系列页、套件、带示例 `scene1.js` 的 `ch01/`、`books/<book>/art/` 里的 `sets.js`（加 `--painted` 时，为画出来的外观还生成 `painted.json`，即 [painting.md](painting.md) 的清单），以及一个空的 `img/puppets/baked.js`，在 `bake_puppets.py` 跑过之前顶替。然后按这个顺序做声音和图片，预览服务器在 8765：
 
 ```sh
-SKILL=/path/to/papermorph   # this skill's folder (new_book.py prints its next commands with the path filled in)
+SKILL=/path/to/hoppinzq-video   # this skill's folder (new_book.py prints its next commands with the path filled in)
 BOOK=jokes; A="site/$BOOK/ch01/audio/en"; N="content/$BOOK/ch01/narration.en.json"
 uv run --with edge-tts python "$SKILL/scripts/tts.py" "$N" "$A"
 python3 "$SKILL/scripts/level.py" "$A"/*.mp3

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""把 hoppinzq-video 的引擎复制进各本书，或检查各本里的副本是否一致。
+"""把引擎复制进各本书，或检查各本里的副本是否一致。
 
     python3 engine.py site/history                 # 一本书
     python3 engine.py site                         # site/ 下每一本（凡有 lib/engine.js 的目录）

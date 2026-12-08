@@ -1,0 +1,8 @@
+{
+  "engine": "edge",
+  "voice": "en-GB-RyanNeural",
+  "rate": "-4%",
+  "beats": {
+    "open": "[[first]]第一句话，按念到的速度逐字打出来。"
+  }
+}

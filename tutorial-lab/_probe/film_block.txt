@@ -1,0 +1,46 @@
+{
+  "type": "film_embed",
+  "title": "一个工具，一个循环",
+  "src": "films/agent-01-baseloop/ch01/index.html",
+  "beats": [
+    {
+      "id": "open",
+      "title": "片头",
+      "at": 5.5
+    },
+    {
+      "id": "loop",
+      "title": "循环",
+      "at": 0.8
+    },
+    {
+      "id": "deep",
+      "title": "深入",
+      "at": 1.0
+    },
+    {
+      "id": "run",
+      "title": "真实运行",
+      "at": 1.0
+    },
+    {
+      "id": "code",
+      "title": "循环本身",
+      "at": 1.0
+    },
+    {
+      "id": "echo",
+      "title": "回响",
+      "at": 1.0
+    },
+    {
+      "id": "end",
+      "title": "尾声",
+      "at": 0.8
+    }
+  ],
+  "caption": "把模块 01 的真实会话演成七幕：一次工具调用循环、一次真实运行，以及二十五个模块共用的内核。",
+  "poster": "films/agent-01-baseloop/img/cover.webp",
+  "durationSeconds": 203.84,
+  "credit": "旁白与画面由 hoppinzq-video 生成；配音 Edge TTS zh-CN-YunxiNeural；底乐 J. S. Bach, Cello Suite No. 1 Prelude (BWV 1007), performed by Fopseh, CC0, Wikimedia Commons。"
+}

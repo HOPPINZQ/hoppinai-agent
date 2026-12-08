@@ -53,9 +53,8 @@
   .episodes .seen { margin-top: 6px; font-size: 15px; }
   @media (prefers-reduced-motion: reduce) { .episodes a, .watch { transition: none; } .episodes a:hover, .episodes a:focus-visible, .episodes a:active, .watch:active { transform: none; } }
   @media (max-width: 760px) { .hero { grid-template-columns: minmax(0, 1fr); padding-top: 28px; gap: 24px; } .episodes a { grid-template-columns: minmax(0, 1fr); } .episodes div { padding: 12px 16px 16px; } }
-  .credits { max-width: 1180px; margin: 0 auto; padding: 8px 24px 70px; color: var(--soft); font-size: 15px; line-height: 1.6; }
-  .credits h3 { margin: 18px 0 6px; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; color: var(--ink); }
-  .credits ul { margin: 0; padding-left: 18px; columns: 2 340px; }
+
+
 </style>
 </head>
 <body>
@@ -78,17 +77,6 @@
     <ol class="episodes" id="episodes"></ol>
   </section>
 </main>
-<section class="credits" id="credits">
-  <h2>Sources and credits</h2>
-  <!-- by hand: what the narration's facts were checked against (films.md, Checking the facts), the voice, made pictures -->
-  <p>旁白与画面依据 <code>hoppinzq-module-agent-01-baseloop</code> 的源码与 README；第三幕是 2026-12-06 用 DeepSeek <code>deepseek-v4-flash</code> 实际运行 Agent01 的会话记录（输入「看看当前目录下有哪些文件」，两次工具调用）。配音：Edge TTS 云希（zh-CN-YunxiNeural）。字体：Oswald、EB Garamond（SIL Open Font License，<code>lib/fonts/</code>）；中文用系统黑体/宋体/楷体。</p>
-  <!-- credits lists: commons.py credits writes from here to the end mark from SOURCES.tsv; rerun it, do not edit -->
-  <h3>Music</h3>
-  <ul>
-    <li><a href="https://commons.wikimedia.org/wiki/File:Bach_Cello_Suite_1_Prelude_(BWV_1007)_Played_by_Chris.ogg">Bach Cello Suite 1 Prelude (BWV 1007) Played by Chris</a>, Fopseh, Own work, <a href="http://creativecommons.org/publicdomain/zero/1.0/deed.en">CC0</a></li>
-  </ul>
-  <!-- /credits lists -->
-</section>
 <script>
 'use strict';
 // One entry per finished episode, in order: its folder (whose number is the episode's: ch03 is "Episode 3", so a list

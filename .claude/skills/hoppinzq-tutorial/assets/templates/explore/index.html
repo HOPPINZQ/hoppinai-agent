@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>意大利的诞生：1859–1861</title>
+<meta name="description" content="一张意大利地图，1859 到 1861：七个邦国变成一个王国，加里波第与加富尔在上面奔走。">
+<link rel="stylesheet" href="lib/page.css">
+</head>
+<body>
+<!-- 一张可探索的地图（hoppinzq-video 的 explore 套件）：lib/explore.js 用下面的数据文件播放它；本页只放
+     控件与由它按 id 填充的卡片。这里的文字属于书：随 <html lang> 一起翻译。 -->
+<main id="stage">
+  <svg id="map" role="group" tabindex="-1" aria-label="意大利地图"></svg>
+  <div id="paper"></div>
+
+  <svg id="north" viewBox="-22 -26 44 52" role="img" aria-label="北" hidden><path d="M0,-12 L5,10 L0,6 L-5,10Z"/><text>N</text></svg>
+
+  <div id="brand">
+    <p id="title">意大利的诞生 <span>1859–1861</span></p>
+  </div>
+  <header id="top">
+    <div id="yearbar">
+      <button id="prev" class="step" aria-label="上一年" title="上一年（←）">‹</button>
+      <h1 id="year" aria-live="polite">1859</h1>
+      <button id="next" class="step" aria-label="下一年" title="下一年（→）">›</button>
+    </div>
+    <p id="mapstate"></p>
+    <button id="replay" class="link" hidden>▶ 重播 <span>1859</span></button>
+  </header>
+  <p id="hint">点击一个人物或一个带环的城市，听它的那一年。→ 进入下一年。</p>
+  <div id="corner">
+    <button id="music" class="link" aria-pressed="true" title="音乐开或关">♪<span class="wide"> 音乐</span></button>
+    <button id="credits-open" class="link">来源<span class="wide">与致谢</span></button>
+  </div>
+
+  <nav id="people" aria-label="人物"></nav>
+
+  <section id="event" class="card" aria-live="polite" hidden>
+    <h2></h2>
+    <figure><img alt=""><figcaption></figcaption></figure>
+    <p class="text"></p>
+  </section>
+  <p id="move" aria-live="polite" hidden><b></b> <span></span></p>
+  <div id="filmbar" hidden><button id="skip">跳到<span class="wide">人物</span> ▸▸</button></div>
+  <audio id="voice" preload="none"></audio>
+  <audio id="bgm" preload="none"></audio>
+
+  <section id="intro" class="card" role="dialog" aria-modal="true" aria-labelledby="intro-h">
+    <h2 id="intro-h"></h2>
+    <p class="sub"></p>
+    <p class="text"></p>
+    <div class="row"><button class="go" id="begin" disabled>▶ 从 1859 年开始</button></div>
+  </section>
+
+  <section id="person" class="card" role="dialog" aria-modal="true" aria-labelledby="person-h" hidden>
+    <button class="close" aria-label="关闭">×</button>
+    <div class="head">
+      <img alt="">
+      <div>
+        <h2 id="person-h"></h2>
+        <p class="where"></p>
+      </div>
+    </div>
+    <p class="text"></p>
+    <div class="row"><button class="play" hidden>▶ 倾听</button></div>
+  </section>
+
+  <section id="place" class="card" role="dialog" aria-modal="true" aria-labelledby="place-h" hidden>
+    <button class="close" aria-label="关闭">×</button>
+    <h2 id="place-h"></h2>
+    <p class="where"></p>
+    <figure hidden><img alt=""></figure>
+    <p class="text"></p>
+    <div class="row"><button class="play" hidden>▶ 倾听</button></div>
+  </section>
+
+  <section id="credits" class="card" role="dialog" aria-modal="true" aria-labelledby="credits-h" hidden>
+    <button class="close" aria-label="关闭">×</button>
+    <h2 id="credits-h">来源与致谢</h2>
+    <p><b>地图：</b>今天的省份与海岸线来自 <a href="https://www.naturalearthdata.com/">Natural Earth</a>
+      （公有领域）；1859–1861 的逐年边界沿最接近的现代省份绘制，因此是近似的。</p>
+    <p><b>故事：</b>用我们自己的话写成。<b>配音：</b>Microsoft Edge 文本转语音。</p>
+  </section>
+</main>
+
+<script src="audio/en/timings.js"></script>
+<script src="lib/topo.js"></script>
+<script src="lib/states.js"></script>
+<script src="lib/story.js"></script>
+<script src="lib/events.js"></script>
+<script src="lib/sprite.js"></script>
+<script src="lib/explore.js"></script>
+</body>
+</html>

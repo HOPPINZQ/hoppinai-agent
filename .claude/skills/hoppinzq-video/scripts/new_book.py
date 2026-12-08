@@ -181,8 +181,6 @@ def start(a, root, ch, site, work, content):
             (site / ch / 'audio' / 'sfx').mkdir(parents=True, exist_ok=True)
         else:
             copy(PB / 'series.html', site / 'index.html')   # a single film is a series of one
-            if subprocess.run([sys.executable, str(HERE / 'commons.py'), 'credits', str(site / 'index.html')], stdout=subprocess.DEVNULL).returncode:
-                sys.exit('commons.py credits 没能在系列页里加上致谢一节')
         copy(kit / 'chapter.html', site / ch / 'index.html')
         fresh_narration = keep_or_copy(kit / 'narration.en.json', narration)
         (site / 'img' / 'art.js').write_text('window.ART = {};\n')   # prep.py fills it
@@ -237,9 +235,6 @@ def start(a, root, ch, site, work, content):
         print(f'  uv run --with pillow python3 {S}/geo.py {q(site / "img")} --globe {q(site / "lib")}   # only if a beat uses the globe')
         print('  然后把章节页里地图那几行的注释去掉')
     print(f'  python3 {S}/serve.py 8765 site   # 然后打开 http://localhost:8765/{a.book}/{ch}/（端口被占就换一个）')
-    if a.kind == 'documentary':
-        print(f'  每次下载之后刷新系列页的致谢：python3 {S}/commons.py credits {q(site / "index.html")} '
-              f'{q(work / "art" / "found" / "SOURCES.tsv")} {q(work / "music" / "SOURCES.tsv")}')
     if a.kind in ('picture', 'documentary'):   # the series page's header picture: no step makes it on its own
         print(f'  之后再做系列页的 img/cover.webp（它存在之前 <img> 是注释着的）：uv run --with playwright --with pillow '
               f'python {S}/shot.py {ch} --out {q(work / "review" / "stills")} 幕:秒 --webp 1400 --name cover '
@@ -336,7 +331,7 @@ def selftest():
     narration file was once replaced by the kit's sample). The engine step is stubbed: this checks the copying only."""
     import tempfile, types
     real_run = subprocess.run
-    # the engine step stubbed; commons.py credits (a documentary's credits section) runs for real
+    # the engine step stubbed
     subprocess.run = lambda *a, **k: real_run(*a, **k) if str(a[0][1]).endswith('commons.py') else types.SimpleNamespace(returncode=0)
     try:
         with tempfile.TemporaryDirectory() as tmp:
@@ -365,12 +360,12 @@ def selftest():
             assert 'number: 2,' in page and "next: '../ch02/'" not in page, 'ch02 kept the template\'s number or next'
             assert '"slug": "b-two"' in (root / 'books' / 'b-two' / 'style.json').read_text(encoding='utf-8'), '套件的 slug 没被换掉'
             series = (root / 'site' / 'b-documentary' / 'index.html').read_text(encoding='utf-8')
-            assert '<section class="credits"' in series and '<!-- /credits lists -->' in series, 'the documentary\'s series page has no credits section'
+            assert 'Sources and credits' not in series, 'the documentary\'s series page still carries a credits section'
             sh = (root / 'tools' / 'b-picture' / 'audio.sh').read_text(encoding='utf-8')
             assert f'SKILL={shlex.quote(str(HERE.parent))}' in sh and 'narration.ja.json' in sh and 'audio/ja"' in sh, sh
     finally:
         subprocess.run = real_run
-    print('new_book 自检通过：各档都会保留已存在的旁白文件与 style.json；非法 slug 被拦；--chapter N；audio.sh；纪录片系列页的致谢一节')
+    print('new_book 自检通过：各档都会保留已存在的旁白文件与 style.json；非法 slug 被拦；--chapter N；audio.sh；纪录片系列页不再注入致谢')
 
 
 if __name__ == '__main__':

@@ -1,0 +1,25 @@
+/* This book's own settings, imported by engine.css. The engine files next to this one are the same in every book
+   and are replaced when the engine is updated; this file is not.
+   The palette below is the animal-island default that engine.css already ships (warm parchment ground, earth-brown
+   ink, mint-teal accent, 12/18/24px radii and 50px pills on the controls). The shell follows it without extra tokens:
+   captions are bordered warm panels, the progress rail fills mint, question cards get a soft warm shadow, and every
+   hover/press uses cubic-bezier(.4, 0, .2, 1). Uncomment it to pin a book to it, or edit it as a whole — check.py
+   measures --chalk on --board and --page (about 6.4:1 here), so changing only half the set is what it names. Mint is
+   a fill, never body text: --accent-ink / --on-quiz keep the words brown.
+   Settings (uncomment to use):
+:root {
+  --math-font: "Avenir Next", Arial, sans-serif;   face for numbers and formulas (default: a serif, see engine.js)
+  --progress-key: "progress";                      localStorage key shared with the cover (default: one per book folder)
+  --caption-chars: 60;                             longest caption piece, in characters (default 42; core/engine.md)
+  --page: #f8f8f0; --board: #f7f3df; --panel: #fffbe7; --edge: #c4b89e;   the island default, spelled out: the stage,
+  --chalk: #794f27; --dim: #725d42; --faint: #8a7b66;                      cards, bar and COL follow (#rrggbb for
+  --task: #11a89b; --quiz: #19c8b9; --good: #5a9e1e; --bad: #c94444;        the ink and board colours COL reads)
+  --on-quiz: #794f27; --accent-ink: #794f27;                                text on the mint fill, the accent as text,
+  --focus-ring: #725d42; --btn-shadow: #bdaea0;                             and the accent as text
+  --primary-hover: #3dd4c6; --primary-active: #11a89b;                      the primary button's hover and press
+  --vignette: rgba(121, 79, 39, .12); color-scheme: light;                  the stage's faint warm vignette
+  --rule: #d4c9b4; --track: #d4c9b4; --track-ask: #e6f9f6;                  and the shades between them
+  --bar-edge: #d4c9b4; --hover: #e6f9f6; --veil: #f0e8d8;
+}
+   Style overrides go here too. They come before the engine's rules, so make each selector more specific than the
+   engine's, e.g. ':root .card.band' for '.card.band', ':root .caption { bottom: 300px; }' to move the captions. */

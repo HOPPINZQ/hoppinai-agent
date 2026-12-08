@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""把做好的 hoppinzq-video 网页书（site/<book>/）打包成给 LMS 用的 SCORM 1.2 或 2004 zip。
+"""把做好的网页书（site/<book>/）打包成给 LMS 用的 SCORM 1.2 或 2004 zip。
 
     python3 scorm.py site/<book>                          # SCORM 2004 4th edition，只上报完成 -> dist/
     python3 scorm.py site/<book> --version 1.2            # SCORM 1.2，给较老的 LMS

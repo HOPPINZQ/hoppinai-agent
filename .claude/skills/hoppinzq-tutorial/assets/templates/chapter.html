@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>章标题</title>
+<link rel="stylesheet" href="../lib/engine.css">
+<link rel="expect" href="#bar" blocking="render"><!-- 先留住第一帧直到播放器就位，好让页面转场跑起来 -->
+</head>
+<body>
+<script src="../lib/engine.js"></script>
+<!-- <script src="../lib/math.js"></script>  用到数学助手的章（数轴、方块、平面、分类器……） -->
+<!-- <script src="../refs.js"></script>  引用作品的书：cite() 的来源；由 scripts/refs.py 构建 -->
+<!-- <script src="items.js"></script>  mcq(id) 用的选择题；由 scripts/items.py 从 books/<book>/items/chNN.items.json 构建 -->
+<script src="audio/en/timings.js"></script>
+<script>
+'use strict';
+// 起手的骨架，不是设计。每个节拍都要换掉；保持形状：intro、带快问快答的课文节拍、总结、
+// 全屏练习、finish。节拍 id 与 narration.en.json 对应。
+// <html lang> 决定界面文字，language 决定音频目录：两者和上面的 timings 路径都保持书的语言。
+const CHAPTER = { number: 1, title: '章标题', minutes: 8, language: 'en' };   // 与音频目录一致；下一章存在后再设 next
+
+/* ---------- 章的绘图助手 ---------- */
+const mline = (p, parts, x, y, t0, fill = COL.chalk, size = 48, anchor = 'middle') => { const e = M(p, [].concat(parts), { x, y, size, fill, anchor, o: 0 }); show(e, t0); return e; };
+const text = (p, str, x, y, t0, { size = 30, fill = COL.chalk, anchor = 'start', weight = 500 } = {}) => { const e = T(p, str, { x, y, size, fill, anchor, weight, o: 0 }); show(e, t0); return e; };
+
+/* ---------- 节拍：[id, 标题, run(m, D), { ask }?] ---------- */
+const BEATS = [
+  ['intro', '主题', (m, D) => {
+    const g = G(scene, { o: 0, y: 24 });
+    T(g, '第一单元，第一章', { x: 800, y: 330, size: 28, fill: COL.dim, anchor: 'middle' });
+    T(g, '章标题', { x: 800, y: 430, size: 88, weight: 600, anchor: 'middle' });
+    tw(g, { o: 1, y: 0 }, .2, 1.1, out);
+    const r = text(scene, '一句话说明这一章要讲什么', 800, 600, m('sub'), { size: 34, fill: COL.dim, anchor: 'middle' });
+    tw(g, { o: 0, y: -24 }, D - .9, .8); hide(r, D - .9, .8);
+  }],
+  ['idea', '第一个想法', (m) => {
+    const p = panel(0);                                  // 让上一幅画面淡出；立刻把主题放到屏幕上
+    mline(p, '3 + 4 = 7', 800, 260, .2, COL.chalk, 64);
+    text(p, '随它的词一起出现的注释', 800, 380, m('note'), { size: 30, fill: COL.task, anchor: 'middle', weight: 600 });
+  }],
+  ['q1', '快问快答', () => { panel(0); }, { ask: done => quiz(BAND, [{
+    id: 'c-first', prompt: ['就刚展示的内容提一个问题。'],
+    build: blanks([{ parts: ['3 + 4 = ', { box: '7' }], why: '为什么这个答案对。', hint: '针对常见错误的提示。' }]),
+  }], done) }],
+  ['wrap', '总结', (m) => {
+    const p = panel(0);
+    [['第一个要点。', 'w1'], ['第二个要点。', 'w2']].forEach(([str, mark], i) => {
+      const g = G(p, { x: -16, y: 300 + i * 140, o: 0 });
+      mk('circle', { cx: 200, cy: -12, r: 26, fill: COL.task }, g);
+      T(g, String(i + 1), { x: 200, y: -1, size: 30, fill: COL.board, weight: 700, anchor: 'middle' });
+      T(g, str, { x: 260, size: 34, weight: 600 });
+      tw(g, { o: 1, x: 0 }, m(mark), .6);
+    });
+  }],
+  ['final1', '本章练习', () => { panel(0); }, { ask: done => quiz(SCREEN, [{
+    id: 'p-one', prompt: ['覆盖整章的练习。'],
+    build: choice([['正确答案'], ['诱人的错误答案']], 0, '为什么它对。', [null, '这个错误误解了什么。']),
+  }], done, '本章练习') }],
+  ['finish', '已完成', () => { panel(0); }, { ask: finishCard }],
+].map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+
+/* ---------- 练习数据（BEATS 里用到的常量必须定义在它上面） ---------- */
+boot();
+</script>
+</body>
+</html>

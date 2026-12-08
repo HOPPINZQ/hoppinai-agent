@@ -1,0 +1,29 @@
+/* 影片的外观（动物岛风：暖羊皮纸的底、土棕的墨、薄荷青的强调色）。由 engine.css 导入；engine.py 从不覆盖它。
+   第一块是播放器的调色板，第二块是影片自己的（shorts.js 读取它：DARK、LIGHT、RED 等）；请让两者保持一致。
+   薄荷青在羊皮纸上当不了正文：文字用 --dark 的土棕，薄荷只做进度、标记与填充（--teal 是它的影片侧名字）。
+   --red 仍是暖红：shorts.js 的 label()/stamp() 把 LIGHT 色的字压在强调色块上，薄荷底上的浅字只有 1.9:1；
+   岛风的 error-active #c94444 配浅字有 4.3:1，印章也读得出来。这一处是风格与可读性之间的取舍，不是漏改。
+   字体：来自纪录片套件的 lib/fonts.css 与 lib/fonts/。 */
+@import url("fonts.css");
+:root {
+  color-scheme: light;
+  --page: #f0e8d8; --board: #f7f3df; --panel: #fffbe7; --edge: #c4b89e;
+  --chalk: #794f27; --dim: #725d42; --faint: #8a7b66;
+  --task: #11a89b; --quiz: #19c8b9; --good: #5a9e1e; --bad: #c94444;
+  --vignette: rgba(121, 79, 39, .12);
+  --rule: #d4c9b4; --track: #d4c9b4; --track-ask: #e6f9f6;
+  --bar-edge: #d4c9b4; --hover: #e6f9f6; --veil: #f0e8d8;
+  /* 播放器外壳的补充令牌，与纪录片套件一致（engine.css 已有同样的默认值）。 */
+  --on-quiz: #794f27; --accent-ink: #794f27;
+  --focus-ring: #725d42; --btn-shadow: #bdaea0;
+  --primary-hover: #3dd4c6; --primary-active: #11a89b;
+  --ease: cubic-bezier(.4, 0, .2, 1);
+}
+:root {
+  --dark: #794f27; --light: #f8f8f0; --red: #c94444; --teal: #19c8b9; --muted: #8a7b66; --mark: #ffcc00; --sea: #725d42;
+}
+/* 每个镜头都满幅：像手机视频一样是方角，舞台边缘后面不放浅色。 */
+#frame { border-radius: 0; background: var(--page); }
+/* 字幕的位置：引擎自己的规则包在 :where() 里，所以这里一条普通的 :root 规则就能覆盖它。对于把竖屏视频裁成 4:5 的 X，
+   让文字留在 y 237.5–1362.5，并把字幕抬进这个范围（shorts.md 第 8 步）：从舞台底部往上 290 px 时，字幕落在 y 1310。
+:root .caption { bottom: 290px; } */

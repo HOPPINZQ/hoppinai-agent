@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>书名</title>
+<meta name="description" content="一句话介绍这本书。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d2b27'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-size='48' fill='%23f0b45a'%3E∞%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="lib/units.css">
+<link rel="stylesheet" href="lib/contents.css">
+<script src="lib/units.js"></script>
+<script src="lib/contents.js"></script>
+<script src="unit-art.js"></script>
+<!-- <script src="refs.js"></script>  引用作品的书：它的参考文献表，由 skill 的 scripts/refs.py 构建 -->
+<link rel="expect" href="#ch01" blocking="render">
+<!-- 书自己的外观，与黑板不同时改这里：在下面覆盖 lib/contents.css 的变量。浅色外观要整套都设，因为章卡
+     （--panel）和它们的文字（--chalk、--dim）是一起变的，并且要替换黑板的深色暗角（body::before）；
+     笔记本风格书（site/physics-notebook/）的封面在那里画横线纸：
+<style>
+:root { --page: #d9d3c4; --board: #fcfaf3; --panel: #fffdf8; --edge: #d4ccb8;
+  --chalk: #26241f; --dim: #6c665a; --faint: #a39b8a; --task: #c4327a; --quiz: #2a7dbb; --good: #2f8a54;
+  --top-bg: rgba(252, 250, 243, .9); --top-line: #ddd5c3; --lift: rgba(60, 50, 30, .18); color-scheme: light; }
+body::before { background: none; }
+</style> -->
+</head>
+<body>
+<section id="cover">
+  <div class="chalk" aria-hidden="true"><!-- 书里的几则淡淡的公式或短语，用粉笔画出来 -->
+    <span style="left:7%;top:13%;--d:1.6">第一句话</span>
+    <span style="right:8%;top:17%;--d:1.9">第二句话</span>
+    <span style="left:5%;bottom:20%;--d:2.2">第三句话</span>
+    <span style="right:6%;bottom:15%;--d:2.5">第四句话</span>
+  </div>
+  <svg class="mascot draw" id="guide" width="210" height="147" aria-hidden="true"></svg>
+  <h1>书名</h1>
+  <p class="kicker">一本会动的书</p>
+  <p class="lede">一两句话说明读者会看到什么、做什么。</p>
+  <div class="acts">
+    <a class="btn go" href="#contents" data-t="open">打开书<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2.5 11.5 8 6 13.5 4.6 12.1 8.7 8 4.6 3.9z"/></svg></a>
+    <a class="btn quiet" id="resume" hidden></a>
+  </div>
+  <p class="meta" id="meta"></p>
+</section>
+
+<main id="contents">
+  <header class="top">
+    <a class="home" href="#book" aria-label="回到封面" data-t-label="toCover"><svg class="mascot" id="guideSmall" width="52" height="36" aria-hidden="true"></svg><strong>书名</strong></a>
+    <span class="prog" id="prog"></span>
+  </header>
+  <div id="units"></div>
+  <p class="refs-more" id="refsMore" hidden><a href="#references"><b data-t="references">参考文献</b><span id="refsCount"></span><i data-t="viewAll">查看全部 →</i></a></p>
+</main>
+
+<main id="refpage" aria-labelledby="refsTitle">
+  <header class="top">
+    <a class="back" href="#contents" data-t="backToContents">← 目录</a>
+    <span class="rp-book" id="rpBook"></span>
+  </header>
+  <section class="refs" id="references">
+    <h1 id="refsTitle" tabindex="-1" data-t="references">参考文献</h1>
+    <p class="lead" data-t="refsLead">课文中引用到的每一部作品。</p>
+    <ol id="refList"></ol>
+  </section>
+</main>
+
+<script>
+// 单元与章从 start 起按顺序编号（范围从中间开始的书，例如从第 3 单元、第 9 章起，保留原来的编号）。
+// 某一章的课文做好后，在这里加一章。
+Contents.book({
+  start: { unit: 1, chapter: 1 },
+  units: [   // [单元标题, [[章标题, 分钟], ...]]
+    ['第一单元', [['第一章', 8]]],
+  ],
+  hues: ['#f4a48c', '#86c9e8', '#f3c95c', '#e8a0c8', '#8fd6b0', '#bba8ee', '#f0b45a'],   // 每个单元一种颜色，循环使用
+});
+</script>
+</body>
+</html>

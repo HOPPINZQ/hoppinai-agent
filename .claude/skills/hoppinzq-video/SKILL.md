@@ -92,7 +92,7 @@ site/<书>/                   静态成品（只有这个交付）
 
 | 用途 | 脚本 |
 |---|---|
-| 每本书都用 | `new_book.py` 开书目录 · `serve.py` 无缓存预览 · `engine.py` 把引擎同步进各书 · `tts.py` 配音与逐词时间 · `eleven.py` 用 ElevenLabs 做同样的事（付费） · `level.py` 统一响度 · `lint.py` 静态检查 · `check.py` 在 Chromium 与 Firefox 里查页面报错、控制台警告、各幕时长 · `shot.py` 按幕截图 · `strip.py` 分镜总览图与动作条 · `still.py` 找出画面不动的段落 · `playlog.py` 把声音、字幕对到画面上 · `perf.py` Firefox 帧时 · `export.py` 导出 MP4 与 `.srt` · `sfx.py` 合成音效 |
+| 每本书都用 | `new_book.py` 开书目录 · `serve.py` 无缓存预览 · `engine.py` 把引擎同步进各书 · `tts.py` 配音与逐词时间（`--lexicon` 给全局发音表，多音字与标识符见 [core/sound.md](references/core/sound.md) 的「多音字与标识符怎么念」） · `eleven.py` 用 ElevenLabs 做同样的事（付费） · `level.py` 统一响度 · `lint.py` 静态检查 · `check.py` 在 Chromium 与 Firefox 里查页面报错、控制台警告、各幕时长 · `shot.py` 按幕截图 · `strip.py` 分镜总览图与动作条 · `still.py` 找出画面不动的段落 · `playlog.py` 把声音、字幕对到画面上 · `perf.py` Firefox 帧时 · `export.py` 导出 MP4 与 `.srt` · `sfx.py` 合成音效 |
 | 可选黏土外观（各档） | `claykit.py` Blender 几何、材质、正交渲染、WebP 打包与清单 · `clayprops.py` 共享的人物、车、树、地面、桌子与板子（两者都由 Blender 场景 import） · `check_clay.py` 图片解码、尺寸、条带帧、确定性运动 |
 | 课文片 | `outline.py` 与 `split_pages.py` 页码地图与章节正文 · `check_blank.py` 空开场 · `overlap.py` 箭头压字 · `sprites.py` 图像处理步骤 · `refs.py` 核对过的引注 · `items.py` 题库 · `scorm.py` LMS 包 |
 | 绘本片 | `mouths.py` 口型 · `join.py` 一场一条 clip · `bake_sets.py` 布景分层 · `bake_puppets.py` 纸偶位图 · `paint.py` / `paint_openai.py` 图像模型出图 · `painted.py` 把图放进书里 · `lift.py` 从扫描原书自己的图里抠出人物、布景、字 · `cutout.py` 图像模型的图铺在键色上再抠成纸偶部件与道具 |
