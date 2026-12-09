@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8f8f0">
+<title>一个工具，一个循环 · 01 基础循环</title>
+<link rel="stylesheet" href="../lib/engine.css">
+<link rel="expect" href="#bar" blocking="render">
+</head>
+<body>
+<script src="../lib/engine.js"></script>
+<script src="../lib/film.js"></script>
+<script src="audio/zh/timings.js"></script>
+<script src="../img/art.js"></script>
+<script>
+'use strict';
+const CHAPTER = { number: 1, title: '一个工具，一个循环', minutes: 2, language: 'zh', lead: false };
+
+const OPEN_PRE = 3.5;
+
+/* ---------- 幕 ----------
+   [id, 标题, run, extra]：id 决定 audio/zh/<id>.mp3 与它在 TIMINGS 里的条目；m('标记') 是那个词被听到的时刻。 */
+const BEATS = [
+  ['open', '片头', (m, D) => {
+    const p = panel(0);
+    key(p, '一个工具，一个循环', 800, 360, .4, { size: 84 });
+    tag(p, 'hoppinzq-agent · 01 基础循环', 800, 460, 1.1, { size: 28, anchor: 'middle' });
+    say(p, ['这是 hoppinzq 智能体的第一个模块。', '全部内容只有一个工具，和一个循环。'],
+      800, CAPTION_TOP - 70, m('内核'), D - .6, { size: 42, anchor: 'middle', lh: 1.5 });
+  }, { pre: OPEN_PRE }],
+
+  ['loop', '主循环', (m, D) => {
+    const p = panel(0);
+    key(p, '用户 → 模型 → 工具 → 回灌', 800, 330, .2, { size: 60 });
+    tag(p, '一次提问可能走三轮', 800, 430, .9, { size: 28, anchor: 'middle' });
+    say(p, ['用户输入，发给模型。模型要工具，就执行。', '结果回灌，再问一次。直到模型不再要工具。'],
+      800, CAPTION_TOP - 70, m('循环'), D - .6, { size: 42, anchor: 'middle', lh: 1.5 });
+  }, { pre: .8 }],
+
+  ['inner', '内层条件', (m, D) => {
+    const p = panel(0);
+    key(p, 'finishReason == TOOL_CALLS', 800, 340, .2, { size: 54 });
+    tag(p, '不是消息里有没有工具', 800, 430, .9, { size: 28, anchor: 'middle' });
+    say(p, ['内层循环的条件，不是消息里有没有工具，', '而是结束原因是不是工具调用。'],
+      800, CAPTION_TOP - 70, m('条件'), D - .6, { size: 42, anchor: 'middle', lh: 1.5 });
+  }, { pre: .8 }],
+
+  ['tool', '唯一的工具', (m, D) => {
+    const p = panel(0);
+    key(p, 'bash', 800, 300, .2, { size: 120 });
+    tag(p, 'cmd.exe /c   ·   bash -c   ·   powershell -Command', 800, 400, .9, { size: 26, anchor: 'middle' });
+    say(p, ['bash 是唯一的工具。它把命令交给系统进程，', '再把输出原样带回模型。'],
+      800, CAPTION_TOP - 70, m('工具'), D - .6, { size: 42, anchor: 'middle', lh: 1.5 });
+  }, { pre: .8 }],
+
+  ['session', '会话落盘', (m, D) => {
+    const p = panel(0);
+    key(p, '.sessions/<id>.json', 800, 320, .2, { size: 56 });
+    tag(p, '每条消息同步落盘', 800, 410, .9, { size: 28, anchor: 'middle' });
+    say(p, ['每追加一条消息，就同步写进会话文件。', '进程重启之后，上下文从这里恢复。'],
+      800, CAPTION_TOP - 70, m('落盘'), D - .6, { size: 42, anchor: 'middle', lh: 1.5 });
+  }, { pre: .8 }],
+
+  ['test', '冒烟测试', (m, D) => {
+    const p = panel(0);
+    key(p, '2 个冒烟用例', 800, 320, .2, { size: 84 });
+    tag(p, 'typed 工具回灌   ·   纯文本退出', 800, 420, .9, { size: 28, anchor: 'middle' });
+    say(p, ['两个冒烟用例真的跑一遍循环。', '一个验证工具回灌，一个验证纯文本退出。'],
+      800, CAPTION_TOP - 70, m('测试'), D - .6, { size: 42, anchor: 'middle', lh: 1.5 });
+  }, { pre: .8 }],
+
+  ['end', '尾声', (m, D) => {
+    const p = panel(0);
+    key(p, '循环是内核，能力是插件', 800, 380, .3, { size: 66 });
+    tag(p, '01 / 25', 800, 480, 1.0, { size: 28, anchor: 'middle' });
+    say(p, ['后面二十四个模块，都在这条循环上加能力。', '循环本身不再改变。'],
+      800, CAPTION_TOP - 70, m('插件'), D - .6, { size: 42, anchor: 'middle', lh: 1.5 });
+  }, { pre: .8 }],
+].map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+
+window.MUSIC_UP_IN_PRE = ['open'];
+
+Promise.all(['600 40px Oswald', '500 40px Oswald', 'italic 400 40px "EB Garamond"', '400 40px "EB Garamond"']
+  .map(f => document.fonts.load(f))).then(boot);
+</script>
+</body>
+</html>

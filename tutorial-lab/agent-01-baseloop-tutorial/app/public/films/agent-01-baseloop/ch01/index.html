@@ -3,267 +3,85 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>一个工具，一个循环</title>
-<link rel="stylesheet" href="../../lib/engine.css">
+<meta name="theme-color" content="#f8f8f0">
+<title>一个工具，一个循环 · 01 基础循环</title>
+<link rel="stylesheet" href="../lib/engine.css">
 <link rel="expect" href="#bar" blocking="render">
 </head>
 <body>
-<!-- 一个工具，一个循环 — Agent 01 演示片。纸面技术笔记：横格纸、纸卡、终端记录、代码行。
-     配音 content/agent-01-baseloop/ch01/narration.zh.json（Edge 云希）；真实运行记录见 books/agent-01-baseloop/storyboard.md。 -->
-<script src="../../lib/engine.js"></script>
+<script src="../lib/engine.js"></script>
 <script src="../../embed-bridge.js"></script>
-<script src="../../lib/film.js"></script>
+<script src="../lib/film.js"></script>
 <script src="audio/zh/timings.js"></script>
 <script src="../img/art.js"></script>
 <script>
 'use strict';
-// 每一幕的起手都手工定时（lead: false）：片头先立住，终端再一行行打出来
-const CHAPTER = { number: 1, title: '一个工具，一个循环', minutes: 3, language: 'zh', lead: false };
+const CHAPTER = { number: 1, title: '一个工具，一个循环', minutes: 2, language: 'zh', lead: false };
 
-const OPEN_PRE = 5.5;   // 片名、横格纸先亮一会儿，旁白才开口
+const OPEN_PRE = 3.5;
 
+/* ---------- 幕 ----------
+   [id, 标题, run, extra]：id 决定 audio/zh/<id>.mp3 与它在 TIMINGS 里的条目；m('标记') 是那个词被听到的时刻。 */
 const BEATS = [
-  /* ---------- 1. 钩子：一句话，它就去执行 ---------- */
   ['open', '片头', (m, D) => {
     const p = panel(0);
-    ruled(p);
-    const t = key(p, '一个工具，一个循环', 800, 292, .7, { size: 92 });
-    const sub = T(p, 'hoppinzq-module-agent-01-baseloop  ·  Agent 01', { x: 800, y: 348, size: 23, font: SER, fill: SOFT, anchor: 'middle', o: 0 });
-    show(sub, 1.2, .6);
-    hide(t, 4.6, .6); hide(sub, 4.6, .6);
-
-    // 01 → 25 的刻度：在「发动机」这个词上亮起
-    const row = G(p, { x: 800, y: 104, o: 0 });
-    for (let i = 0; i < 25; i++) {
-      const x = -624 + i * 52;
-      mk('line', { x1: x, y1: -14, x2: x, y2: 14, stroke: i === 0 ? HOT : COL.faint, 'stroke-width': i === 0 ? 5 : 2.4 }, row);
-      T(row, String(i + 1).padStart(2, '0'), { x, y: 36, size: 15, font: MONO, fill: i === 0 ? HOT : COL.dim, anchor: 'middle' });
-    }
-    tw(row, { o: 1 }, m('engine') - .5, .7, out);
-    const rl = T(p, '01 —————————————— 25 · 同一个循环', { x: 800, y: 176, size: 21, font: SER, fill: SOFT, anchor: 'middle', o: 0 });
-    show(rl, m('engine') - .2, .6);
-
-    // 真实终端：这是后面第三幕那段会话的第一句
-    const g = term(p, { x: 800, y: 470, w: 980, h: 280, t0: OPEN_PRE - .2, title: 'cmd — Agent01' });
-    const X = -g._w / 2 + 34, Y = i => -g._h / 2 + 44 + 40 + i * 36;
-    typeText(g, '你: 看看当前目录下有哪些文件', { x: X, y: Y(0), size: 24, t0: OPEN_PRE + .3, t1: OPEN_PRE + 1.6 });
-    typeText(g, '工具: bash({"command": "dir /b", "type": "cmd"})', { x: X, y: Y(1), size: 24, fill: HOT, t0: OPEN_PRE + 2.3, t1: OPEN_PRE + 3.7 });
-    typeText(g, '结果: .sessions  pom.xml  README.md  src  target', { x: X, y: Y(2), size: 24, fill: COL.dim, t0: OPEN_PRE + 4.0, t1: OPEN_PRE + 5.4 });
-    typeText(g, 'AI: 我来查看当前目录下的文件。', { x: X, y: Y(3), size: 24, t0: OPEN_PRE + 7.2, t1: OPEN_PRE + 8.6 });
-    stamp(g, '真实运行', g._w / 2 - 150, g._h / 2 - 52, OPEN_PRE + 9.4);
+    key(p, '一个工具，一个循环', 800, 360, .4, { size: 84 });
+    tag(p, 'hoppinzq-agent · 01 基础循环', 800, 460, 1.1, { size: 28, anchor: 'middle' });
+    say(p, ['这是 hoppinzq 智能体的第一个模块。', '全部内容只有一个工具，和一个循环。'],
+      800, CAPTION_TOP - 70, m('内核'), D - .6, { size: 42, anchor: 'middle', lh: 1.5 });
   }, { pre: OPEN_PRE }],
 
-  /* ---------- 2. 循环：四样东西，一个出口 ---------- */
-  ['loop', '循环', (m, D) => {
+  ['loop', '主循环', (m, D) => {
     const p = panel(0);
-    ruled(p);
-
-    box(p, 300, 150, 340, 72, '系统提示词', .9, { size: 27 });
-    box(p, 300, 250, 340, 72, '工具清单  tools[]', 1.6, { size: 25 });
-    box(p, 800, 330, 260, 108, 'LLM', 2.6, { size: 34, weight: 600 });
-    box(p, 570, 560, 300, 100, '消息历史', m('history') - .4, { size: 28 });
-    box(p, 1030, 560, 300, 100, '执行 bash', 10.8, { size: 28 });
-    box(p, 1290, 150, 300, 72, '回答', m('stop') - .6, { size: 28 });
-
-    // 输入：提示词、工具清单 → 模型
-    inkArrow(p, [[470, 150], [660, 280]], m('history') - .8, { dash: true, color: COL.dim, label: 'system', labelAt: [540, 196], size: 18, mono: true });
-    inkArrow(p, [[470, 250], [672, 300]], m('tools'), { dash: true, color: COL.dim, label: 'tools', labelAt: [560, 272], size: 18, mono: true });
-
-    // 循环：历史 → 模型 → bash → 历史
-    inkArrow(p, [[640, 510], [698, 392]], 9.9, { w: 2.8, label: 'messages', labelAt: [600, 452], size: 18, mono: true });
-    inkArrow(p, [[915, 390], [990, 512]], 12.2, { w: 2.8, label: 'tool_calls', labelAt: [1010, 440], size: 18, mono: true });
-    inkArrow(p, [[880, 560], [722, 560]], 15.4, { color: HOT, w: 3.4, label: '{"role": "tool"}', labelAt: [800, 596], size: 19, mono: true });
-    
-    // 出口：模型不再调用工具
-    inkArrow(p, [[865, 270], [1130, 196]], m('stop') - .1, { color: HOT, w: 3.2, label: '不再调用工具', labelAt: [1010, 216], size: 20 });
-
-    // again：循环的括注
-    const loopLbl = G(p, { x: 800, y: 468, o: 0 });
-    mk('rect', { x: -98, y: -24, width: 196, height: 48, rx: 24, fill: '#f7ecdc', stroke: HOT, 'stroke-width': 2, 'stroke-dasharray': '7 5' }, loopLbl);
-    T(loopLbl, 'while (还要工具)', { x: 0, y: 6, size: 20, font: MONO, fill: HOT, anchor: 'middle' });
-    tw(loopLbl, { o: 1 }, m('again'), .5, out);
+    key(p, '用户 → 模型 → 工具 → 回灌', 800, 330, .2, { size: 60 });
+    tag(p, '一次提问可能走三轮', 800, 430, .9, { size: 28, anchor: 'middle' });
+    say(p, ['用户输入，发给模型。模型要工具，就执行。', '结果回灌，再问一次。直到模型不再要工具。'],
+      800, CAPTION_TOP - 70, m('循环'), D - .6, { size: 42, anchor: 'middle', lh: 1.5 });
   }, { pre: .8 }],
 
-  /* ---------- 深入：三个容易忽略的细节 ---------- */
-  ['deep', '深入', (m, D) => {
+  ['inner', '内层条件', (m, D) => {
     const p = panel(0);
-    ruled(p);
-    const hd = T(p, '三个容易忽略的细节', { x: 800, y: 160, size: 24, font: SER, fill: SOFT, anchor: 'middle', o: 0 });
-    show(hd, .8, .6);
-    const cards = [
-      ['退出条件', ['stop_reason == tool_use', '不看自己累的 hasToolUse', '空工具调用也不误判']],
-      ['每次都打印', ['printText 在 create 后', '纯文本回复', '不会被静默吞掉']],
-      ['截断告警', ['finish_reason == length', 'warnIfTruncated', '截断的 tool_call 易致死循环']]
-    ];
-    const xs = [320, 800, 1280];
-    cards.forEach(([title, lines], i) => {
-      const g = paperCard(p, { x: xs[i], y: 440, w: 440, h: 400, t0: m('d' + (i + 1)) - .3 });
-      T(g, title, { x: -g._w / 2 + 26, y: -g._h / 2 + 42, size: 20, font: MONO, fill: HOT, weight: 600 });
-      lines.forEach((s, j) => T(g, s, { x: -g._w / 2 + 26, y: -g._h / 2 + 100 + j * 32, size: 16, font: SER, fill: COL.chalk }));
-    });
-    tag(p, '循环是发动机，细节是仪表', 800, 654, m('d3') + .6, { anchor: 'middle', size: 18, fill: HOT });
-  }, { pre: 1.0 }],
+    key(p, 'finishReason == TOOL_CALLS', 800, 340, .2, { size: 54 });
+    tag(p, '不是消息里有没有工具', 800, 430, .9, { size: 28, anchor: 'middle' });
+    say(p, ['内层循环的条件，不是消息里有没有工具，', '而是结束原因是不是工具调用。'],
+      800, CAPTION_TOP - 70, m('条件'), D - .6, { size: 42, anchor: 'middle', lh: 1.5 });
+  }, { pre: .8 }],
 
-  /* ---------- 3. 真跑：这一段是 2026-12-06 的真实会话 ---------- */
-  ['run', '真实运行', (m, D) => {
+  ['tool', '唯一的工具', (m, D) => {
     const p = panel(0);
-    ruled(p);
-    const g = term(p, { x: 800, y: 450, w: 1260, h: 420, t0: .8, title: 'cmd — Agent01  ·  2026-12-06' });
-    const X = -g._w / 2 + 34, Y = i => -g._h / 2 + 44 + 38 + i * 38;
-    typeText(g, '你: 看看当前目录下有哪些文件', { x: X, y: Y(0), size: 23, t0: 1.4, t1: 2.6 });
-    typeText(g, 'AI: 我来查看当前目录下的文件。', { x: X, y: Y(1), size: 23, t0: 3.4, t1: 4.6 });
-    typeText(g, '工具: bash({"command": "dir /b", "type": "cmd"})', { x: X, y: Y(2), size: 23, fill: HOT, t0: 5.6, t1: 7.0 });
-    typeText(g, '结果: .sessions  pom.xml  README.md  src  target', { x: X, y: Y(3), size: 23, fill: COL.dim, t0: 7.2, t1: 8.6 });
-    typeText(g, '工具: bash({"command": "cd & echo ---- & dir", "type": "cmd"})', { x: X, y: Y(4), size: 23, fill: HOT, t0: 10.4, t1: 11.8 });
-    typeText(g, '结果: D:\\myProject\\...\\hoppinzq-module-agent-01-baseloop', { x: X, y: Y(5), size: 23, fill: COL.dim, t0: 12.0, t1: 13.4 });
-    typeText(g, '      2 个文件  13,610 字节      7 个目录', { x: X, y: Y(6), size: 23, fill: COL.dim, t0: 13.6, t1: 14.6 });
-    typeText(g, 'AI: 当前目录下有 2 个文件、7 个目录。', { x: X, y: Y(7), size: 23, t0: 16.0, t1: 17.4 });
+    key(p, 'bash', 800, 300, .2, { size: 120 });
+    tag(p, 'cmd.exe /c   ·   bash -c   ·   powershell -Command', 800, 400, .9, { size: 26, anchor: 'middle' });
+    say(p, ['bash 是唯一的工具。它把命令交给系统进程，', '再把输出原样带回模型。'],
+      800, CAPTION_TOP - 70, m('工具'), D - .6, { size: 42, anchor: 'middle', lh: 1.5 });
+  }, { pre: .8 }],
 
-    // 工具调用计数器：0 → 1 → 2
-    const cx = g._w / 2 - 40, cy = -g._h / 2 + 29;
-    const c0 = T(g, '工具调用 0', { x: cx, y: cy, size: 19, font: MONO, fill: COL.dim, anchor: 'end', o: 1 });
-    const c1 = T(g, '工具调用 1', { x: cx, y: cy, size: 19, font: MONO, fill: HOT, anchor: 'end', o: 0 });
-    const c2 = T(g, '工具调用 2', { x: cx, y: cy, size: 19, font: MONO, fill: HOT, anchor: 'end', o: 0 });
-    hide(c0, 5.4, .2); show(c1, 5.5, .2); hide(c1, 10.2, .2); show(c2, 10.3, .2);
-    stamp(g, '真实运行 · 2026-12-06', g._w / 2 - 260, g._h / 2 - 46, 18.2);
-
-    // hand：动手的不是模型
-    line(p, `M170 224 V208 H1430 V224`, m('hand') - 1.0, .8, 2.6, { stroke: HOT });
-    tag(p, '动手的：这段循环', 800, 194, m('hand') - .4, { anchor: 'middle', size: 20, fill: HOT });
-
-    // 会话账本：同一会话 /stats 的真实数字
-    const lb = paperCard(p, { x: 800, y: 140, w: 760, h: 118, t0: 36.3 });
-    T(lb, '3 次调用 · 5,404 输入 · 435 输出', { x: -lb._w / 2 + 34, y: -8, size: 23, font: MONO, fill: COL.chalk });
-    T(lb, '缓存命中 3,456（64%）', { x: -lb._w / 2 + 34, y: 30, size: 23, font: MONO, fill: COL.dim });
-    tag(p, '同一会话 /stats', 800, 62, 36.9, { anchor: 'middle', size: 18 });
-  }, { pre: 1.0 }],
-
-  /* ---------- 4. 代码：循环短得不像话 ---------- */
-  ['code', '循环本身', (m, D) => {
+  ['session', '会话落盘', (m, D) => {
     const p = panel(0);
-    ruled(p);
+    key(p, '.sessions/<id>.json', 800, 320, .2, { size: 56 });
+    tag(p, '每条消息同步落盘', 800, 410, .9, { size: 28, anchor: 'middle' });
+    say(p, ['每追加一条消息，就同步写进会话文件。', '进程重启之后，上下文从这里恢复。'],
+      800, CAPTION_TOP - 70, m('落盘'), D - .6, { size: 42, anchor: 'middle', lh: 1.5 });
+  }, { pre: .8 }],
 
-    // 装配：入口类只做这几件事
-    const s1 = paperCard(p, { x: 650, y: 420, w: 920, h: 380, t0: .8 });
-    const a1 = [
-      'LlmProvider provider = LlmProviders.create();',
-      'List<ToolDefinition> tools = new ArrayList<>();',
-      'tools.add(BashDefinition);',
-      '',
-      'ZQAgent agent = new ZQAgent(provider, MODEL, tools);',
-      'agent.setSessionManager(SessionManager.bootstrap(args));',
-      'agent.run();'
-    ];
-    a1.forEach((s, i) => T(s1, s, { x: -s1._w / 2 + 42, y: -s1._h / 2 + 78 + i * 40, size: 22, font: MONO, fill: i === 6 ? HOT : COL.chalk }));
-    const et = T(p, '入口类 Agent01：只负责装配', { x: 650, y: 186, size: 20, font: SER, fill: SOFT, anchor: 'middle', o: 0 });
-    show(et, 1.4, .4); hide(et, m('outer') - .4, .4);
-
-    const s2 = paperCard(p, { x: 650, y: 420, w: 920, h: 400, t0: m('outer') - .2 });
-    hide(s1, m('outer') - .4, .5);
-    const a2 = [
-      ['while (true) {', 0],
-      ['    messageParams.add(LlmMessage.user(input));', 0],
-      ['', 0],
-      ['    while (hasPendingToolCalls(response)) {', 0],
-      ['        List<LlmMessage> toolResults = executeToolCalls(message);', 0],
-      ['        messageParams.addAll(toolResults);', 0],
-      ['        response = chatMessage(messageParams);', 0],
-      ['    }', 0],
-      ['}', 0]
-    ];
-    const cw = monoW('M', 21);
-    a2.forEach(([s], i) => T(s2, s, { x: -s2._w / 2 + 38, y: -s2._h / 2 + 76 + i * 34, size: 21, font: MONO, fill: i === 3 ? HOT : COL.chalk }));
-    // 两个 While 的页边注
-    T(s2, '// 外层：等你的下一句', { x: -s2._w / 2 + 38 + monoW('while (true) {', 21) + 26, y: -s2._h / 2 + 76, size: 18, font: MONO, fill: COL.dim });
-    T(s2, '// 内层：工具循环', { x: -s2._w / 2 + 38 + monoW('    while (hasPendingToolCalls(response)) {', 21) + 26, y: -s2._h / 2 + 76 + 3 * 34, size: 18, font: MONO, fill: COL.dim });
-
-    // append：红线划出循环条件
-    const ux = -s2._w / 2 + 38 + monoW('    ', 21), uw = monoW('while (hasPendingToolCalls(response)) {', 21);
-    line(s2, `M${ux} ${-s2._h / 2 + 76 + 3 * 34 + 9} H${ux + uw}`, m('append') - .2, .5, 3.2, { stroke: HOT });
-    const ul = T(p, '循环条件：模型还要工具', { x: 650, y: 172, size: 19, font: SER, fill: HOT, anchor: 'middle', o: 0 });
-    show(ul, m('append') + .1, .4);
-
-    // resume：循环之外，都在伺候它
-    const notes = [
-      ['.sessions/<id>.json', '每条消息落盘 · 重启恢复'],
-      ['JSON Schema', '工具的说明书'],
-      ['OpenAI · Anthropic', '同一份请求']
-    ];
-    notes.forEach(([a, b], i) => {
-      const y = 260 + i * 130;
-      const e1 = T(p, a, { x: 1200, y, size: 22, font: MONO, fill: COL.chalk, o: 0 });
-      const e2 = T(p, b, { x: 1200, y: y + 32, size: 20, font: SER, fill: SOFT, o: 0 });
-      const rl = path(p, `M1200 ${y - 26} H1460`, { stroke: EDGE_INK, 'stroke-width': 1.2 }, { o: 0 });
-      show(e1, m('resume') + i * .3, .4); show(e2, m('resume') + i * .3 + .1, .4); tw(rl, { o: 1 }, m('resume') + i * .3, .4, lin);
-    });
-  }, { pre: 1.0 }],
-
-  /* ---------- 5. 回响：25 个模块，同一个循环 ---------- */
-  ['echo', '回响', (m, D) => {
+  ['test', '冒烟测试', (m, D) => {
     const p = panel(0);
-    ruled(p);
-    const names = ['基础循环', '工具调用', '待办', '子代理', '技能', '压缩', '任务', '后台', '权限', '钩子',
-      '记忆', '错误恢复', 'MCP', 'ReAct', '系统提示', '定时', '团队', '协议', '自主', '工作树',
-      '综合', '多模态', '沙箱', '工作台', '目标循环'];
+    key(p, '2 个冒烟用例', 800, 320, .2, { size: 84 });
+    tag(p, 'typed 工具回灌   ·   纯文本退出', 800, 420, .9, { size: 28, anchor: 'middle' });
+    say(p, ['两个冒烟用例真的跑一遍循环。', '一个验证工具回灌，一个验证纯文本退出。'],
+      800, CAPTION_TOP - 70, m('测试'), D - .6, { size: 42, anchor: 'middle', lh: 1.5 });
+  }, { pre: .8 }],
 
-    // 先画连线，再盖卡片：红线只在卡片之间的缝里露出
-    const pts = [];
-    for (let r = 0; r < 5; r++) for (let k = 0; k < 5; k++) {
-      const c = r % 2 ? 4 - k : k;
-      pts.push([280 + c * 280, 168 + r * 88]);
-    }
-    const wire = path(p, pts.map((q, i) => `${i ? 'L' : 'M'}${q[0]} ${q[1]}`).join(' '), { stroke: HOT, 'stroke-width': 2.2 }, { d: 0 });
-    draw(wire, 2.6, 1.8);
-
-    const grid = G(p, { o: 1 });
-    names.forEach((nm, i) => {
-      const x = 280 + (i % 5) * 280, y = 168 + Math.floor(i / 5) * 88, on = i === 0;
-      const c = G(grid, { x, y, o: 0 });
-      mk('rect', { x: -129, y: -35, width: 258, height: 70, rx: 3, fill: on ? '#f6ddd2' : PAPER, stroke: on ? HOT : EDGE_INK, 'stroke-width': on ? 3.2 : 1.6 }, c);
-      T(c, String(i + 1).padStart(2, '0'), { x: -110, y: 8, size: 22, font: MONO, fill: on ? HOT : COL.dim });
-      T(c, nm, { x: -62, y: 9, size: 24, font: SER, fill: COL.chalk });
-      tw(c, { o: 1 }, .6 + i * .045, .4, out);
-    });
-    tag(p, '同一个循环 · 内核逐字节一致', 800, 104, m('same') - .4, { anchor: 'middle', size: 22, fill: HOT });
-
-    // cap：能力挂在循环前后
-    tw(grid, { o: .45 }, m('cap') - .6, .8, lin);
-    const caps = ['记忆', '权限', '子代理', '上下文压缩', '定时任务'];
-    caps.forEach((c, i) => {
-      const x = 300 + i * 250, g = G(p, { x, y: 626, o: 0 });
-      mk('rect', { x: -105, y: -26, width: 210, height: 52, rx: 26, fill: '#f7ecdc', stroke: HOT, 'stroke-width': 2 }, g);
-      T(g, c, { x: 0, y: 8, size: 22, font: SER, fill: HOT, anchor: 'middle' });
-      tw(g, { o: 1 }, m('cap') + .1 + i * .22, .4, out);
-    });
-    }, { pre: 1.0 }],
-
-  /* ---------- 6. 尾声：剩下的都是长出来的 ---------- */
   ['end', '尾声', (m, D) => {
     const p = panel(0);
-    ruled(p);
-    key(p, '一个工具，一个循环', 800, 288, .7, { size: 86 });
-    tag(p, 'Agent 01  ·  hoppinzq-module-agent-01-baseloop  ·  MIT', 800, 344, 1.4, { anchor: 'middle', size: 22 });
-
-    const g = term(p, { x: 800, y: 496, w: 1180, h: 150, t0: 2.2, title: 'bash' });
-    typeText(g, '$ mvn -pl hoppinzq-module-agent-01-baseloop exec:java \\', { x: -g._w / 2 + 34, y: -g._h / 2 + 44 + 38, size: 22, t0: 3.0, t1: 4.6 });
-    typeText(g, '    -Dexec.mainClass=com.hoppinzq.agent.Agent01', { x: -g._w / 2 + 34, y: -g._h / 2 + 44 + 72, size: 22, t0: 4.7, t1: 6.2 });
-
-    // grow：能力标签往上长
-    const caps = ['记忆', '权限', '子代理', '压缩', '定时'];
-    caps.forEach((c, i) => {
-      const e = T(p, c, { x: 590 + i * 105, y: 620, size: 26, font: SER, fill: SOFT, anchor: 'middle', o: 0 });
-      show(e, m('grow') - .2 + i * .12, .4);
-    });
-    tag(p, '下一站：02 工具调用 —— 让工具变多', 800, 662, 8.0, { anchor: 'middle', size: 21 });
-  }, { pre: .8, minDur: 11.0 }],
+    key(p, '循环是内核，能力是插件', 800, 380, .3, { size: 66 });
+    tag(p, '01 / 25', 800, 480, 1.0, { size: 28, anchor: 'middle' });
+    say(p, ['后面二十四个模块，都在这条循环上加能力。', '循环本身不再改变。'],
+      800, CAPTION_TOP - 70, m('插件'), D - .6, { size: 42, anchor: 'middle', lh: 1.5 });
+  }, { pre: .8 }],
 ].map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
 
-/* ---------- music ----------
-   One quiet bed under the whole film; the kit lifts it in the music-only opening. */
 window.MUSIC_UP_IN_PRE = ['open'];
-music('../../audio/bgm/part1.mp3', ['open', 'loop', 'run', 'code', 'echo', 'end'], .32, 3);
 
-// 字体量好宽度再 boot
 Promise.all(['600 40px Oswald', '500 40px Oswald', 'italic 400 40px "EB Garamond"', '400 40px "EB Garamond"']
   .map(f => document.fonts.load(f))).then(boot);
 </script>

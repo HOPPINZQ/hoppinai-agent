@@ -2,85 +2,287 @@
   "schemaVersion": "1.0.0",
   "id": "agent-01-baseloop",
   "slug": "agent-01-baseloop",
-  "title": "一个工具，一个循环",
-  "subtitle": "26 个 Java 文件、3,488 行、一个 bash 工具——二十五个模块共用的最小内核",
+  "title": "从零开始的 Agent 内核：01 基础循环",
+  "subtitle": "一个 bash 工具、一个 while 循环，讲清智能体最小的可运行内核",
   "repoName": "hoppinzq-module-agent-01-baseloop",
   "languageStack": [
     "Java 17",
-    "OpenAI/Anthropic 双协议",
-    "Maven 3.9"
+    "Jackson",
+    "Maven"
   ],
   "license": "MIT",
-  "updatedAt": "2026-12-08",
-  "summary": "模块 01 用 26 个 Java 文件立起整条链路的原点：一个 bash 工具、一条内层 while、一份可恢复的会话。书卷从工具循环拆到 bash 执行，再回答这个循环够用到哪里。",
+  "updatedAt": "2026-12-09",
+  "summary": "hoppinzq-agent 的 01 号模块只有 bash 工具与工具调用循环。书卷从入口装配讲到内层 while，再从工具分发讲到会话落盘，最后给出加工具与跑回归测试的具体改法。",
   "quickMetrics": {
     "filesAnalyzed": 26,
     "coreModules": 5,
-    "readingTimeMinutes": 21,
+    "readingTimeMinutes": 49,
     "entryPoints": [
       "src/main/java/com/hoppinzq/agent/Agent01.java"
     ]
   },
   "chapters": [
     {
-      "id": "ch-loop",
-      "title": "循环本身",
-      "description": "先看一圈工具调用怎么走完，再看唯一那件工具的执行边界",
+      "id": "ch-quickstart",
+      "title": "快速开始",
+      "description": "先建立全景与运行方式，不贴源码",
       "order": 1,
       "articles": [
         {
-          "id": "loop-core",
-          "slug": "loop-core",
-          "chapterTitle": "循环本身",
+          "id": "overview",
+          "slug": "overview",
+          "chapterTitle": "快速开始",
           "title": "一个工具，一个循环",
-          "subtitle": "内层 while 只看模型还要不要工具，循环体只有执行、追加、再问三件事",
-          "readingMinutes": 6,
+          "subtitle": "01 号模块的全部内容，就是让模型能反复调用 bash 直到它不再需要",
+          "readingMinutes": 5,
           "viewsLabel": "核心导读",
-          "scopeLabel": "适用: Agent 入门",
-          "updatedAt": "2026-12-08",
+          "scopeLabel": "适用: 后端入门",
+          "updatedAt": "2026-12-09",
           "hasBotanicalBanner": true,
-          "leadSummary": "模型说调用 bash，程序执行，把输出塞回历史，再问一次；出口只有一个。",
-          "nextArticleId": "bash-tool",
+          "leadSummary": "把 26 个 Java 文件压成一条链路：入口装配、主循环、协议出口、会话与工具，后面 24 个模块都在这条线上加能力。",
+          "nextArticleId": "setup",
           "sections": [
             {
-              "id": "sec-loop-film",
-              "title": "先看一遍真实运行",
+              "id": "sec-overview-arch",
+              "title": "三个层次，一条链路",
+              "level": 2,
+              "blocks": [
+                {
+                  "type": "architecture_diagram",
+                  "id": "arch-main",
+                  "title": "01 的运行时拓扑",
+                  "subtitle": "点击节点看职责；有源码按钮的可直接定位",
+                  "caption": "图 1.1 — 一次用户输入依次穿过入口、内核、协议与工具",
+                  "layers": [
+                    {
+                      "id": "l1",
+                      "label": "入口装配",
+                      "role": "只负责把对象拼起来",
+                      "nodes": [
+                        {
+                          "id": "n-agent01",
+                          "title": "Agent01",
+                          "subtitle": "main 方法",
+                          "techTag": "Agent01.java",
+                          "icon": "module",
+                          "filePath": "src/main/java/com/hoppinzq/agent/Agent01.java",
+                          "responsibility": "创建 Provider、放一个 bash 工具、设置系统提示词、启动会话，然后交给 ZQAgent。",
+                          "keySymbols": [
+                            "main",
+                            "buildSystemPrompt"
+                          ],
+                          "targetArticleId": "setup"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "l2",
+                      "label": "内核循环",
+                      "role": "永不感知具体能力",
+                      "nodes": [
+                        {
+                          "id": "n-zqagent",
+                          "title": "ZQAgent",
+                          "subtitle": "run / runTask",
+                          "techTag": "ZQAgent.java",
+                          "icon": "ai",
+                          "filePath": "src/main/java/com/hoppinzq/agent/base/ZQAgent.java",
+                          "responsibility": "维护消息列表，调用模型，执行工具，把结果回灌，决定何时退出内层循环。",
+                          "keySymbols": [
+                            "run",
+                            "executeToolCalls",
+                            "chatMessage"
+                          ],
+                          "targetArticleId": "loop"
+                        },
+                        {
+                          "id": "n-command",
+                          "title": "AgentCommandHandler",
+                          "subtitle": "斜杠命令旁路",
+                          "techTag": "command/",
+                          "icon": "gateway",
+                          "filePath": "src/main/java/com/hoppinzq/agent/command/AgentCommandHandler.java",
+                          "responsibility": "识别 /stats、/usage、/exit；命中时不进入模型上下文。",
+                          "keySymbols": [
+                            "isCommand",
+                            "handleCommand"
+                          ],
+                          "targetArticleId": "loop"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "l3",
+                      "label": "协议与状态",
+                      "role": "可替换的边界",
+                      "nodes": [
+                        {
+                          "id": "n-provider",
+                          "title": "LlmProviders",
+                          "subtitle": "OpenAI / Anthropic",
+                          "techTag": "client/",
+                          "icon": "server",
+                          "filePath": "src/main/java/com/hoppinzq/agent/client/LlmProviders.java",
+                          "responsibility": "按 AIConstants.PROVIDER 选择协议实现；内核只见 LlmProvider 接口。",
+                          "keySymbols": [
+                            "create",
+                            "complete"
+                          ],
+                          "targetArticleId": "tools"
+                        },
+                        {
+                          "id": "n-tool",
+                          "title": "ToolDefinition",
+                          "subtitle": "名字加 JSON Schema",
+                          "techTag": "tool/",
+                          "icon": "module",
+                          "filePath": "src/main/java/com/hoppinzq/agent/tool/ToolDefinition.java",
+                          "responsibility": "向模型描述工具；模型返回名字与参数后，由 ZQAgent 匹配并执行。",
+                          "keySymbols": [
+                            "BashDefinition",
+                            "invoke"
+                          ],
+                          "targetArticleId": "tools"
+                        },
+                        {
+                          "id": "n-session",
+                          "title": "SessionManager",
+                          "subtitle": ".sessions/*.json",
+                          "techTag": "session/",
+                          "icon": "database",
+                          "filePath": "src/main/java/com/hoppinzq/agent/session/SessionManager.java",
+                          "responsibility": "启动时恢复历史，每条消息追加时同步落盘；没有数据库。",
+                          "keySymbols": [
+                            "bootstrap",
+                            "onMessageAppended"
+                          ],
+                          "targetArticleId": "session"
+                        }
+                      ]
+                    }
+                  ],
+                  "connections": [
+                    {
+                      "from": "n-agent01",
+                      "to": "n-zqagent",
+                      "label": "装配",
+                      "style": "solid"
+                    },
+                    {
+                      "from": "n-zqagent",
+                      "to": "n-provider",
+                      "label": "请求",
+                      "style": "solid"
+                    },
+                    {
+                      "from": "n-zqagent",
+                      "to": "n-tool",
+                      "label": "执行",
+                      "style": "solid"
+                    },
+                    {
+                      "from": "n-zqagent",
+                      "to": "n-session",
+                      "label": "落盘",
+                      "style": "dashed"
+                    }
+                  ]
+                },
+                {
+                  "type": "prose",
+                  "paragraphs": [
+                    "`Agent01.main` 只做四件事：`LlmProviders.create()`、把 `BashDefinition` 放进 `tools`、设置系统提示词、调用 `SessionManager.bootstrap(args)`。它不继承 ZQAgent，组装完就退场。",
+                    "真正的循环在 `ZQAgent.run()`：读一行、问一次模型、有工具就执行、把结果回灌，再问。这条链路在整个 01–25 里保持不变。"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "sec-overview-files",
+              "title": "26 个文件，4 个主角",
+              "level": 2,
+              "blocks": [
+                {
+                  "type": "file_responsibility_list",
+                  "title": "先读这四个",
+                  "items": [
+                    {
+                      "path": "src/main/java/com/hoppinzq/agent/Agent01.java",
+                      "symbol": "main",
+                      "role": "装配",
+                      "keyDetail": "看它注入了什么、没有注入什么，就能知道这个模块启用了哪些能力。01 只有 bash。"
+                    },
+                    {
+                      "path": "src/main/java/com/hoppinzq/agent/base/ZQAgent.java",
+                      "symbol": "run",
+                      "role": "主循环",
+                      "keyDetail": "外层处理对话，内层追工具调用；所有能力钩子的分发点也在这里。"
+                    },
+                    {
+                      "path": "src/main/java/com/hoppinzq/agent/tool/ToolDefinition.java",
+                      "symbol": "BashDefinition",
+                      "role": "工具契约",
+                      "keyDetail": "name、description、inputSchema、入参类、执行函数五件套，模型只看见前三件。"
+                    },
+                    {
+                      "path": "src/main/java/com/hoppinzq/agent/session/SessionManager.java",
+                      "symbol": "bootstrap",
+                      "role": "会话",
+                      "keyDetail": "恢复还是新建、历史怎么回灌、每条消息怎么写盘，都在这一个类里。"
+                    }
+                  ]
+                },
+                {
+                  "type": "prose",
+                  "paragraphs": [
+                    "`client/` 下是协议实现，01 默认走 OpenAI 兼容的 DeepSeek 地址；换成 `PROVIDER=anthropic` 不需要改循环。",
+                    "剩下的 `MessageConverter`、`SessionStore` 与 `capability/*` 是支撑件：前两个在 3 个文件里完成消息双向转换与 `.sessions/<id>.json` 读写，后两个定义能力契约。01 本身不注册任何能力包，所以 `capability/` 只有三个接口。"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "sec-overview-film",
+              "title": "整本一支演示片",
               "level": 2,
               "blocks": [
                 {
                   "type": "film_embed",
-                  "title": "一个工具，一个循环",
+                  "title": "一个工具，一个循环 · 全书演示片",
                   "src": "films/agent-01-baseloop/ch01/index.html",
+                  "caption": "用 68 秒把入口装配、主循环、工具分发、会话落盘与冒烟测试串成一条线",
+                  "durationSeconds": 68,
+                  "height": 480,
                   "beats": [
                     {
                       "id": "open",
                       "title": "片头",
-                      "at": 5.5
+                      "at": 3.5
                     },
                     {
                       "id": "loop",
-                      "title": "循环",
+                      "title": "主循环",
                       "at": 0.8
                     },
                     {
-                      "id": "deep",
-                      "title": "深入",
-                      "at": 1.0
+                      "id": "inner",
+                      "title": "内层条件",
+                      "at": 0.8
                     },
                     {
-                      "id": "run",
-                      "title": "真实运行",
-                      "at": 1.0
+                      "id": "tool",
+                      "title": "唯一的工具",
+                      "at": 0.8
                     },
                     {
-                      "id": "code",
-                      "title": "循环本身",
-                      "at": 1.0
+                      "id": "session",
+                      "title": "会话落盘",
+                      "at": 0.8
                     },
                     {
-                      "id": "echo",
-                      "title": "回响",
-                      "at": 1.0
+                      "id": "test",
+                      "title": "冒烟测试",
+                      "at": 0.8
                     },
                     {
                       "id": "end",
@@ -88,225 +290,397 @@
                       "at": 0.8
                     }
                   ],
-                  "caption": "把模块 01 的真实会话演成七幕：一次工具调用循环、一次真实运行，以及二十五个模块共用的内核。",
-                  "poster": "films/agent-01-baseloop/img/cover.webp",
-                  "durationSeconds": 203.84,
-                  "credit": "旁白与画面由 hoppinzq-tutorial 生成；配音 Edge TTS zh-CN-YunxiNeural；底乐 J. S. Bach, Cello Suite No. 1 Prelude (BWV 1007), performed by Fopseh, CC0, Wikimedia Commons。"
-                },
-                {
-                  "type": "prose",
-                  "paragraphs": [
-                    "2026-12-06 的真实会话里，用户只说了一句「看看当前目录下有哪些文件」，模型先调 bash 执行 dir /b，拿到 7 个目录与 2 个文件；它没有立刻总结，又补了一条确认路径的命令，才回答。",
-                    "两次工具调用、一次回答，3 次 LLM 请求，输入 5,404 token、输出 435 token，缓存命中 3,456（64.0%）。数字来自 papermorph/tools/agent-01-baseloop/run-module.log 末尾的 /stats。"
-                  ]
-                },
-                {
-                  "type": "callout",
-                  "variant": "insight",
-                  "title": "循环替模型追问，模型只负责决定下一步",
-                  "body": "模型看不到终端，只看到 executeToolCalls 回灌的上一轮输出。补第二条命令不是写死的流程，而是循环把每次结果原样送回后模型自己的选择。"
+                  "credit": "旁白与画面由 hoppinzq-tutorial 生成；配音 zh-CN-YunxiNeural（Edge TTS）"
                 }
               ]
             },
             {
-              "id": "sec-loop-contract",
-              "title": "四个对象撑起一圈循环",
+              "id": "sec-overview-why",
+              "title": "循环为什么值得单独成章",
               "level": 2,
               "blocks": [
                 {
                   "type": "prose",
                   "paragraphs": [
-                    "ZQAgent 的字段只有几样：systemPrompt、messageParams、tools、provider 与可选的 sessionManager。循环不改这些对象的形状，只负责按顺序把它们交给模型。",
-                    "LlmMessage 把三种角色压成同一个类型：user 带文本，assistant 带文本与 toolCalls，tool 带 toolCallId 与结果文本。LlmResponse.FinishReason 只有 STOP、LENGTH、TOOL_CALLS 三个值，循环只认最后一个。",
-                    "ToolDefinition 管工具的说明书，LlmProvider 管协议翻译。要加第二件工具，不需要改循环：往 tools 列表里再加一个定义，下一轮请求就会带上它。"
+                    "后面的 24 个模块分别加 todo、subagent、skill、compress、permission；它们改的是工具列表和钩子，不约而同地复用同一段 `while (hasPendingToolCalls(response))`。",
+                    "把 `ZQAgent.run()` 这段循环当内核冻结，代价是入口类必须学会装配而不是覆写；收益是每个新能力都可以独立测试，不必复制 `while (hasPendingToolCalls(response))` 这 4 行。"
+                  ]
+                },
+                {
+                  "type": "callout",
+                  "variant": "insight",
+                  "title": "能力只挂四个钩子，循环本身不分支",
+                  "body": "`beforeLlmCall`、`afterLlmResponse`、`beforeToolCall`、`afterToolCall` 四个点覆盖了压缩、权限、记账、记忆；能力再多，主循环的 if 语句数量不变。"
+                }
+              ]
+            }
+          ],
+          "relatedFiles": [
+            {
+              "path": "src/main/java/com/hoppinzq/agent/Agent01.java",
+              "role": "入口"
+            },
+            {
+              "path": "src/main/java/com/hoppinzq/agent/base/ZQAgent.java",
+              "role": "主循环"
+            },
+            {
+              "path": "README.md",
+              "role": "模块说明（部分历史段落已过期）"
+            }
+          ]
+        },
+        {
+          "id": "setup",
+          "slug": "setup",
+          "chapterTitle": "快速开始",
+          "title": "把 01 跑起来",
+          "subtitle": "一个环境变量、一条 Maven 命令；Windows 与 Linux 只差 shell 类型",
+          "readingMinutes": 4,
+          "viewsLabel": "上手",
+          "scopeLabel": "适用: 环境配置",
+          "updatedAt": "2026-12-09",
+          "hasBotanicalBanner": false,
+          "leadSummary": "需要 Java 17、Maven 3.6 和一个能用的 DEEPSEEK_API_KEY；启动后直接用自然语言下命令。",
+          "prevArticleId": "overview",
+          "nextArticleId": "loop",
+          "sections": [
+            {
+              "id": "sec-setup-config",
+              "title": "配置只有三处",
+              "level": 2,
+              "blocks": [
+                {
+                  "type": "prose",
+                  "paragraphs": [
+                    "`AIConstants.PROVIDER` 默认 `openai`，对应 `OPENAI_BASE_URL=https://api.deepseek.com`；换 Anthropic 协议时同时改 `PROVIDER` 与 `ANTHROPIC_BASE_URL`。",
+                    "`API_KEY` 从环境变量 `DEEPSEEK_API_KEY` 读取，没有硬编码；`MODEL` 默认 `deepseek-v4-flash`，换模型只改 `AIConstants` 里这一行。",
+                    "`UNRESTRICTED_PATH_MODE` 设为 `true` 关掉路径沙箱，本机调试时少一次路径判断；代价是模型可以读写任意绝对路径，只剩 `DANGEROUS_COMMANDS` 黑名单兜底。"
                   ]
                 },
                 {
                   "type": "comparison_table",
-                  "title": "循环内外的职责划分",
+                  "title": "两种系统的运行方式",
                   "headers": [
-                    "对象",
-                    "循环里用它做什么",
-                    "循环不碰的部分"
+                    "系统",
+                    "编译命令",
+                    "默认 shell",
+                    "输出编码"
                   ],
                   "rows": [
                     [
-                      "messageParams",
-                      "每次请求原样带上，工具结果追加在这里",
-                      "持久化由 SessionManager 决定"
+                      "Windows",
+                      "mvn -pl hoppinzq-module-agent-01-baseloop compile",
+                      "cmd.exe /c",
+                      "GBK"
                     ],
                     [
-                      "ToolDefinition",
-                      "作为 tools 列表发给模型，按 name 匹配执行",
-                      "JSON Schema 的协议转换在 Provider"
-                    ],
-                    [
-                      "LlmResponse",
-                      "读 finishReason 决定是否继续",
-                      "usage 记账由 SessionManager 负责"
-                    ],
-                    [
-                      "LlmProvider",
-                      "只调用 complete(request)",
-                      "重试、超时、流式都在实现类内部"
+                      "Linux / macOS",
+                      "mvn -pl hoppinzq-module-agent-01-baseloop compile",
+                      "bash -c",
+                      "UTF-8"
                     ]
                   ]
                 }
               ]
             },
             {
+              "id": "sec-setup-run",
+              "title": "启动与会话选择",
+              "level": 2,
+              "blocks": [
+                {
+                  "type": "prose",
+                  "paragraphs": [
+                    "首次运行 `SessionManager.bootstrap(args)` 发现没有历史会话，直接新建一个 `yyyyMMdd-HHmmss-XXXX` 的 id，并在 `.sessions/` 下写一个空文件。",
+                    "再次运行会列出历史会话；输入序号恢复，直接回车开新会话。也可以 `java ... Agent01 <sessionId>` 直接恢复指定 id。"
+                  ]
+                },
+                {
+                  "type": "callout",
+                  "variant": "warning",
+                  "title": "bash 工具真的能执行任意命令",
+                  "body": "`Tools.executeBash` 只有一份危险命令黑名单和 120 秒超时，没有沙箱。`UNRESTRICTED_PATH_MODE=true` 时路径也不受限，别把 01 直接暴露给不可信输入。"
+                }
+              ]
+            },
+            {
+              "id": "sec-setup-verify",
+              "title": "怎么确认跑通了",
+              "level": 2,
+              "blocks": [
+                {
+                  "type": "prose",
+                  "paragraphs": [
+                    "输入“查看当前目录”应看到一条 `工具: bash(...)` 与一行 `结果: ...`；这说明模型调用、工具执行、结果回灌三段都通了。",
+                    "没有工具调用也能正常结束：直接问“你好”，模型回文本后循环停在 `hasPendingToolCalls == false`，不会卡住。"
+                  ]
+                }
+              ]
+            }
+          ],
+          "relatedFiles": [
+            {
+              "path": "src/main/java/com/hoppinzq/agent/constant/AIConstants.java",
+              "role": "协议、地址、密钥、模型"
+            },
+            {
+              "path": "src/main/java/com/hoppinzq/agent/Agent01.java",
+              "role": "入口与系统提示词"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch-internals",
+      "title": "深入解析",
+      "description": "主循环、工具分发、会话落盘",
+      "order": 2,
+      "articles": [
+        {
+          "id": "loop",
+          "slug": "loop",
+          "chapterTitle": "深入解析",
+          "title": "主循环：两层 while 各管一件事",
+          "subtitle": "外层等用户，内层追工具；两层之间没有第三层",
+          "readingMinutes": 9,
+          "viewsLabel": "核心机制",
+          "scopeLabel": "适用: Agent 入门",
+          "updatedAt": "2026-12-09",
+          "hasBotanicalBanner": true,
+          "leadSummary": "外层 while 只做“读一行、问一次模型”；一旦模型要工具，内层 while 接着追到它不再要为止。",
+          "nextArticleId": "tools",
+          "sections": [
+            {
               "id": "sec-loop-flow",
-              "title": "一次调用走完一圈",
+              "title": "一次提问穿过哪里",
               "level": 2,
               "blocks": [
                 {
                   "type": "call_flow",
-                  "title": "一句输入到一次回答",
-                  "trigger": "用户在终端输入「看看当前目录下有哪些文件」",
+                  "title": "从键盘到工具结果回灌",
+                  "trigger": "用户在终端输入一条指令",
                   "steps": [
                     {
                       "stepNumber": 1,
-                      "title": "读取输入并追加为 user 消息",
+                      "title": "读入一行并跳过空行",
                       "filePath": "src/main/java/com/hoppinzq/agent/base/ZQAgent.java",
-                      "functionName": "scanner.nextLine",
-                      "inputSummary": "输入流第 1 行：看看当前目录下有哪些文件",
-                      "outputSummary": "messageParams 末尾新增 role=user 消息",
-                      "description": "空输入直接丢弃；以斜杠开头的命令交给 AgentCommandHandler，不会发给模型。"
+                      "functionName": "run",
+                      "inputSummary": "scanner.nextLine() 返回字符串",
+                      "outputSummary": "空输入被 continue 丢弃；非空进入命令判断",
+                      "description": "Scanner 阻塞在主线程上，所以 01 号模块没有并发；这也是后面 background 能力出现的原因。"
                     },
                     {
                       "stepNumber": 2,
-                      "title": "组装请求发给模型",
+                      "title": "斜杠命令旁路",
                       "filePath": "src/main/java/com/hoppinzq/agent/base/ZQAgent.java",
-                      "functionName": "chatMessage",
-                      "inputSummary": "messageParams 1 条 + tools=[bash] + systemPrompt",
-                      "outputSummary": "LlmResponse{finishReason=TOOL_CALLS, toolCalls=[bash]}",
-                      "description": "provider 把中立请求翻译成当前协议的字段，模型回一个工具调用而不是文本。"
+                      "functionName": "run",
+                      "inputSummary": "userInput 以 / 开头",
+                      "outputSummary": "AgentCommandHandler.handleCommand 处理，不进入 messageParams",
+                      "description": "命令不发给模型，否则历史里会多出一条模型看不懂的 user 消息。"
                     },
                     {
                       "stepNumber": 3,
-                      "title": "执行工具调用",
+                      "title": "追加用户消息",
                       "filePath": "src/main/java/com/hoppinzq/agent/base/ZQAgent.java",
-                      "functionName": "executeToolCalls",
-                      "inputSummary": "ToolCall{id=call_1, name=bash, argumentsJson={\"command\":\"dir /b\"}}",
-                      "outputSummary": "role=tool 消息，text=7 个目录与 2 个文件的列表",
-                      "description": "按 name 在 tools 列表里找到定义，解析 JSON 入参，调用 Tools.executeBash。"
+                      "functionName": "appendMessage",
+                      "inputSummary": "LlmMessage.user(userInput)",
+                      "outputSummary": "messageParams 末尾多一条 role=user，并已落盘",
+                      "description": "所有追加都走 appendMessage，落盘与内存因此不会分叉。"
                     },
                     {
                       "stepNumber": 4,
-                      "title": "结果回灌后再请求一次",
+                      "title": "第一次模型调用",
                       "filePath": "src/main/java/com/hoppinzq/agent/base/ZQAgent.java",
                       "functionName": "chatMessage",
-                      "inputSummary": "messageParams 含 user + assistant + tool 共 3 条",
-                      "outputSummary": "LlmResponse{finishReason=STOP, toolCalls=[]}",
-                      "description": "模型看到目录列表后决定再确认路径，于是这一轮仍是工具调用；第二次回灌后它才给出文本回答。"
+                      "inputSummary": "messageParams 活引用 + tools 列表",
+                      "outputSummary": "LlmResponse，finishReason 可能是 TOOL_CALLS",
+                      "description": "chatMessage 是唯一的 OpenAI / Anthropic 协议出口，Provider 的选择在 LlmProviders.create。"
                     },
                     {
                       "stepNumber": 5,
-                      "title": "退出内层循环",
+                      "title": "执行工具并回灌",
                       "filePath": "src/main/java/com/hoppinzq/agent/base/ZQAgent.java",
-                      "functionName": "hasPendingToolCalls",
-                      "inputSummary": "finishReason=STOP 且 toolCalls 为空",
-                      "outputSummary": "控制权回到外层 while (true)，等待下一句输入",
-                      "description": "退出不是额外的一次判断，而是 while 条件为 false 后自然离开；外层继续阻塞在 scanner。"
+                      "functionName": "executeToolCalls",
+                      "inputSummary": "assistant 消息里的 ToolCall 列表",
+                      "outputSummary": "N 条 role=tool 消息，tool_call_id 与调用一一对应",
+                      "description": "每个 ToolCall 必须配一条 tool 消息；少一条，下一次请求就会被协议拒绝。"
                     }
                   ]
                 },
                 {
                   "type": "prose",
                   "paragraphs": [
-                    "第 2 步与第 4 步是同一个 chatMessage，区别只在上下文的最后几条：前一次以 user 结尾，后一次以 tool 结尾。模型靠这个位置判断上一轮动作有没有结果。",
-                    "第 5 步不是额外的判断函数，而是 hasPendingToolCalls 返回 false 后自然离开 while；外层 while (true) 继续等下一句输入。"
+                    "外层 `while (true)` 的退出条件只有一个：进程被杀或用户输入触发 `/exit`。它不判断任务是否完成，因为多轮对话本来就没有“完成”这个状态。",
+                    "真正的结束信号在内层：`hasPendingToolCalls(response)` 为假时，模型给出的是普通文本，本轮就结束，控制权回到键盘。"
                   ]
                 }
               ]
             },
             {
-              "id": "sec-loop-code",
-              "title": "内层循环的二十九行",
+              "id": "sec-loop-outer",
+              "title": "外层：读入、追问、追加",
               "level": 2,
               "blocks": [
                 {
                   "type": "code_walkthrough",
-                  "title": "内层循环的二十九行",
+                  "title": "外层循环的骨架",
                   "filePath": "src/main/java/com/hoppinzq/agent/base/ZQAgent.java",
                   "language": "java",
-                  "startLine": 139,
-                  "summary": "工具循环的完整退出路径：判断是否还要工具、执行并回灌结果、再请求模型，任何一步失败都退回外层。",
-                  "code": "            while (hasPendingToolCalls(response)) {\n                List<LlmMessage> toolResults = executeToolCalls(message);\n                if (toolResults.isEmpty()) {\n                    // 防御：本轮没有任何有效工具调用，继续请求只会死循环\n                    break;\n                }\n                messageParams.addAll(toolResults);\n                if (sessionManager != null) {\n                    sessionManager.onToolMessagesAppended(toolResults);\n                }\n\n                try {\n                    response = chatMessage(messageParams);\n                } catch (Exception e) {\n                    System.out.println(\"错误: \" + e.getMessage());\n                    break;\n                }\n                message = response.getMessage();\n                if (message == null) {\n                    System.out.println(\"错误: 响应中没有消息\");\n                    break;\n                }\n                appendMessage(message);\n                recordUsageIfNeeded(response);\n                printText(message);\n            }\n            // 非 tool_calls 退出：检查是否被截断\n            warnIfTruncated(response);\n        }",
+                  "startLine": 107,
+                  "summary": "把键盘输入变成一轮模型调用，失败时保留历史并继续等待下一条输入",
+                  "code": "        while (true) {\n            System.out.print(\"\\u001b[94m你\\u001b[0m: \");\n            String userInput = scanner.nextLine();\n            if (userInput.isEmpty()) {\n                continue;\n            }\n            // 特殊命令：不发送给 LLM\n            if (commandHandler != null && commandHandler.isCommand(userInput)) {\n                commandHandler.handleCommand(userInput);\n                continue;\n            }\n            appendMessage(LlmMessage.user(userInput));\n\n            LlmResponse response;\n            try {\n                response = chatMessage(messageParams);\n            } catch (Exception e) {\n                System.out.println(\"错误: \" + e.getMessage());\n                e.printStackTrace();\n                continue;\n            }\n            LlmMessage message = response.getMessage();\n            if (message == null) {\n                System.out.println(\"错误: 响应中没有消息\");\n                continue;\n            }\n            appendMessage(message);\n            recordUsageIfNeeded(response);\n            // 每次 create 后都打印 assistant 的文本输出，避免纯文本回复（无工具调用）被静默吞掉\n            printText(message);\n\n            // canonical agentic loop：以 finish_reason == tool_calls 为循环条件\n            while (hasPendingToolCalls(response)) {\n                List<LlmMessage> toolResults = executeToolCalls(message);\n                if (toolResults.isEmpty()) {\n                    // 防御：本轮没有任何有效工具调用，继续请求只会死循环\n                    break;\n                }\n                messageParams.addAll(toolResults);",
                   "annotations": [
                     {
-                      "id": "ann-loop-cond",
+                      "id": "ann-1",
                       "marker": "①",
-                      "lineStart": 139,
-                      "lineEnd": 139,
-                      "symbolName": "hasPendingToolCalls",
-                      "title": "循环条件只看还有没有工具调用",
-                      "explanation": "finish_reason 是主判据，toolCalls 非空是兜底。个别 OpenAI 兼容端点返回工具调用却仍报 stop，只认 finish_reason 会让循环提前退出。"
+                      "lineStart": 108,
+                      "lineEnd": 112,
+                      "symbolName": "nextLine",
+                      "title": "空行直接丢弃",
+                      "explanation": "空输入若进入历史，模型会收到一条空 user 消息，多数后端会返回 400。这里用 continue 把它挡在 messageParams 之前。"
                     },
                     {
-                      "id": "ann-empty",
+                      "id": "ann-2",
                       "marker": "②",
-                      "lineStart": 140,
+                      "lineStart": 114,
+                      "lineEnd": 117,
+                      "symbolName": "isCommand",
+                      "title": "斜杠命令不发给模型",
+                      "explanation": "命令在追加消息之前处理，所以 /stats、/exit 不会污染上下文；这也是能力注册的斜杠命令能共用同一入口的原因。"
+                    },
+                    {
+                      "id": "ann-3",
+                      "marker": "③",
+                      "lineStart": 118,
+                      "lineEnd": 118,
+                      "symbolName": "appendMessage",
+                      "title": "先追加再请求",
+                      "explanation": "appendMessage 同时写内存与磁盘；如果先请求后追加，进程中途崩溃时这条用户输入就丢了。"
+                    },
+                    {
+                      "id": "ann-4",
+                      "marker": "④",
+                      "lineStart": 122,
+                      "lineEnd": 122,
+                      "symbolName": "chatMessage",
+                      "title": "所有协议差异收在这一行",
+                      "explanation": "OpenAI 与 Anthropic 的请求体在 chatMessage 里才成形，循环本身不关心协议字段。"
+                    },
+                    {
+                      "id": "ann-5",
+                      "marker": "⑤",
+                      "lineStart": 139,
                       "lineEnd": 144,
                       "symbolName": "executeToolCalls",
-                      "title": "空结果必须立刻跳出",
-                      "explanation": "工具名写错或参数完全无法执行时，这一轮没有任何 role=tool 消息可回灌；继续请求只会让模型重复同一个无效调用，所以这里用 break 而不是 continue。"
-                    },
+                      "title": "内层循环从工具调用开始",
+                      "explanation": "toolResults 为空时立刻 break：个别后端返回 tool_calls 却给不出有效调用，继续请求会原地死循环。"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "sec-loop-inner",
+              "title": "内层：追到模型不再要工具",
+              "level": 2,
+              "blocks": [
+                {
+                  "type": "code_walkthrough",
+                  "title": "工具结果回灌与下一轮请求",
+                  "filePath": "src/main/java/com/hoppinzq/agent/base/ZQAgent.java",
+                  "language": "java",
+                  "startLine": 146,
+                  "summary": "把工具结果写回历史，再问一次模型；直到 finishReason 不再是工具调用",
+                  "code": "                if (sessionManager != null) {\n                    sessionManager.onToolMessagesAppended(toolResults);\n                }\n\n                try {\n                    response = chatMessage(messageParams);\n                } catch (Exception e) {\n                    System.out.println(\"错误: \" + e.getMessage());\n                    break;\n                }\n                message = response.getMessage();\n                if (message == null) {\n                    System.out.println(\"错误: 响应中没有消息\");\n                    break;\n                }\n                appendMessage(message);\n                recordUsageIfNeeded(response);\n                printText(message);\n            }\n            // 非 tool_calls 退出：检查是否被截断\n            warnIfTruncated(response);\n        }",
+                  "annotations": [
                     {
-                      "id": "ann-persist",
-                      "marker": "③",
-                      "lineStart": 145,
+                      "id": "ann-1",
+                      "marker": "①",
+                      "lineStart": 146,
                       "lineEnd": 148,
                       "symbolName": "onToolMessagesAppended",
-                      "title": "回灌与落盘是同一步",
-                      "explanation": "工具结果先追加进 messageParams，再交给会话管理器合并落盘。少了后一步，重启恢复时会看到 assistant 的工具调用却找不到对应结果，Anthropic 协议会直接拒答。"
+                      "title": "工具结果合并落盘",
+                      "explanation": "一轮可能有多条 tool 消息，落盘时合并成一条 user 快照；resume 时再展开，避免会话文件膨胀。"
                     },
                     {
-                      "id": "ann-retry",
-                      "marker": "④",
+                      "id": "ann-2",
+                      "marker": "②",
                       "lineStart": 150,
                       "lineEnd": 155,
                       "symbolName": "chatMessage",
-                      "title": "模型调用失败就退回外层",
-                      "explanation": "循环内的异常不重试，直接 break 回外层等用户下一句；重试留给 provider 的 HTTP 层，避免在同一条无效上下文上反复烧 token。"
+                      "title": "回灌后再请求",
+                      "explanation": "这里不复用上一次 response，因为 messageParams 已经多了工具结果；复用的结果一定是旧上下文。"
                     },
                     {
-                      "id": "ann-append",
-                      "marker": "⑤",
+                      "id": "ann-3",
+                      "marker": "③",
                       "lineStart": 161,
                       "lineEnd": 163,
                       "symbolName": "appendMessage",
-                      "title": "先落盘 assistant，再记账再打印",
-                      "explanation": "appendMessage 同步写会话，recordUsageIfNeeded 才能把 usage 的 callIndex 对上刚写入的 assistant 序号；顺序反了，账本里的第几次调用会对错消息。"
+                      "title": "assistant 消息立即入历史",
+                      "explanation": "下一轮请求要把上一轮的 assistant tool_calls 一起带上，否则 tool_call_id 找不到对应调用。"
+                    },
+                    {
+                      "id": "ann-4",
+                      "marker": "④",
+                      "lineStart": 165,
+                      "lineEnd": 166,
+                      "symbolName": "warnIfTruncated",
+                      "title": "截断要吵出来",
+                      "explanation": "max_tokens 截断会让 tool_calls 只剩半截；静默继续只会反复失败，所以这里直接打印警告。"
+                    }
+                  ]
+                },
+                {
+                  "type": "prose",
+                  "paragraphs": [
+                    "内层的循环条件是 `hasPendingToolCalls`，不是“消息里有 tool_calls”。前者读 `finishReason`，后者读消息体，两者在兼容后端上可能不一致。",
+                    "代码同时检查两者：`FinishReason.TOOL_CALLS` 优先，消息体非空兜底。代价是极少数后端两条都不给时，工具结果会被当成普通回复结束。"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "sec-limit",
+              "title": "循环没有步数上限",
+              "level": 2,
+              "blocks": [
+                {
+                  "type": "code_walkthrough",
+                  "title": "为什么要有 runTask 这条旁路",
+                  "filePath": "src/main/java/com/hoppinzq/agent/base/ZQAgent.java",
+                  "language": "java",
+                  "startLine": 404,
+                  "summary": "交互式 run 没有迭代上限，程序化 runTask 用 30 轮硬闸防止无限烧 token",
+                  "code": "    public String runTask(String prompt) {\n        appendMessage(LlmMessage.user(prompt));\n        int iterations = 0;\n        while (true) {\n            if (++iterations > SUBTASK_MAX_ITERATIONS) {\n                return \"Error: 已达单次任务最大迭代轮次 \" + SUBTASK_MAX_ITERATIONS\n                        + \"，任务终止。请把任务拆解得更小，或分多次委派。\";\n            }\n            LlmResponse response;\n            try {\n                response = chatMessage(messageParams);\n            } catch (Exception e) {\n                return \"Error: \" + e.getMessage();\n            }\n            LlmMessage message = response.getMessage();\n            if (message == null) {\n                return \"Error: 响应中没有消息\";\n            }\n            appendMessage(message);\n            recordUsageIfNeeded(response);\n\n            List<LlmMessage> toolResults = executeToolCalls(message);\n            if (toolResults.isEmpty()) {\n                // 没有工具调用：文本回复即本轮结果（截断告警与主循环同语义）\n                warnIfTruncated(response);\n                return message.getText() == null ? \"\" : message.getText();\n            }\n            messageParams.addAll(toolResults);\n            if (sessionManager != null) {\n                sessionManager.onToolMessagesAppended(toolResults);\n            }\n        }",
+                  "annotations": [
+                    {
+                      "id": "ann-1",
+                      "marker": "①",
+                      "lineStart": 408,
+                      "lineEnd": 411,
+                      "symbolName": "SUBTASK_MAX_ITERATIONS",
+                      "title": "交互式不设上限",
+                      "explanation": "人在键盘前能随时 Ctrl+C，所以 run 不需要计数；程序驱动的任务没有这个人在场，必须给硬闸。"
+                    },
+                    {
+                      "id": "ann-2",
+                      "marker": "②",
+                      "lineStart": 425,
+                      "lineEnd": 430,
+                      "symbolName": "executeToolCalls",
+                      "title": "没有工具调用即收工",
+                      "explanation": "runTask 把最后一次纯文本当作任务结果返回，调用方只拿到字符串，不感知循环结构。"
                     }
                   ]
                 },
                 {
                   "type": "callout",
                   "variant": "warning",
-                  "title": "空工具结果必须 break，不能 continue",
-                  "body": "工具名拼错时 executeToolCalls 会返回空列表；如果继续请求，模型看到上下文没变，会重复同一个无效调用，直到撞上 max_tokens 或被人工打断。"
-                }
-              ]
-            },
-            {
-              "id": "sec-loop-boundary",
-              "title": "边界：三种停下来的方式",
-              "level": 3,
-              "blocks": [
-                {
-                  "type": "prose",
-                  "paragraphs": [
-                    "正常退出只有一种：finishReason 是 STOP，且 toolCalls 为空。此时内层 while 结束，warnIfTruncated 检查有没有被 MAX_TOKENS=12500 截断。",
-                    "异常退出有三种：工具执行抛异常会被包成一条文本错误回灌；chatMessage 抛异常直接 break 回外层；工具列表为空直接 break。三种都不会让进程崩溃，但都要求模型下一轮自己纠正。",
-                    "真正会让循环停不下来的是截断：finish_reason=length 时工具调用 JSON 可能只写了一半，模型下一轮仍想补全。warnIfTruncated 只打印警告，不自动重试，这是模块 12 才补的错误恢复。"
-                  ]
-                },
-                {
-                  "type": "callout",
-                  "variant": "warning",
-                  "title": "截断告警只提示，不修复",
-                  "body": "看到 [警告] 本轮回复被 max_tokens=12500 截断 时，先调大 MAX_TOKENS 或拆小任务；循环本身没有重试逻辑。"
+                  "title": "给内层加步数上限会改变交互语义",
+                  "body": "`run()` 里没有计数，是因为用户可能连续追问二十轮都能看到输出；把 30 这个常量的判断搬进外层，会让长对话在第 31 轮被强行截断。要限流应在 Provider 层做，而不是改循环条件。"
                 }
               ]
             }
@@ -314,229 +688,256 @@
           "relatedFiles": [
             {
               "path": "src/main/java/com/hoppinzq/agent/base/ZQAgent.java",
-              "role": "内层工具循环与请求组装"
+              "role": "主循环与工具分发"
             },
             {
-              "path": "src/main/java/com/hoppinzq/agent/client/LlmMessage.java",
-              "role": "三种角色的中立消息"
-            },
-            {
-              "path": "src/main/java/com/hoppinzq/agent/client/LlmResponse.java",
-              "role": "三种 FinishReason"
-            },
-            {
-              "path": "src/main/java/com/hoppinzq/agent/Agent01.java",
-              "role": "模块入口与装配"
+              "path": "src/main/java/com/hoppinzq/agent/constant/AIConstants.java",
+              "role": "迭代上限与模型参数"
             }
           ]
         },
         {
-          "id": "bash-tool",
-          "slug": "bash-tool",
-          "chapterTitle": "循环本身",
-          "title": "唯一的一件工具",
-          "subtitle": "ToolDefinition 把名称、说明、JSON Schema 和执行函数钉在一起",
-          "readingMinutes": 5,
-          "viewsLabel": "工具拆解",
-          "scopeLabel": "适用: 工具集成",
-          "updatedAt": "2026-12-08",
-          "leadSummary": "一个工具就够跑通循环；真正决定上限的是工具描述与执行边界。",
-          "prevArticleId": "loop-core",
-          "nextArticleId": "session-protocol",
+          "id": "tools",
+          "slug": "tools",
+          "chapterTitle": "深入解析",
+          "title": "一个工具如何被模型选中并执行",
+          "subtitle": "从 JSON Schema 到进程输出，中间只有匹配名字、解析参数、调用函数三步",
+          "readingMinutes": 10,
+          "viewsLabel": "核心机制",
+          "scopeLabel": "适用: 工具调用入门",
+          "updatedAt": "2026-12-09",
+          "hasBotanicalBanner": false,
+          "leadSummary": "模型只会返回一个名字和一段 JSON；把它变成一个真实进程，全靠 executeToolCalls 里的名字匹配。",
+          "prevArticleId": "loop",
+          "nextArticleId": "session",
           "sections": [
             {
-              "id": "sec-tool-contract",
-              "title": "工具定义是一份协议",
+              "id": "sec-tool-protocol",
+              "title": "协议只看名字与 JSON",
               "level": 2,
               "blocks": [
                 {
                   "type": "prose",
                   "paragraphs": [
-                    "ToolDefinition 把五样东西绑在一起：name、description、inputSchema、参数 Class、执行函数。模型只看到前三样，程序只用后两样，中间靠 name 对齐。",
-                    "模块 01 的 BashDefinition 是静态字段，构造时就把 BashInput.class 与 Tools::executeBash 固定下来。Agent01.main 只做一次 tools.add(BashDefinition)，没有第二件工具。"
+                    "`ToolDefinition` 只往请求里放三样东西：`name`、`description`、`inputSchema`。模型据此决定调不调、传什么，真正的执行函数 `function` 不参与序列化。",
+                    "`BashDefinition` 的 schema 把 `command` 与 `type` 都放进 `required`，代价是模型必须显式给 type；好处是不同 shell 的语义不会被默默猜错。"
                   ]
                 },
                 {
-                  "type": "callout",
-                  "variant": "insight",
-                  "title": "工具描述会进入每一次请求",
-                  "body": "description 与 inputSchema 不是文档，是每轮都要发给模型的输入。写长一句，25 轮工具循环就多付 25 次 token。"
+                  "type": "comparison_table",
+                  "title": "两种工具注册方式",
+                  "headers": [
+                    "注册方式",
+                    "type 字段",
+                    "执行入口",
+                    "典型使用者"
+                  ],
+                  "rows": [
+                    [
+                      "Function<String,String>",
+                      "为 null",
+                      "function.apply",
+                      "01 的 bash、03 的 todo"
+                    ],
+                    [
+                      "TypedToolFunction<T>",
+                      "具体入参类",
+                      "typedInvoker → function.apply",
+                      "04 之后的 sub_agent、skill"
+                    ]
+                  ]
                 }
               ]
             },
             {
-              "id": "sec-tool-schema",
-              "title": "Schema 里的两个参数",
+              "id": "sec-tool-dispatch",
+              "title": "名字匹配与参数解析",
               "level": 2,
               "blocks": [
                 {
                   "type": "code_walkthrough",
-                  "title": "bash 工具的定义",
+                  "title": "遍历 ToolCall 并找到对应工具",
+                  "filePath": "src/main/java/com/hoppinzq/agent/base/ZQAgent.java",
+                  "language": "java",
+                  "startLine": 206,
+                  "summary": "每个 ToolCall 先过能力拦截，再按名字找 ToolDefinition；找不到也算一次正常回灌",
+                  "code": "    private List<LlmMessage> executeToolCalls(LlmMessage message) {\n        List<LlmMessage> toolResults = new ArrayList<>();\n        for (LlmMessage.ToolCall call : message.getToolCalls()) {\n            String callId = call.getId();\n            String toolName = call.getName();\n            String arguments = call.getArgumentsJson();\n\n            // 能力拦截（如权限拒绝）：以拦截文本作为工具结果，不再执行\n            String intercepted = dispatchBeforeToolCall(call);\n            if (intercepted != null) {\n                if (!QUIET_ENABLE) {\n                    System.out.printf(\"拦截: %s%n\", intercepted);\n                }\n                toolResults.add(LlmMessage.tool(callId, intercepted));\n                continue;\n            }\n            if (!QUIET_ENABLE) {\n                System.out.printf(\"\\u001b[96m工具\\u001b[0m: %s(%s)%n\", toolName, arguments);\n            }\n\n            String toolResult = null;\n            Exception toolError = null;\n            ToolDefinition matched = null;\n            for (ToolDefinition tool : tools) {\n                if (tool.getName().equals(toolName)) {\n                    matched = tool;\n                    break;\n                }\n            }",
+                  "annotations": [
+                    {
+                      "id": "ann-1",
+                      "marker": "①",
+                      "lineStart": 208,
+                      "lineEnd": 211,
+                      "symbolName": "getToolCalls",
+                      "title": "一次回复可能带多个调用",
+                      "explanation": "OpenAI 允许一条 assistant 消息里并列多个 tool_calls，所以这里必须遍历而不是取第一个。"
+                    },
+                    {
+                      "id": "ann-2",
+                      "marker": "②",
+                      "lineStart": 214,
+                      "lineEnd": 221,
+                      "symbolName": "dispatchBeforeToolCall",
+                      "title": "能力可以抢先拒绝",
+                      "explanation": "权限能力返回非空字符串时，工具根本不执行，拦截文本直接当作结果回灌；05 之后的 skill、09 的 permission 都挂在这个点。"
+                    },
+                    {
+                      "id": "ann-3",
+                      "marker": "③",
+                      "lineStart": 229,
+                      "lineEnd": 234,
+                      "symbolName": "getName",
+                      "title": "名字是唯一路由键",
+                      "explanation": "没有注册表 Map，也没有前缀匹配；名字对不上就落到 matched == null 的错误分支。"
+                    }
+                  ]
+                },
+                {
+                  "type": "code_walkthrough",
+                  "title": "结果、异常与回灌",
+                  "filePath": "src/main/java/com/hoppinzq/agent/base/ZQAgent.java",
+                  "language": "java",
+                  "startLine": 235,
+                  "summary": "无论成功失败都产出一条 role=tool 消息，保证下一次请求的协议完整性",
+                  "code": "            if (matched == null) {\n                toolError = new Exception(\"工具 '\" + toolName + \"' 没有找到\");\n                System.out.printf(\"\\u001b[91m错误\\u001b[0m: %s%n\", toolError.getMessage());\n            } else {\n                try {\n                    toolResult = invokeTool(matched, arguments);\n                    if (!QUIET_ENABLE) {\n                        System.out.printf(\"\\u001b[92m结果\\u001b[0m: %s%n\", toolResult);\n                    }\n                } catch (Exception e) {\n                    toolError = e;\n                    System.out.printf(\"\\u001b[91m错误\\u001b[0m: %s%n\", e.getMessage());\n                    e.printStackTrace();\n                }\n            }\n\n            String result = toolError != null ? \"错误: \" + toolError.getMessage() : toolResult;\n            dispatchAfterToolCall(toolName, result);\n            toolResults.add(LlmMessage.tool(callId, result));\n        }\n        return toolResults;\n    }",
+                  "annotations": [
+                    {
+                      "id": "ann-1",
+                      "marker": "①",
+                      "lineStart": 235,
+                      "lineEnd": 238,
+                      "symbolName": "matched",
+                      "title": "找不到工具也回灌",
+                      "explanation": "不回灌会让 tool_call_id 悬空，下一次请求直接被后端拒绝；所以这里把错误当成文本结果。"
+                    },
+                    {
+                      "id": "ann-2",
+                      "marker": "②",
+                      "lineStart": 239,
+                      "lineEnd": 243,
+                      "symbolName": "invokeTool",
+                      "title": "唯一执行点",
+                      "explanation": "内核只允许通过 invokeTool 分发；直接取 function 会跳过 typed 分支，能力包工具必 NPE。"
+                    },
+                    {
+                      "id": "ann-3",
+                      "marker": "③",
+                      "lineStart": 251,
+                      "lineEnd": 253,
+                      "symbolName": "LlmMessage.tool",
+                      "title": "错误也是普通文本",
+                      "explanation": "协议没有 isError 标记，错误只能拼进文本；模型能否看懂取决于提示词，不取决于字段。"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "sec-invoke",
+              "title": "typed 与 function 两条分支",
+              "level": 2,
+              "blocks": [
+                {
+                  "type": "code_walkthrough",
+                  "title": "invokeTool 如何同时兼容两种注册",
+                  "filePath": "src/main/java/com/hoppinzq/agent/base/ZQAgent.java",
+                  "language": "java",
+                  "startLine": 357,
+                  "summary": "按 type 是否为空分流：基座工具包一层 input，强类型工具直接反序列化成 POJO",
+                  "code": "    private String invokeTool(ToolDefinition tool, String arguments) throws Exception {\n        JsonNode input = OBJECT_MAPPER.readTree(arguments == null || arguments.isBlank() ? \"{}\" : arguments);\n        if (tool.getType() == null) {\n            if (!input.isObject()) {\n                throw new IllegalArgumentException(\"工具 '\" + tool.getName() + \"' 参数不是 JSON 对象\");\n            }\n            ObjectNode root = OBJECT_MAPPER.createObjectNode();\n            root.set(\"input\", input);\n            root.put(\"tool_name\", tool.getName());\n            return tool.invoke(root.toString());\n        }\n        Object pojo = OBJECT_MAPPER.treeToValue(input, tool.getType());\n        return tool.invoke(pojo);\n    }",
+                  "annotations": [
+                    {
+                      "id": "ann-1",
+                      "marker": "①",
+                      "lineStart": 358,
+                      "lineEnd": 362,
+                      "symbolName": "readTree",
+                      "title": "空参数兜底成 {}",
+                      "explanation": "有些后端对无参工具返回空字符串；不兜底的话 readTree 直接抛异常，整轮工具调用中断。"
+                    },
+                    {
+                      "id": "ann-2",
+                      "marker": "②",
+                      "lineStart": 363,
+                      "lineEnd": 367,
+                      "symbolName": "ObjectNode",
+                      "title": "基座工具收到包了一层的 JSON",
+                      "explanation": "把原始参数塞进 input 字段，是老 ToolDefinition 的既定契约；改了它，所有基座工具要一起改。"
+                    },
+                    {
+                      "id": "ann-3",
+                      "marker": "③",
+                      "lineStart": 368,
+                      "lineEnd": 369,
+                      "symbolName": "treeToValue",
+                      "title": "强类型路径直接变 POJO",
+                      "explanation": "typedInvoker 的入参已经是 BashInput 这类对象；这条分支正是 P0 回归点，KernelSmokeTest 专门覆盖它。"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "sec-tool-impl",
+              "title": "bash 工具的三道闸",
+              "level": 2,
+              "blocks": [
+                {
+                  "type": "code_walkthrough",
+                  "title": "BashDefinition 的定义",
                   "filePath": "src/main/java/com/hoppinzq/agent/tool/ToolDefinition.java",
                   "language": "java",
                   "startLine": 31,
-                  "summary": "一个静态工具定义把名称、描述、JSON Schema、参数类型和执行函数固定在一起，模型只看到前三项。",
+                  "summary": "工具定义就是元数据加一个方法引用，不包含任何执行逻辑",
                   "code": "    public static ToolDefinition BashDefinition = new ToolDefinition(\n            \"bash\",\n            \"执行 Shell 命令并返回其输出结果。适用于需要运行各种 Shell 命令的场景，可用于文件操作、程序执行、系统信息查询等多种任务。比如：如果用户让你打开网站，直接使用 start [url]；你要进入目录，如果返回系统找不到指定的路径，则尝试一下绝对路径。始终记住，你处于 \" + System.getProperty(\"os.name\").toLowerCase() + \" 操作系统。\"\n                    + \"列目录时使用 dir /b（Windows）或 ls -1（Unix），避免卷标、目录统计头部等噪声占用上下文。\",\n            createInputSchema(\n                    Map.of(\n                            \"command\", createProperty(\"string\", \"要执行的命令字符串。\"),\n                            \"type\", createProperty(\"string\", \"命令类型，可选值：cmd（Windows CMD）、powershell（Windows PowerShell）、bash（Linux/Mac）。如不指定，系统将根据操作系统自动选择。\")\n                    ),\n                    List.of(\"command\", \"type\")\n            ),\n            BashInput.class,\n            Tools::executeBash\n    );",
                   "annotations": [
                     {
-                      "id": "ann-static",
+                      "id": "ann-1",
                       "marker": "①",
                       "lineStart": 31,
-                      "lineEnd": 31,
-                      "symbolName": "BashDefinition",
-                      "title": "工具是静态单例，不是每次新建",
-                      "explanation": "全进程一份定义，构造时就完成 schema 与执行函数的绑定；main 里只把它加进列表，重复注册会被 ZQAgent.capability 的同名检查跳过。"
-                    },
-                    {
-                      "id": "ann-os",
-                      "marker": "②",
-                      "lineStart": 33,
                       "lineEnd": 34,
-                      "symbolName": "System.getProperty",
-                      "title": "描述里写死操作系统，减少无效命令",
-                      "explanation": "工具描述直接拼进每次请求；告诉模型当前是 Windows 还是 Unix，比在提示词里反复强调更靠近工具本身，模型选错 shell 的概率更低。"
+                      "symbolName": "BashDefinition",
+                      "title": "描述里写死当前系统",
+                      "explanation": "description 在类初始化时拼上 os.name；换机器运行时模型看到的描述也跟着变，这是有意为之。"
                     },
                     {
-                      "id": "ann-required",
-                      "marker": "③",
-                      "lineStart": 40,
-                      "lineEnd": 40,
-                      "symbolName": "List.of",
-                      "title": "type 被标成必填，但执行端允许省略",
-                      "explanation": "required 里同时列了 command 和 type，描述却写 type 可选；模型按 schema 会倾向传 type，省略时 executeBash 走系统默认分支，行为仍可用，但这处契约不一致会误导新接入的模型。"
-                    },
-                    {
-                      "id": "ann-input",
-                      "marker": "④",
+                      "id": "ann-2",
+                      "marker": "②",
                       "lineStart": 42,
-                      "lineEnd": 42,
-                      "symbolName": "BashInput.class",
-                      "title": "参数类型只服务于反序列化",
-                      "explanation": "BashInput 是 Jackson 的落点，command 与 type 两个字段对应 schema；它不承担校验，空 command 在 executeBash 里才被拒绝。"
+                      "lineEnd": 43,
+                      "symbolName": "BashInput",
+                      "title": "类型与函数分开注册",
+                      "explanation": "type 供内核反序列化，function 供执行；两者不一致时，解析出来的参数和执行的函数会对不上。"
                     }
-                  ]
-                },
-                {
-                  "type": "prose",
-                  "paragraphs": [
-                    "schema 的 properties 里，command 是真正必填的字符串；type 只在需要切换 cmd、powershell 或 bash 时出现。执行端 executeBash 对 type 为空有完整的默认分支，按 os.name 选 cmd 或 bash。",
-                    "第 40 行的 required 却把 type 也列了进去，和描述里的「可选」不一致。模型通常照 required 传值，所以这个偏差没有炸；但新接一个模型时，它可能因为 schema 要求而传一个当前系统不支持的 type，直接拿到「不支持的命令类型」错误。"
-                  ]
-                },
-                {
-                  "type": "callout",
-                  "variant": "warning",
-                  "title": "改 schema 时先改 required",
-                  "body": "把 type 标成可选只需改第 40 行：从 List.of(\"command\", \"type\") 删掉第二项；反过来，如果执行端删掉默认分支，required 必须同步补上，否则省略 type 会让 switch 落到空值分支。"
-                }
-              ]
-            },
-            {
-              "id": "sec-tool-exec",
-              "title": "执行端的三道保险",
-              "level": 2,
-              "blocks": [
-                {
-                  "type": "prose",
-                  "paragraphs": [
-                    "executeBash 先跑黑名单：DANGEROUS_COMMANDS 里有 rm -rf /、shutdown、rd /s /q c: 等 14 条，统一转小写后做包含匹配，命中就返回 Error: Dangerous command blocked，子进程根本不启动。",
-                    "第二个保险是看门狗：BASH_TIMEOUT_SECONDS=120，到点 destroyForcibly 杀子进程。第三个是输出上限：BASH_MAX_OUTPUT_CHARS=50_000，超出后继续排空管道但不再拼接。"
                   ]
                 },
                 {
                   "type": "code_walkthrough",
-                  "title": "执行端的三道保险",
+                  "title": "危险命令黑名单",
                   "filePath": "src/main/java/com/hoppinzq/agent/tool/Tools.java",
                   "language": "java",
-                  "startLine": 112,
-                  "summary": "超时看门狗与输出上限一起保证一条失控命令既不会挂死 Agent，也不会把上下文撑爆。",
-                  "code": "            java.util.concurrent.atomic.AtomicBoolean timedOut =\n                    new java.util.concurrent.atomic.AtomicBoolean(false);\n            Thread watchdog = new Thread(() -> {\n                try {\n                    if (!process.waitFor(BASH_TIMEOUT_SECONDS, java.util.concurrent.TimeUnit.SECONDS)) {\n                        timedOut.set(true);\n                        process.destroyForcibly();\n                    }\n                } catch (InterruptedException ignored) {\n                    // 进程已提前结束，看门狗无需继续\n                }\n            });\n            watchdog.setDaemon(true);\n            watchdog.start();\n\n            // 持续排空管道（读到 EOF），超出上限后只排空不再拼接；进程结束后 read 返回 -1\n            StringBuilder output = new StringBuilder();\n            boolean truncated = false;\n            try (BufferedReader reader = new BufferedReader(\n                    new InputStreamReader(process.getInputStream(), charsetName))) {\n                char[] buf = new char[4096];\n                int n;\n                while ((n = reader.read(buf)) != -1) {\n                    if (output.length() < BASH_MAX_OUTPUT_CHARS) {\n                        output.append(buf, 0, Math.min(n, BASH_MAX_OUTPUT_CHARS - output.length()));\n                    } else {\n                        truncated = true;\n                    }\n                }\n            }",
+                  "startLine": 58,
+                  "summary": "在启动进程之前拦掉明确破坏性的命令，黑名单之外交给权限能力",
+                  "code": "            if (command == null || command.isBlank()) {\n                return \"错误: command 不能为空\";\n            }\n            // 危险命令黑名单：命中直接拦截，不执行（统一小写比较，避免 Rd /S /Q C: 这类大小写绕过）\n            String commandLower = command.toLowerCase();\n            for (String dangerous : DANGEROUS_COMMANDS) {\n                if (commandLower.contains(dangerous)) {\n                    return \"Error: Dangerous command blocked\";\n                }\n            }",
                   "annotations": [
                     {
-                      "id": "ann-watchdog",
+                      "id": "ann-1",
                       "marker": "①",
-                      "lineStart": 114,
-                      "lineEnd": 125,
-                      "symbolName": "watchdog",
-                      "title": "看门狗先杀进程，再让读取自然结束",
-                      "explanation": "python 无参、交互式 REPL 这类命令不写输出，阻塞在 read 上时后面的超时等待永远执行不到；先 destroyForcibly 关管道，read 收到 EOF 才能走到超时判断。"
+                      "lineStart": 61,
+                      "lineEnd": 61,
+                      "symbolName": "toLowerCase",
+                      "title": "统一小写比较",
+                      "explanation": "Windows 的 Rd /S /Q C: 与 rd /s /q c: 等价；不先 toLowerCase，大小写一换就绕过。"
                     },
                     {
-                      "id": "ann-timeout",
+                      "id": "ann-2",
                       "marker": "②",
-                      "lineStart": 116,
-                      "lineEnd": 116,
-                      "symbolName": "BASH_TIMEOUT_SECONDS",
-                      "title": "120 秒是硬超时，不区分命令",
-                      "explanation": "常驻 server、下载大文件都会在这个阈值被强杀；需要更长的任务应拆成后台进程，而不是调大这个常量，否则整个 Agent 会被一条命令挂住。"
-                    },
-                    {
-                      "id": "ann-truncate",
-                      "marker": "③",
-                      "lineStart": 130,
-                      "lineEnd": 141,
-                      "symbolName": "BASH_MAX_OUTPUT_CHARS",
-                      "title": "超长输出只排空不再拼接",
-                      "explanation": "管道必须读到 EOF，子进程才不会因缓冲区写满而卡死；超过 50000 字符后继续读但丢弃，最后只追加一句截断提示，避免一次 ls -R 撑爆上下文。"
+                      "lineStart": 63,
+                      "lineEnd": 66,
+                      "symbolName": "contains",
+                      "title": "包含即拦截，不做精确匹配",
+                      "explanation": "命令里只要出现黑名单子串就拒绝，宁可误伤也不放过拼接型命令；120 秒超时与 5 万字符截断是另外两层，负责防止挂死与撑爆上下文。"
                     }
-                  ]
-                },
-                {
-                  "type": "prose",
-                  "paragraphs": [
-                    "编码也按类型分：type=bash 或非 Windows 默认走 UTF-8，Windows 的 cmd 与 powershell 走 GBK。选错编码不会让命令失败，但中文输出会变成乱码进上下文，模型可能据此做出错误判断。"
-                  ]
-                }
-              ]
-            },
-            {
-              "id": "sec-tool-extend",
-              "title": "再加一件工具要动哪三处",
-              "level": 3,
-              "blocks": [
-                {
-                  "type": "file_responsibility_list",
-                  "title": "新增工具的三处改动",
-                  "items": [
-                    {
-                      "path": "src/main/java/com/hoppinzq/agent/tool/ToolDefinition.java",
-                      "symbol": "BashDefinition",
-                      "role": "定义模板",
-                      "keyDetail": "照着静态字段写新 name、description、schema 与执行函数；type 字段决定走 Function 还是 TypedToolInvoker。"
-                    },
-                    {
-                      "path": "src/main/java/com/hoppinzq/agent/tool/Tools.java",
-                      "symbol": "executeBash",
-                      "role": "执行实现",
-                      "keyDetail": "新工具的方法可以放在同一个类，也可以另建类；只要签名能被方法引用接上。"
-                    },
-                    {
-                      "path": "src/main/java/com/hoppinzq/agent/Agent01.java",
-                      "symbol": "main",
-                      "role": "装配点",
-                      "keyDetail": "在 tools.add(BashDefinition) 旁边加一行；ZQAgent.capability 的同名检查只对能力工具生效，入口类这里不会去重。"
-                    }
-                  ]
-                },
-                {
-                  "type": "prose",
-                  "paragraphs": [
-                    "模块 02 就是这样把文件读写与 ripgrep 搜索加进来的：工具从 1 件变成 6 件，循环一行没改。真正变的是系统提示词要解释新工具，以及模型的选择空间变大后更容易走错路。",
-                    "加工具不会自动带来权限控制。beforeToolCall 钩子要到模块 09 才接上；在那之前，BashDefinition 的黑名单是唯一防线。"
-                  ]
-                }
-              ]
-            },
-            {
-              "id": "sec-tool-verify",
-              "title": "怎么确认它真的执行了",
-              "level": 3,
-              "blocks": [
-                {
-                  "type": "prose",
-                  "paragraphs": [
-                    "跑 mvn test -pl hoppinzq-module-agent-01-baseloop，KernelSmokeTest 会注册两条工具调用并通过 FakeLlmProvider 走完循环；当前结果是 Tests run: 2, Failures: 0, Errors: 0, Skipped: 0。",
-                    "真实运行时看两行输出：工具: bash({\"command\": \"dir /b\", \"type\": \"cmd\"}) 与 结果: ...。如果只有工具行没有结果行，说明 executeBash 抛了异常，错误文本已经作为工具结果回灌，下一轮模型会看到。"
                   ]
                 }
               ]
@@ -544,263 +945,145 @@
           ],
           "relatedFiles": [
             {
+              "path": "src/main/java/com/hoppinzq/agent/base/ZQAgent.java",
+              "role": "工具分发与执行"
+            },
+            {
               "path": "src/main/java/com/hoppinzq/agent/tool/ToolDefinition.java",
-              "role": "工具定义与 schema 构造"
+              "role": "工具定义与 schema"
             },
             {
               "path": "src/main/java/com/hoppinzq/agent/tool/Tools.java",
-              "role": "bash 执行与三道保险"
-            },
-            {
-              "path": "src/main/java/com/hoppinzq/agent/tool/schema/BashInput.java",
-              "role": "bash 参数反序列化目标"
-            },
-            {
-              "path": "src/main/java/com/hoppinzq/agent/constant/AIConstants.java",
-              "role": "模型、超时与路径常量"
+              "role": "bash 执行与安全边界"
             }
           ]
-        }
-      ]
-    },
-    {
-      "id": "ch-beyond",
-      "title": "循环之外",
-      "description": "会话与协议负责让循环记得住、换得动；最后一篇回答这个循环够用到哪里",
-      "order": 2,
-      "articles": [
+        },
         {
-          "id": "session-protocol",
-          "slug": "session-protocol",
-          "chapterTitle": "循环之外",
-          "title": "循环之外的记忆与翻译",
-          "subtitle": "SessionManager 把每条消息落盘，LlmProviders 把两种协议压成同一份请求",
-          "readingMinutes": 5,
-          "viewsLabel": "运行时拆解",
-          "scopeLabel": "适用: 持久化与协议",
-          "updatedAt": "2026-12-08",
-          "leadSummary": "循环本身不理解持久化，也不认识 OpenAI 与 Anthropic；这两件事都在它外面。",
-          "prevArticleId": "bash-tool",
-          "nextArticleId": "limits",
+          "id": "session",
+          "slug": "session",
+          "chapterTitle": "深入解析",
+          "title": "会话落盘：每条消息都立刻写文件",
+          "subtitle": "没有数据库，只有一个 .sessions/<sessionId>.json；恢复时把合并的 tool 消息再展开",
+          "readingMinutes": 8,
+          "viewsLabel": "运行时",
+          "scopeLabel": "适用: 状态管理",
+          "updatedAt": "2026-12-09",
+          "hasBotanicalBanner": false,
+          "leadSummary": "会话的真相在磁盘上：内存里的 messageParams 只是磁盘快照的活引用，每次追加都同步落盘。",
+          "prevArticleId": "tools",
+          "nextArticleId": "extend",
           "sections": [
             {
-              "id": "sec-session-persist",
-              "title": "每条消息都落盘",
+              "id": "sec-session-start",
+              "title": "启动：恢复还是新建",
               "level": 2,
               "blocks": [
                 {
                   "type": "prose",
                   "paragraphs": [
-                    "ZQAgent.appendMessage 是所有消息追加的唯一入口：先写 messageParams，再调用 sessionManager.onMessageAppended。如果绕过它直接改列表，模型这一轮能看到，重启后却恢复不出来。",
-                    "工具结果走的是另一条路：executeToolCalls 返回的 N 条 role=tool 由 onToolMessagesAppended 合并成一条 SessionMessage，保持旧版会话文件的格式。"
+                    "`SessionManager.bootstrap(args)` 是入口唯一的会话决策点：带参数就按 id 恢复，不带就列出现有会话让用户选。",
+                    "会话 id 由 `yyyyMMdd-HHmmss` 加四位随机十六进制组成，`generateId` 里没有重试；同一秒并发启动两次有极小概率撞号，本地单人使用可以接受。"
                   ]
                 },
                 {
                   "type": "code_walkthrough",
-                  "title": "回放与落盘",
+                  "title": "bootstrap 的三条分支",
                   "filePath": "src/main/java/com/hoppinzq/agent/session/SessionManager.java",
                   "language": "java",
-                  "startLine": 162,
-                  "summary": "启动时把会话文件展开成模型消息，运行中把每条 assistant 消息连同 callIndex 写回文件。",
-                  "code": "    public void populate(List<LlmMessage> out) {\n        List<SessionMessage> msgs = sessionData.getMessages();\n        for (int i = 0; i < msgs.size(); i++) {\n            SessionMessage sm = msgs.get(i);\n            List<LlmMessage> converted = converter.toLlmMessages(sm);\n            if (i == msgs.size() - 1 && converted.size() == 1 && converted.get(0).isAssistant()) {\n                converter.restoreThinking(converted.get(0), sm);\n            }\n            out.addAll(converted);\n        }\n    }\n\n    /**\n     * 每当 agent 追加一条新消息时调用：转成 {@link SessionMessage} 并落盘。\n     * <p>assistant 消息会带上 {@code callIndex}（= 会话内 assistant 消息序号），\n     * 与该次 LLM 调用记入 usage 数组的 {@code TokenUsage.callIndex} 对齐。\n     */\n    public void onMessageAppended(LlmMessage message) {\n        SessionMessage sm = converter.toSessionMessage(message);\n        if (sm.getRole() != null && \"assistant\".equals(sm.getRole())) {\n            sm.setCallIndex(assistantCount() + 1);\n        }\n        sessionData.getMessages().add(sm);\n        sessionData.setUpdatedAt(LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));\n        persist();\n    }",
+                  "startLine": 65,
+                  "summary": "参数恢复、列表为空直接新建、列表非空进入交互选择",
+                  "code": "    public static SessionManager bootstrap(String[] args) {\n        SessionManager sm = new SessionManager();\n        if (args.length > 0 && !args[0].isBlank()) {\n            boolean ok = sm.resume(args[0]);\n            System.out.println(ok\n                    ? \"已恢复会话 \" + args[0]\n                    : \"会话 \" + args[0] + \" 不存在或为空，将以该 ID 开始新会话\");\n            return sm;\n        }\n        Scanner sc = new Scanner(System.in);\n        List<String> sessions = sm.listSessions();\n        if (sessions.isEmpty()) {\n            sm.startNew();\n            System.out.println(\"新会话已创建: \" + sm.getSessionId());\n            return sm;\n        }",
                   "annotations": [
                     {
-                      "id": "ann-thinking",
+                      "id": "ann-1",
                       "marker": "①",
-                      "lineStart": 166,
-                      "lineEnd": 170,
-                      "symbolName": "restoreThinking",
-                      "title": "最后一条 assistant 要回填 thinking",
-                      "explanation": "Anthropic 扩展思考开启后，工具循环的请求必须带上一轮 thinking 块及签名，否则 400；只给最后一条回填，是因为更早的 thinking 对当前调用没有协议要求，全部回放只会白占 token。"
+                      "lineStart": 67,
+                      "lineEnd": 73,
+                      "symbolName": "resume",
+                      "title": "带了 id 就一定以它继续",
+                      "explanation": "resume 返回 false 表示文件不存在或为空，但 sessionId 已经设好；之后 startNew 不覆盖它，所以新文件仍用这个 id。"
                     },
                     {
-                      "id": "ann-onappend",
+                      "id": "ann-2",
                       "marker": "②",
+                      "lineStart": 74,
+                      "lineEnd": 80,
+                      "symbolName": "listSessions",
+                      "title": "空目录直接开新会话",
+                      "explanation": "首次运行不会弹菜单；这个分支也是自动化脚本无参启动时能直接跑通的原因。"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "sec-session-append",
+              "title": "运行时：追加即落盘",
+              "level": 2,
+              "blocks": [
+                {
+                  "type": "code_walkthrough",
+                  "title": "两条落盘路径：单条消息与合并工具结果",
+                  "filePath": "src/main/java/com/hoppinzq/agent/session/SessionManager.java",
+                  "language": "java",
+                  "startLine": 179,
+                  "summary": "单条消息直接转换落盘；一轮多条 tool 结果先合并成一条 user 快照再落盘",
+                  "code": "    public void onMessageAppended(LlmMessage message) {\n        SessionMessage sm = converter.toSessionMessage(message);\n        if (sm.getRole() != null && \"assistant\".equals(sm.getRole())) {\n            sm.setCallIndex(assistantCount() + 1);\n        }\n        sessionData.getMessages().add(sm);\n        sessionData.setUpdatedAt(LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));\n        persist();\n    }\n\n    /**\n     * 一轮的 N 条 {@code role=tool} 结果消息合并为一条 user SessionMessage 落盘\n     * （保持与旧版一致的落盘格式）。\n     */\n    public void onToolMessagesAppended(List<LlmMessage> toolMessages) {\n        sessionData.getMessages().add(converter.toMergedSessionMessage(toolMessages));\n        sessionData.setUpdatedAt(LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));\n        persist();\n    }",
+                  "annotations": [
+                    {
+                      "id": "ann-1",
+                      "marker": "①",
                       "lineStart": 179,
-                      "lineEnd": 187,
+                      "lineEnd": 183,
                       "symbolName": "onMessageAppended",
-                      "title": "写消息与写 usage 共用同一个序号",
-                      "explanation": "assistant 落盘时 callIndex 取已有 assistant 数加一，recordUsage 随后也按当前 assistant 数记账；两处都依赖 appendMessage 先执行，顺序一变账本就会错位。"
+                      "title": "assistant 先编调用序号",
+                      "explanation": "callIndex 取当前 assistant 数量加一，与 token 账本的调用序号对齐；先写消息再记 usage 时，两者才对得上。"
                     },
                     {
-                      "id": "ann-persist-each",
-                      "marker": "③",
-                      "lineStart": 186,
+                      "id": "ann-2",
+                      "marker": "②",
+                      "lineStart": 184,
                       "lineEnd": 186,
                       "symbolName": "persist",
-                      "title": "每条消息立刻落盘，换的是吞吐",
-                      "explanation": "每追加一条就整份 JSON 重写，进程被 Ctrl+C 杀掉也不丢已发生的对话；代价是长会话里写放大明显，05 之后的模块才用别的存储形态替掉它。"
+                      "title": "写内存后立刻落盘",
+                      "explanation": "persist 是同步 IO；每条消息一次写盘的代价是延迟，换来崩溃时不丢最后一条输入。"
+                    },
+                    {
+                      "id": "ann-3",
+                      "marker": "③",
+                      "lineStart": 193,
+                      "lineEnd": 197,
+                      "symbolName": "onToolMessagesAppended",
+                      "title": "多工具结果合并一条",
+                      "explanation": "一轮 N 条 tool 消息合并成一个 user 快照；会话文件因此不随工具数量线性膨胀，恢复时再由 populate 展开。"
                     }
                   ]
                 },
                 {
                   "type": "callout",
+                  "variant": "insight",
+                  "title": "tool 结果合并落盘，恢复时再展开",
+                  "body": "`onToolMessagesAppended` 把一轮 N 条 tool 消息合并成一条 user 快照；`populate` 用 MessageConverter 再拆回 N 条。会话文件因此不会随工具数量线性膨胀，代价是恢复逻辑要维护两种形态。"
+                }
+              ]
+            },
+            {
+              "id": "sec-session-populate",
+              "title": "恢复：thinking 块要回填",
+              "level": 2,
+              "blocks": [
+                {
+                  "type": "prose",
+                  "paragraphs": [
+                    "`populate` 在 `run()` 启动时把磁盘消息灌回 `messageParams`。多数消息直接转换，只有最后一条 assistant 需要额外处理。",
+                    "Anthropic 扩展思考开启时，工具循环请求必须携带末轮 thinking 块及其签名；`restoreThinking` 只对最后一条 assistant 生效，因为更早的 thinking 不需要签名校验。"
+                  ]
+                },
+                {
+                  "type": "callout",
                   "variant": "warning",
-                  "title": "工具结果不走 appendMessage",
-                  "body": "N 条 tool 消息合并落盘是为了兼容旧格式；如果改成逐条 append，回放时 toolCallId 的顺序会和 usage 的 callIndex 对不上。"
-                }
-              ]
-            },
-            {
-              "id": "sec-session-boot",
-              "title": "启动时的两条路",
-              "level": 2,
-              "blocks": [
-                {
-                  "type": "call_flow",
-                  "title": "从启动到历史回灌",
-                  "trigger": "在仓库根执行 Agent01，不带 sessionId",
-                  "steps": [
-                    {
-                      "stepNumber": 1,
-                      "title": "选择恢复或新开",
-                      "filePath": "src/main/java/com/hoppinzq/agent/session/SessionManager.java",
-                      "functionName": "bootstrap",
-                      "inputSummary": "args=[]，.sessions 下有 2 个历史 id",
-                      "outputSummary": "Scanner 读到回车，sessionId=20261208-221500-abcd",
-                      "description": "有命令行参数就直接 resume；没有就列出历史会话，让用户输入序号或直接回车。"
-                    },
-                    {
-                      "stepNumber": 2,
-                      "title": "回放历史消息",
-                      "filePath": "src/main/java/com/hoppinzq/agent/session/SessionManager.java",
-                      "functionName": "populate",
-                      "inputSummary": "sessionData.messages 共 4 条 SessionMessage",
-                      "outputSummary": "messageParams 展开为 6 条 LlmMessage",
-                      "description": "一条 user+tool_result 的 SessionMessage 会展开成多条 role=tool；最后一条 assistant 还会回填 thinking 块。"
-                    },
-                    {
-                      "stepNumber": 3,
-                      "title": "新消息追加并落盘",
-                      "filePath": "src/main/java/com/hoppinzq/agent/session/SessionManager.java",
-                      "functionName": "onMessageAppended",
-                      "inputSummary": "LlmMessage{role=user, text=看看当前目录下有哪些文件}",
-                      "outputSummary": "SessionMessage 追加并写回 .sessions/20261208-221500-abcd.json",
-                      "description": "落盘发生在每次追加之后，不等会话结束；进程被杀掉时已发生的对话仍在文件里。"
-                    },
-                    {
-                      "stepNumber": 4,
-                      "title": "记录 token 账本",
-                      "filePath": "src/main/java/com/hoppinzq/agent/session/SessionManager.java",
-                      "functionName": "recordUsage",
-                      "inputSummary": "TokenUsage{input=5404, output=435, cacheRead=3456}",
-                      "outputSummary": "usage[callIndex=3] 写入同一个会话文件",
-                      "description": "callIndex 取当前 assistant 消息数，与刚落盘的第 3 条 assistant 对齐。"
-                    }
-                  ]
-                },
-                {
-                  "type": "prose",
-                  "paragraphs": [
-                    "bootstrap(args) 先看命令行：有 sessionId 就 resume，没有就列出 .sessions 目录让用户选。选中的会话不是马上读进模型，而是等 run 启动时调用 populate 展开。",
-                    "恢复失败不会报错退出：resume 返回 false 后仍以该 sessionId 继续，第一次落盘会覆盖同名的空文件。这个选择让「想恢复但写错 id」变成一次新会话，而不是启动失败。"
-                  ]
-                }
-              ]
-            },
-            {
-              "id": "sec-session-protocol",
-              "title": "一份请求，两种协议",
-              "level": 2,
-              "blocks": [
-                {
-                  "type": "prose",
-                  "paragraphs": [
-                    "LlmProviders.create 只按 AIConstants.PROVIDER 选实现：openai 走 OpenAIProvider，anthropic 走 AnthropicProvider。两者共用同一把 DEEPSEEK_API_KEY，区别只在端点与协议字段。",
-                    "内核发给 provider 的永远是同一份 LlmRequest：model、systemPrompt、messages、tools、maxTokens、thinking。协议差异被关在实现类里，循环只认识 LlmResponse.FinishReason。要接第三个协议，实现 LlmProvider 并在 LlmProviders.create 里加一个分支，循环不用动。"
-                  ]
-                },
-                {
-                  "type": "code_walkthrough",
-                  "title": "一次请求的组装",
-                  "filePath": "src/main/java/com/hoppinzq/agent/base/ZQAgent.java",
-                  "language": "java",
-                  "startLine": 373,
-                  "summary": "把中立上下文交给能力钩子、拼上环境提示，再调用 provider；协议差异全部止步于这一行 complete。",
-                  "code": "    protected LlmResponse chatMessage(List<LlmMessage> messageParams) {\n        // 能力钩子先对上下文做手术（如压缩），再发起请求\n        List<LlmMessage> effective = dispatchBeforeLlmCall(messageParams);\n        String system = systemPrompt == null\n                ? ENVIRONMENT_PROMPT.strip()\n                : systemPrompt + ENVIRONMENT_PROMPT;\n        LlmResponse response = provider.complete(LlmRequest.builder()\n                .model(model)\n                .systemPrompt(system)\n                .messages(effective)\n                .tools(tools)\n                .maxTokens(MAX_TOKENS)\n                .thinking(THINK_ENABLED)\n                .thinkingBudgetTokens(THINK_BUDGET_TOKENS)\n                .build());\n        dispatchAfterLlmResponse(response);\n        return response;\n    }",
-                  "annotations": [
-                    {
-                      "id": "ann-before",
-                      "marker": "①",
-                      "lineStart": 375,
-                      "lineEnd": 375,
-                      "symbolName": "dispatchBeforeLlmCall",
-                      "title": "每次请求前先让能力动上下文",
-                      "explanation": "压缩、裁剪类能力返回新列表时，这里把 messageParams 整体替换并同步落盘；模型看到的和历史文件里存的是同一份，重启才不会回灌未压缩的旧上下文。"
-                    },
-                    {
-                      "id": "ann-env",
-                      "marker": "②",
-                      "lineStart": 376,
-                      "lineEnd": 378,
-                      "symbolName": "ENVIRONMENT_PROMPT",
-                      "title": "系统提示词后面强制追加环境说明",
-                      "explanation": "调用方给的角色提示再完整，也不能省掉工作目录与 shell 类型；Windows 上缺这句，模型会输出 ls、rm 这类 Unix 命令。"
-                    },
-                    {
-                      "id": "ann-provider",
-                      "marker": "③",
-                      "lineStart": 379,
-                      "lineEnd": 387,
-                      "symbolName": "provider.complete",
-                      "title": "协议差异止步于 provider",
-                      "explanation": "内核只拼中立请求：模型名、系统提示、消息、工具、maxTokens；OpenAI 与 Anthropic 的字段差异、工具 schema 转换都在实现类里，循环本身不认识任何一个协议。"
-                    },
-                    {
-                      "id": "ann-after",
-                      "marker": "④",
-                      "lineStart": 388,
-                      "lineEnd": 388,
-                      "symbolName": "dispatchAfterLlmResponse",
-                      "title": "响应回调放在消息入库之前",
-                      "explanation": "afterLlmResponse 拿得到 finishReason 与 usage，但此时 assistant 还没 append；统计类能力只能旁路记录，不能改写本轮上下文。"
-                    }
-                  ]
-                },
-                {
-                  "type": "comparison_table",
-                  "title": "同一份请求在两种协议里的落点",
-                  "headers": [
-                    "中立字段",
-                    "OpenAI 落点",
-                    "Anthropic 落点"
-                  ],
-                  "rows": [
-                    [
-                      "role=tool 消息",
-                      "独立的 role=tool 消息，带 tool_call_id",
-                      "合并进 user 消息的 tool_result 块"
-                    ],
-                    [
-                      "FinishReason.TOOL_CALLS",
-                      "finish_reason=tool_calls",
-                      "stop_reason=tool_use"
-                    ],
-                    [
-                      "tools",
-                      "FunctionDefinition.parameters",
-                      "Tool.input_schema"
-                    ],
-                    [
-                      "countTokens",
-                      "jtokkit 的 cl100k_base 估算",
-                      "原生 count_tokens 接口"
-                    ]
-                  ]
-                }
-              ]
-            },
-            {
-              "id": "sec-session-stats",
-              "title": "会话账本怎么读",
-              "level": 3,
-              "blocks": [
-                {
-                  "type": "prose",
-                  "paragraphs": [
-                    "/stats 打印的是 SessionManager 的聚合：getCallCount 取 usage 数组长度，getInputTokens、getOutputTokens、getCacheReadTokens 各自求和。真实会话的 3 次调用、5,404 输入、435 输出、3,456 缓存命中都落在这个数组里。",
-                    "缓存命中率按 cacheReadTokens / inputTokens 算，OpenAI 与 DeepSeek 的 prompt_tokens_details.cached_tokens 是输入 token 的子集，所以这个比值不会超过 1。Anthropic 的 cache read 是独立字段，语义不同但公式仍可用。"
-                  ]
+                  "title": "改会话格式要同时改两处转换",
+                  "body": "`MessageConverter` 的正向（toSessionMessage）与反向（toLlmMessages）必须成对修改；只改一边，恢复出来的上下文和模型实际看到的不一致，最典型的表现是 tool_call_id 对不上。"
                 }
               ]
             }
@@ -808,352 +1091,235 @@
           "relatedFiles": [
             {
               "path": "src/main/java/com/hoppinzq/agent/session/SessionManager.java",
-              "role": "会话生命周期、回放与 token 账本"
+              "role": "会话生命周期与统计"
+            },
+            {
+              "path": "src/main/java/com/hoppinzq/agent/session/MessageConverter.java",
+              "role": "消息双向转换"
             },
             {
               "path": "src/main/java/com/hoppinzq/agent/session/SessionStore.java",
-              "role": ".sessions 文件读写"
-            },
-            {
-              "path": "src/main/java/com/hoppinzq/agent/client/LlmProviders.java",
-              "role": "按 PROVIDER 选择协议实现"
-            },
-            {
-              "path": "src/main/java/com/hoppinzq/agent/client/OpenAIProvider.java",
-              "role": "OpenAI 协议实现"
-            },
-            {
-              "path": "src/main/java/com/hoppinzq/agent/client/AnthropicProvider.java",
-              "role": "Anthropic 协议实现"
+              "role": "会话文件读写"
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "ch-guide",
+      "title": "开发指南",
+      "description": "扩展与验证",
+      "order": 3,
+      "articles": [
         {
-          "id": "limits",
-          "slug": "limits",
-          "chapterTitle": "循环之外",
-          "title": "这个循环够用到哪里",
-          "subtitle": "循环从 01 到 25 逐字节没改，变的是挂在四个钩子上的能力",
-          "readingMinutes": 5,
-          "viewsLabel": "架构判断",
-          "scopeLabel": "适用: 架构取舍",
-          "updatedAt": "2026-12-08",
-          "leadSummary": "二十五个模块共用同一条内层循环；不够的是能力，不是骨架。",
-          "prevArticleId": "session-protocol",
+          "id": "extend",
+          "slug": "extend",
+          "chapterTitle": "开发指南",
+          "title": "加一个工具要改哪几处",
+          "subtitle": "定义、注册、提示词三处；内核一行不用动",
+          "readingMinutes": 7,
+          "viewsLabel": "扩展指南",
+          "scopeLabel": "适用: 二次开发",
+          "updatedAt": "2026-12-09",
+          "hasBotanicalBanner": false,
+          "leadSummary": "新增工具不需要碰 ZQAgent：写一个 ToolDefinition，把它加进 main 的 tools 列表，再补一句提示词。",
+          "prevArticleId": "session",
+          "nextArticleId": "test",
           "sections": [
             {
-              "id": "sec-limits-enough",
-              "title": "够用，因为退出条件只有一条",
+              "id": "sec-extend-steps",
+              "title": "三处改动",
               "level": 2,
               "blocks": [
                 {
-                  "type": "prose",
-                  "paragraphs": [
-                    "对「解释这段代码」「看看目录里有什么」这类任务，模型不再调用工具就是回答完了。hasPendingToolCalls 只看这一条，所以循环没有状态机、没有计划表，也没有超时重试。",
-                    "少掉的东西都有代价：没有计划表，长任务容易跑偏；没有重试，网络抖动会让一次工具循环直接退回外层；没有权限钩子，bash 能执行到黑名单之外的一切命令。模块 01 接受这些代价，是为了让循环短到可以一眼读完。"
-                  ]
-                },
-                {
-                  "type": "callout",
-                  "variant": "insight",
-                  "title": "最小循环的边界是任务长度",
-                  "body": "一轮问答或几次工具调用内就返回 STOP 的任务，这套循环够用；需要跨小时、跨进程、需要审批的任务，才值得引入后面的能力。"
-                }
-              ]
-            },
-            {
-              "id": "sec-limits-capability",
-              "title": "不够时，先加能力而不是改循环",
-              "level": 2,
-              "blocks": [
-                {
-                  "type": "architecture_diagram",
-                  "id": "arch-capability-hooks",
-                  "title": "能力挂在四个钩子上",
-                  "subtitle": "点击节点查看职责，虚线表示能力通过钩子间接介入",
-                  "caption": "图 2.1 — 记忆、权限、压缩都不改内层 while，只在内核分发点前后工作",
-                  "layers": [
+                  "type": "file_responsibility_list",
+                  "title": "新增工具会碰到的文件",
+                  "items": [
                     {
-                      "id": "l-extension",
-                      "label": "扩展通道",
-                      "role": "能力注册到内核的三条路",
-                      "nodes": [
-                        {
-                          "id": "n-tool",
-                          "title": "工具注册",
-                          "subtitle": "Capability.tools()",
-                          "techTag": "Capability",
-                          "icon": "module",
-                          "filePath": "src/main/java/com/hoppinzq/agent/capability/Capability.java",
-                          "responsibility": "能力把自己的 ToolDefinition 合并进 tools 列表，同名工具以先注册者为准。",
-                          "keySymbols": [
-                            "tools"
-                          ]
-                        },
-                        {
-                          "id": "n-hook",
-                          "title": "钩子注册",
-                          "subtitle": "Capability.hooks()",
-                          "techTag": "AgentHook",
-                          "icon": "queue",
-                          "filePath": "src/main/java/com/hoppinzq/agent/capability/AgentHook.java",
-                          "responsibility": "能力把自己的 AgentHook 挂到四个分发点，执行顺序等于注册顺序。",
-                          "keySymbols": [
-                            "hooks"
-                          ]
-                        },
-                        {
-                          "id": "n-command",
-                          "title": "命令与提示片段",
-                          "subtitle": "commands() / promptFragments()",
-                          "techTag": "Capability",
-                          "icon": "gateway",
-                          "filePath": "src/main/java/com/hoppinzq/agent/capability/Capability.java",
-                          "responsibility": "注册斜杠命令与系统提示片段，不碰循环结构。",
-                          "keySymbols": [
-                            "commands",
-                            "promptFragments"
-                          ]
-                        }
-                      ]
+                      "path": "src/main/java/com/hoppinzq/agent/tool/ToolDefinition.java",
+                      "symbol": "ToolDefinition",
+                      "role": "定义工具",
+                      "keyDetail": "新增一个静态字段：name、description、createInputSchema、入参类、执行函数。description 会直接进模型上下文，写清楚适用场景与副作用。"
                     },
                     {
-                      "id": "l-hook",
-                      "label": "钩子层",
-                      "role": "内核唯一的能力分发点",
-                      "nodes": [
-                        {
-                          "id": "n-before-llm",
-                          "title": "beforeLlmCall",
-                          "subtitle": "返回新列表即替换",
-                          "techTag": "AgentHook",
-                          "icon": "queue",
-                          "filePath": "src/main/java/com/hoppinzq/agent/capability/AgentHook.java",
-                          "responsibility": "每次模型调用前拿到完整上下文，决定是否裁剪或替换。"
-                        },
-                        {
-                          "id": "n-before-tool",
-                          "title": "beforeToolCall",
-                          "subtitle": "非 null 即拦截",
-                          "techTag": "AgentHook",
-                          "icon": "auth",
-                          "filePath": "src/main/java/com/hoppinzq/agent/capability/AgentHook.java",
-                          "responsibility": "每个工具调用前拿到 ToolCall，返回拒绝文案就跳过执行。"
-                        },
-                        {
-                          "id": "n-after-tool",
-                          "title": "afterToolCall",
-                          "subtitle": "结果与拦截都回调",
-                          "techTag": "AgentHook",
-                          "icon": "module",
-                          "filePath": "src/main/java/com/hoppinzq/agent/capability/AgentHook.java",
-                          "responsibility": "工具执行后拿到工具名与实际回灌文本，用于审计与统计。"
-                        }
-                      ]
+                      "path": "src/main/java/com/hoppinzq/agent/tool/Tools.java",
+                      "symbol": "executeBash",
+                      "role": "实现执行体",
+                      "keyDetail": "执行函数签名是 String -> String；解析参数、捕获异常、返回文本，异常也要转成文本，否则整轮工具调用中断。"
                     },
                     {
-                      "id": "l-kernel",
-                      "label": "内核层",
-                      "role": "01 到 25 逐字节一致",
-                      "nodes": [
-                        {
-                          "id": "n-outer",
-                          "title": "外层 while (true)",
-                          "subtitle": "等待用户输入",
-                          "techTag": "ZQAgent.run",
-                          "icon": "server",
-                          "filePath": "src/main/java/com/hoppinzq/agent/base/ZQAgent.java",
-                          "responsibility": "读一行输入，处理斜杠命令，把其余文本交给模型。"
-                        },
-                        {
-                          "id": "n-inner",
-                          "title": "内层工具循环",
-                          "subtitle": "hasPendingToolCalls",
-                          "techTag": "ZQAgent.run",
-                          "icon": "ai",
-                          "filePath": "src/main/java/com/hoppinzq/agent/base/ZQAgent.java",
-                          "responsibility": "执行工具、回灌结果、再请求，直到模型不再调用工具。"
-                        },
-                        {
-                          "id": "n-exec",
-                          "title": "executeToolCalls",
-                          "subtitle": "按 name 匹配后执行",
-                          "techTag": "ZQAgent",
-                          "icon": "gateway",
-                          "filePath": "src/main/java/com/hoppinzq/agent/base/ZQAgent.java",
-                          "responsibility": "把一条 assistant 消息里的每个 ToolCall 变成一条 role=tool 消息。"
-                        }
-                      ]
-                    }
-                  ],
-                  "connections": [
-                    {
-                      "from": "n-tool",
-                      "to": "n-exec",
-                      "label": "tools 列表",
-                      "style": "solid"
-                    },
-                    {
-                      "from": "n-hook",
-                      "to": "n-before-llm",
-                      "label": "注册",
-                      "style": "dashed"
-                    },
-                    {
-                      "from": "n-hook",
-                      "to": "n-before-tool",
-                      "label": "注册",
-                      "style": "dashed"
-                    },
-                    {
-                      "from": "n-before-llm",
-                      "to": "n-inner",
-                      "label": "上下文",
-                      "style": "dashed"
-                    },
-                    {
-                      "from": "n-before-tool",
-                      "to": "n-exec",
-                      "label": "拦截",
-                      "style": "dashed"
-                    },
-                    {
-                      "from": "n-after-tool",
-                      "to": "n-exec",
-                      "label": "审计",
-                      "style": "dashed"
-                    },
-                    {
-                      "from": "n-outer",
-                      "to": "n-inner",
-                      "label": "调用",
-                      "style": "solid"
-                    },
-                    {
-                      "from": "n-inner",
-                      "to": "n-exec",
-                      "label": "逐条调用",
-                      "style": "solid"
+                      "path": "src/main/java/com/hoppinzq/agent/Agent01.java",
+                      "symbol": "main",
+                      "role": "注册到列表",
+                      "keyDetail": "tools.add(新定义) 之后，ZQAgent 构造时会拷贝成可变列表；能力注册的工具也追加到这份列表里。"
                     }
                   ]
                 },
                 {
                   "type": "prose",
                   "paragraphs": [
-                    "内核只在四个固定点分发：beforeLlmCall、afterLlmResponse、beforeToolCall、afterToolCall。记忆、权限、压缩、定时任务都挂在这四个点上，循环本身不需要知道它们存在。",
-                    "从 01 到 25，ZQAgent.run 的内层循环逐字节一致，bin/check-kernel-sync.sh 以 06-compact 为权威源做字节比对。任何模块私自改循环，都会在同步检查里暴露。"
-                  ]
-                },
-                {
-                  "type": "comparison_table",
-                  "title": "三种改法的改动面与代价",
-                  "headers": [
-                    "做法",
-                    "改动面",
-                    "代价"
-                  ],
-                  "rows": [
-                    [
-                      "改内层 while",
-                      "ZQAgent.run 与 25 个模块的逐字节同步",
-                      "必须回 06-compact 重新分发，任何漂移都被 check-kernel-sync.sh 拦下"
-                    ],
-                    [
-                      "加一个能力",
-                      "capability/<name>/ 加 Agent 装配一行",
-                      "钩子拿不到私有字段，只能从四个分发点介入"
-                    ],
-                    [
-                      "换一个工具",
-                      "ToolDefinition 定义加 Agent01 的 tools.add",
-                      "工具描述进每次请求，描述越长输入 token 越多"
-                    ]
+                    "`ToolDefinition` 的 `invoke` 只有两条分支：`typedInvoker` 优先，其次 `function`。两条都为空时抛 `IllegalStateException`，所以新增工具必须至少给一个执行体。",
+                    "如果工具要给能力包用，优先做强类型：入参类加 public 字段，执行体用 `TypedToolFunction<T>`。这样内核会帮你 `treeToValue`，执行体里不用再手写 Jackson 解析。"
                   ]
                 }
               ]
             },
             {
-              "id": "sec-limits-hooks",
-              "title": "四个钩子就是全部扩展点",
+              "id": "sec-extend-invoke",
+              "title": "执行体是怎么被调到的",
               "level": 2,
               "blocks": [
                 {
                   "type": "code_walkthrough",
-                  "title": "四个挂载点",
-                  "filePath": "src/main/java/com/hoppinzq/agent/capability/AgentHook.java",
+                  "title": "ToolDefinition.invoke 的两条分支",
+                  "filePath": "src/main/java/com/hoppinzq/agent/tool/ToolDefinition.java",
                   "language": "java",
-                  "startLine": 30,
-                  "summary": "能力能介入循环的全部位置：模型调用前、响应后、工具调用前、工具调用后，默认实现全部放行。",
-                  "code": "    default List<LlmMessage> beforeLlmCall(List<LlmMessage> messages) {\n        return messages;\n    }\n\n    /** LLM 返回后、assistant 消息入库前。可读取 usage/finishReason 做记录或干预 */\n    default void afterLlmResponse(LlmResponse response) {\n    }\n\n    /**\n     * 工具执行前。\n     *\n     * @return null = 放行；非 null 字符串 = 拦截本次调用，并以该字符串作为工具结果回灌\n     *         （权限类能力返回 \"已拒绝: ...\" 之类的文案）\n     */\n    default String beforeToolCall(LlmMessage.ToolCall call) {\n        return null;\n    }\n\n    /** 工具执行后（含被拦截的调用，result 为实际回灌给模型的文本） */\n    default void afterToolCall(String toolName, String result) {\n    }",
+                  "startLine": 97,
+                  "summary": "typed 优先、function 兜底；两条都没有就是配置错误",
+                  "code": "    public String invoke(Object convertedInput) throws Exception {\n        if (typedInvoker != null) {\n            return typedInvoker.apply(convertedInput);\n        }\n        if (function != null) {\n            if (convertedInput instanceof String) {\n                return function.apply((String) convertedInput);\n            }\n            return function.apply(OBJECT_MAPPER.writeValueAsString(convertedInput));\n        }\n        throw new IllegalStateException(\"未配置工具处理器: \" + name);\n    }",
                   "annotations": [
                     {
-                      "id": "ann-hook-before",
+                      "id": "ann-1",
                       "marker": "①",
-                      "lineStart": 30,
-                      "lineEnd": 32,
-                      "symbolName": "beforeLlmCall",
-                      "title": "返回同一个列表就是不修改",
-                      "explanation": "内核只在引用变化时替换上下文；能力若原地改列表并返回同一引用，ZQAgent.dispatchBeforeLlmCall 不会触发 replaceMessages，模型看到了压缩结果但会话文件仍存旧历史。"
+                      "lineStart": 98,
+                      "lineEnd": 100,
+                      "symbolName": "typedInvoker",
+                      "title": "typed 优先",
+                      "explanation": "能力包工具只填 typedInvoker；如果再填 function，前一行会让 function 永远不执行，排查时容易误判。"
                     },
                     {
-                      "id": "ann-hook-tool",
+                      "id": "ann-2",
                       "marker": "②",
-                      "lineStart": 38,
-                      "lineEnd": 45,
-                      "symbolName": "beforeToolCall",
-                      "title": "非 null 就是拦截，返回值直接当工具结果",
-                      "explanation": "权限能力不需要抛异常，只要返回一段拒绝文案；模型看到的是普通的 tool 消息，下一轮会换一种做法，而不是整条循环崩掉。"
-                    },
-                    {
-                      "id": "ann-hook-after",
-                      "marker": "③",
-                      "lineStart": 48,
-                      "lineEnd": 50,
-                      "symbolName": "afterToolCall",
-                      "title": "被拦截的调用也会走到这里",
-                      "explanation": "回调拿到的 result 是实际回灌给模型的文本，所以审计能力既能看到真正执行的结果，也能看到拒绝文案，不会漏掉被挡下的动作。"
+                      "lineStart": 101,
+                      "lineEnd": 106,
+                      "symbolName": "function",
+                      "title": "function 接收字符串或对象",
+                      "explanation": "基座工具拿到的是原始 JSON 字符串；typed 路径传入的已经是 POJO，两条分支的参数形态不同。"
                     }
-                  ]
-                },
-                {
-                  "type": "prose",
-                  "paragraphs": [
-                    "beforeLlmCall 返回新列表就会替换上下文；返回同一个引用则什么都不发生。beforeToolCall 返回非 null 就拦截，文本直接成为工具结果。afterToolCall 连被拦截的调用也会收到。",
-                    "这四个点足够表达模块 03 到 25 的全部能力，但也仅此而已：能力拿不到 ZQAgent 的私有字段，只能通过 onStart(ZQAgent agent) 拿到公开方法。想改循环结构，只能回内核。"
-                  ]
-                }
-              ]
-            },
-            {
-              "id": "sec-limits-decision",
-              "title": "判断标准：能不能挂成一个能力",
-              "level": 3,
-              "blocks": [
-                {
-                  "type": "prose",
-                  "paragraphs": [
-                    "新功能先问三个问题：它需不需要在 AgentHook 的模型调用前后看上下文？需不需要在工具执行前后介入？需不需要注册自己的工具或斜杠命令？三个都否，就不该碰内核。",
-                    "模块 02 加了文件工具，属于注册工具；模块 03 的 todo 属于工具加提示词片段；模块 09 的权限属于 beforeToolCall；模块 06 的压缩属于 beforeLlmCall。同一套契约覆盖了四类需求。"
                   ]
                 },
                 {
                   "type": "callout",
                   "variant": "warning",
-                  "title": "改内核前先回 06-compact",
-                  "body": "内核文件以 06-compact 为权威源，直接改 01 会让同步检查失败；正确顺序是先改 06，再逐模块复制，最后跑 bin/check-kernel-sync.sh。"
+                  "title": "入参类要么 public 字段，要么写无参构造",
+                  "body": "Jackson 反序列化 BashInput 依赖 public 字段或完整 getter/setter；只写私有字段又没有注解时，解析结果全是 null，工具会平静地返回错误而不是崩溃，最容易被忽略。"
                 }
               ]
+            }
+          ],
+          "relatedFiles": [
+            {
+              "path": "src/main/java/com/hoppinzq/agent/tool/ToolDefinition.java",
+              "role": "新增工具的定义位置"
             },
             {
-              "id": "sec-limits-verify",
-              "title": "怎么确认循环没被改坏",
-              "level": 3,
+              "path": "src/main/java/com/hoppinzq/agent/Agent01.java",
+              "role": "注册入口"
+            },
+            {
+              "path": "src/main/java/com/hoppinzq/agent/tool/schema/BashInput.java",
+              "role": "入参类样例"
+            }
+          ]
+        },
+        {
+          "id": "test",
+          "slug": "test",
+          "chapterTitle": "开发指南",
+          "title": "用假 Provider 真跑一遍循环",
+          "subtitle": "不发网络请求，也能断言工具被执行、结果被回灌、循环会退出",
+          "readingMinutes": 6,
+          "viewsLabel": "测试",
+          "scopeLabel": "适用: 回归测试",
+          "updatedAt": "2026-12-09",
+          "hasBotanicalBanner": false,
+          "leadSummary": "内核曾经出现过 typed 工具必 NPE 的 P0 缺陷，三道静态门禁都没抓到；KernelSmokeTest 用假 Provider 把循环真的跑了一遍。",
+          "prevArticleId": "extend",
+          "sections": [
+            {
+              "id": "sec-test-why",
+              "title": "为什么需要真跑",
+              "level": 2,
               "blocks": [
                 {
                   "type": "prose",
                   "paragraphs": [
-                    "三个命令：mvn test -pl hoppinzq-module-agent-01-baseloop 跑两条冒烟用例；bash bin/check-kernel-sync.sh 比对内核文件；bash bin/check-raw-esc.sh 确认源码里没有裸 ESC 字节。",
-                    "当前测试结果是 Tests run: 2, Failures: 0, Errors: 0, Skipped: 0，耗时 0.155 s。冒烟用例覆盖 typed 与 Function 两种工具注册方式，正好是 invokeTool 最容易 NPE 的分支。"
+                    "编译通过、字节一致、提示词测试通过，都只能证明代码形状对；`invokeTool` 里 typed 分支一旦写错，只有真正执行一次工具循环才会暴露。",
+                    "`FakeLlmProvider` 按脚本返回预设响应，并快照每次请求的消息列表；测试因此能断言“第二次请求的最后一条是不是 role=tool”。"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "sec-test-case",
+              "title": "一条断言覆盖两种注册方式",
+              "level": 2,
+              "blocks": [
+                {
+                  "type": "code_walkthrough",
+                  "title": "KernelSmokeTest 的主用例",
+                  "filePath": "src/test/java/com/hoppinzq/agent/KernelSmokeTest.java",
+                  "language": "java",
+                  "startLine": 77,
+                  "summary": "同时触发 typed 与 function 两种工具，并检查第二次请求里 role=tool 的内容",
+                  "code": "    public void testRunTaskExecutesBothToolStylesAndFeedsResultsBack() {\n        FakeLlmProvider provider = new FakeLlmProvider(\n                FakeLlmProvider.toolUse(\n                        new LlmMessage.ToolCall(\"call-1\", \"smoke_typed\", \"{\\\"text\\\":\\\"hello\\\"}\"),\n                        new LlmMessage.ToolCall(\"call-2\", \"smoke_fn\", \"{\\\"text\\\":\\\"world\\\"}\")),\n                FakeLlmProvider.assistantText(\"任务完成\"));\n\n        ZQAgent agent = new ZQAgent(provider, \"fake-model\", List.of(TYPED_TOOL, FN_TOOL));\n        String result = agent.runTask(\"做个冒烟测试\");\n\n        // 1. 两种工具都被执行（typed 路径是 P0 回归点：曾经 typedInvoker == null 分支必 NPE）\n        assertEquals(List.of(\"hello\"), TYPED_CALLS, \"typed 工具应被执行\");\n        assertEquals(1, FN_CALLS.size(), \"Function 工具应被执行\");\n\n        // 2. 共两次 LLM 请求；第二次请求的最后一条消息是 role=tool，内容等于工具返回值\n        assertEquals(2, provider.requests.size(), \"应有两次 LLM 请求\");\n        LlmRequest second = provider.requests.get(1);\n        List<LlmMessage> msgs = second.getMessages();\n        LlmMessage last = msgs.get(msgs.size() - 1);\n        assertTrue(last.isTool(), \"第二次请求最后一条消息应为 role=tool\");\n        assertEquals(\"call-2\", last.getToolCallId());\n        assertEquals(\"fn-ok\", last.getText(), \"tool 消息内容应等于工具返回值\");\n        assertEquals(\"user\", msgs.get(0).getRole(), \"第一次消息应是用户输入\");\n        assertEquals(\"assistant\", msgs.get(1).getRole(), \"第二条应是 assistant 工具调用消息\");\n        // typed 工具的结果也在回灌列表里\n        assertTrue(msgs.stream().anyMatch(m -> m.isTool() && \"typed:hello\".equals(m.getText())),\n                \"typed 工具结果应以 role=tool 回灌\");\n\n        // 3. runTask 返回第二轮（纯文本）的文本\n        assertEquals(\"任务完成\", result);\n    }",
+                  "annotations": [
+                    {
+                      "id": "ann-1",
+                      "marker": "①",
+                      "lineStart": 78,
+                      "lineEnd": 82,
+                      "symbolName": "toolUse",
+                      "title": "第一轮要求两个工具",
+                      "explanation": "两个 ToolCall 并列在同一轮，模拟真实模型一次要多个工具的情况；只测单工具会漏掉遍历逻辑。"
+                    },
+                    {
+                      "id": "ann-2",
+                      "marker": "②",
+                      "lineStart": 84,
+                      "lineEnd": 84,
+                      "symbolName": "ZQAgent",
+                      "title": "不注入 SessionManager",
+                      "explanation": "没有会话时 runTask 仍要能跑；这也顺带验证了 appendMessage 在 sessionManager 为 null 时的分支。"
+                    },
+                    {
+                      "id": "ann-3",
+                      "marker": "③",
+                      "lineStart": 91,
+                      "lineEnd": 98,
+                      "symbolName": "requests",
+                      "title": "断言请求次数与最后一条消息",
+                      "explanation": "第二次请求的最后一条必须是 role=tool，且内容等于工具返回值；少回灌或回灌错位都会在这里失败。"
+                    },
+                    {
+                      "id": "ann-4",
+                      "marker": "④",
+                      "lineStart": 105,
+                      "lineEnd": 106,
+                      "symbolName": "runTask",
+                      "title": "返回值是最后一条纯文本",
+                      "explanation": "runTask 的契约是“文本即结果”，调用方不需要知道中间执行了几轮工具。"
+                    }
+                  ]
+                },
+                {
+                  "type": "callout",
+                  "variant": "insight",
+                  "title": "快照消息列表，而不是保留引用",
+                  "body": "LlmRequest.messages 是 agent.messageParams 的活引用，循环返回后还会继续追加；FakeLlmProvider 在 complete 时 new ArrayList 快照，断言看到的才是调用时刻的真实上下文。"
+                }
+              ]
+            },
+            {
+              "id": "sec-test-run",
+              "title": "跑哪条命令",
+              "level": 2,
+              "blocks": [
+                {
+                  "type": "prose",
+                  "paragraphs": [
+                    "单模块测试用 `mvn test -pl hoppinzq-module-agent-01-baseloop`；只想跑这一类时加 `-Dtest=KernelSmokeTest`。",
+                    "`KernelSmokeTest` 的两个用例分别是工具回灌与纯文本退出；后者断言 `provider.requests.size() == 1`，用来防止无工具时死循环。"
                   ]
                 }
               ]
@@ -1161,20 +1327,12 @@
           ],
           "relatedFiles": [
             {
-              "path": "src/main/java/com/hoppinzq/agent/capability/AgentHook.java",
-              "role": "四个钩子契约"
+              "path": "src/test/java/com/hoppinzq/agent/KernelSmokeTest.java",
+              "role": "内核冒烟测试"
             },
             {
-              "path": "src/main/java/com/hoppinzq/agent/capability/Capability.java",
-              "role": "能力注册契约"
-            },
-            {
-              "path": "src/main/java/com/hoppinzq/agent/base/ZQAgent.java",
-              "role": "内核循环与钩子分发"
-            },
-            {
-              "path": "src/main/java/com/hoppinzq/agent/Agent01.java",
-              "role": "能力装配入口"
+              "path": "src/test/java/com/hoppinzq/agent/FakeLlmProvider.java",
+              "role": "假 Provider"
             }
           ]
         }
@@ -1183,437 +1341,306 @@
   ],
   "fileTree": [
     {
-      "id": "d-src",
+      "id": "dir-src",
       "name": "src",
       "path": "src",
       "kind": "directory",
       "children": [
         {
-          "id": "d-src-main",
+          "id": "dir-main",
           "name": "main",
           "path": "src/main",
           "kind": "directory",
           "children": [
             {
-              "id": "d-src-main-java",
+              "id": "dir-java",
               "name": "java",
               "path": "src/main/java",
               "kind": "directory",
               "children": [
                 {
-                  "id": "d-src-main-java-com",
-                  "name": "com",
-                  "path": "src/main/java/com",
+                  "id": "dir-agent",
+                  "name": "agent",
+                  "path": "src/main/java/com/hoppinzq/agent",
                   "kind": "directory",
                   "children": [
                     {
-                      "id": "d-src-main-java-com-hoppinzq",
-                      "name": "hoppinzq",
-                      "path": "src/main/java/com/hoppinzq",
+                      "id": "f-agent01",
+                      "name": "Agent01.java",
+                      "path": "src/main/java/com/hoppinzq/agent/Agent01.java",
+                      "kind": "file",
+                      "role": "入口：装配 Provider、工具、提示词与会话",
+                      "language": "java",
+                      "linesOfCode": 142,
+                      "summary": "入口：装配 Provider、工具、提示词与会话",
+                      "snippet": "",
+                      "exportedSymbols": [
+                        "main"
+                      ],
+                      "linkedArticleId": "overview"
+                    },
+                    {
+                      "id": "dir-base",
+                      "name": "base",
+                      "path": "src/main/java/com/hoppinzq/agent/base",
                       "kind": "directory",
                       "children": [
                         {
-                          "id": "d-src-main-java-com-hoppinzq-agent",
-                          "name": "agent",
-                          "path": "src/main/java/com/hoppinzq/agent",
+                          "id": "f-zq",
+                          "name": "ZQAgent.java",
+                          "path": "src/main/java/com/hoppinzq/agent/base/ZQAgent.java",
+                          "kind": "file",
+                          "role": "主循环、工具分发、能力钩子",
+                          "language": "java",
+                          "linesOfCode": 437,
+                          "summary": "主循环、工具分发、能力钩子",
+                          "snippet": "",
+                          "exportedSymbols": [
+                            "run",
+                            "runTask",
+                            "chatMessage"
+                          ],
+                          "linkedArticleId": "loop"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "dir-tool",
+                      "name": "tool",
+                      "path": "src/main/java/com/hoppinzq/agent/tool",
+                      "kind": "directory",
+                      "children": [
+                        {
+                          "id": "f-tdef",
+                          "name": "ToolDefinition.java",
+                          "path": "src/main/java/com/hoppinzq/agent/tool/ToolDefinition.java",
+                          "kind": "file",
+                          "role": "工具定义与 schema 构造",
+                          "language": "java",
+                          "linesOfCode": 119,
+                          "summary": "工具定义与 schema 构造",
+                          "snippet": "",
+                          "exportedSymbols": [
+                            "BashDefinition",
+                            "invoke"
+                          ],
+                          "linkedArticleId": "tools"
+                        },
+                        {
+                          "id": "f-tools",
+                          "name": "Tools.java",
+                          "path": "src/main/java/com/hoppinzq/agent/tool/Tools.java",
+                          "kind": "file",
+                          "role": "bash 执行实现",
+                          "language": "java",
+                          "linesOfCode": 177,
+                          "summary": "bash 执行实现",
+                          "snippet": "",
+                          "exportedSymbols": [
+                            "executeBash"
+                          ],
+                          "linkedArticleId": "tools"
+                        },
+                        {
+                          "id": "dir-schema",
+                          "name": "schema",
+                          "path": "src/main/java/com/hoppinzq/agent/tool/schema",
                           "kind": "directory",
                           "children": [
                             {
-                              "id": "f-src-main-java-com-hoppinzq-agent-Agent01-java",
-                              "name": "Agent01.java",
-                              "path": "src/main/java/com/hoppinzq/agent/Agent01.java",
+                              "id": "f-bashinput",
+                              "name": "BashInput.java",
+                              "path": "src/main/java/com/hoppinzq/agent/tool/schema/BashInput.java",
                               "kind": "file",
-                              "role": "模块入口与装配",
+                              "role": "bash 入参",
                               "language": "java",
-                              "linesOfCode": 142,
+                              "linesOfCode": 58,
+                              "summary": "bash 入参",
+                              "snippet": "",
                               "exportedSymbols": [
-                                "Agent01"
+                                "BashInput"
                               ],
-                              "summary": "建 provider、装 bash、建 agent、接会话。",
-                              "linkedArticleId": "loop-core"
-                            },
-                            {
-                              "id": "d-src-main-java-com-hoppinzq-agent-base",
-                              "name": "base",
-                              "path": "src/main/java/com/hoppinzq/agent/base",
-                              "kind": "directory",
-                              "children": [
-                                {
-                                  "id": "f-src-main-java-com-hoppinzq-agent-base-ZQAgent-java",
-                                  "name": "ZQAgent.java",
-                                  "path": "src/main/java/com/hoppinzq/agent/base/ZQAgent.java",
-                                  "kind": "file",
-                                  "role": "内核循环与钩子分发",
-                                  "language": "java",
-                                  "linesOfCode": 437,
-                                  "exportedSymbols": [
-                                    "ZQAgent"
-                                  ],
-                                  "summary": "run、chatMessage、executeToolCalls、runTask 与四个能力分发点。",
-                                  "linkedArticleId": "loop-core"
-                                }
-                              ]
-                            },
-                            {
-                              "id": "d-src-main-java-com-hoppinzq-agent-capability",
-                              "name": "capability",
-                              "path": "src/main/java/com/hoppinzq/agent/capability",
-                              "kind": "directory",
-                              "children": [
-                                {
-                                  "id": "f-src-main-java-com-hoppinzq-agent-capability-Capability-java",
-                                  "name": "Capability.java",
-                                  "path": "src/main/java/com/hoppinzq/agent/capability/Capability.java",
-                                  "kind": "file",
-                                  "role": "能力注册契约",
-                                  "language": "java",
-                                  "linesOfCode": 56,
-                                  "exportedSymbols": [
-                                    "Capability"
-                                  ],
-                                  "summary": "工具、钩子、命令、提示词片段、生命周期五个可选出口。",
-                                  "linkedArticleId": "limits"
-                                },
-                                {
-                                  "id": "f-src-main-java-com-hoppinzq-agent-capability-AgentHook-java",
-                                  "name": "AgentHook.java",
-                                  "path": "src/main/java/com/hoppinzq/agent/capability/AgentHook.java",
-                                  "kind": "file",
-                                  "role": "四个钩子契约",
-                                  "language": "java",
-                                  "linesOfCode": 51,
-                                  "exportedSymbols": [
-                                    "AgentHook"
-                                  ],
-                                  "summary": "beforeLlmCall、afterLlmResponse、beforeToolCall、afterToolCall。",
-                                  "linkedArticleId": "limits"
-                                },
-                                {
-                                  "id": "f-src-main-java-com-hoppinzq-agent-capability-AgentCommand-java",
-                                  "name": "AgentCommand.java",
-                                  "path": "src/main/java/com/hoppinzq/agent/capability/AgentCommand.java",
-                                  "kind": "file",
-                                  "role": "斜杠命令契约",
-                                  "language": "java",
-                                  "linesOfCode": 18,
-                                  "exportedSymbols": [
-                                    "AgentCommand"
-                                  ],
-                                  "summary": "命令名、说明与执行入口。"
-                                }
-                              ]
-                            },
-                            {
-                              "id": "d-src-main-java-com-hoppinzq-agent-client",
-                              "name": "client",
-                              "path": "src/main/java/com/hoppinzq/agent/client",
-                              "kind": "directory",
-                              "children": [
-                                {
-                                  "id": "f-src-main-java-com-hoppinzq-agent-client-LlmProvider-java",
-                                  "name": "LlmProvider.java",
-                                  "path": "src/main/java/com/hoppinzq/agent/client/LlmProvider.java",
-                                  "kind": "file",
-                                  "role": "协议中立接口",
-                                  "language": "java",
-                                  "linesOfCode": 67,
-                                  "exportedSymbols": [
-                                    "LlmProvider"
-                                  ],
-                                  "summary": "定义 complete/stream/countTokens 三个出口。"
-                                },
-                                {
-                                  "id": "f-src-main-java-com-hoppinzq-agent-client-LlmProviders-java",
-                                  "name": "LlmProviders.java",
-                                  "path": "src/main/java/com/hoppinzq/agent/client/LlmProviders.java",
-                                  "kind": "file",
-                                  "role": "协议实现工厂",
-                                  "language": "java",
-                                  "linesOfCode": 29,
-                                  "exportedSymbols": [
-                                    "LlmProviders"
-                                  ],
-                                  "summary": "按 AIConstants.PROVIDER 创建 OpenAI 或 Anthropic 实现。",
-                                  "linkedArticleId": "session-protocol"
-                                },
-                                {
-                                  "id": "f-src-main-java-com-hoppinzq-agent-client-LlmMessage-java",
-                                  "name": "LlmMessage.java",
-                                  "path": "src/main/java/com/hoppinzq/agent/client/LlmMessage.java",
-                                  "kind": "file",
-                                  "role": "三种角色的中立消息",
-                                  "language": "java",
-                                  "linesOfCode": 113,
-                                  "exportedSymbols": [
-                                    "LlmMessage",
-                                    "ToolCall",
-                                    "ContentPart"
-                                  ],
-                                  "summary": "user、assistant、tool 三种角色的公共表示。",
-                                  "linkedArticleId": "loop-core"
-                                },
-                                {
-                                  "id": "f-src-main-java-com-hoppinzq-agent-client-LlmRequest-java",
-                                  "name": "LlmRequest.java",
-                                  "path": "src/main/java/com/hoppinzq/agent/client/LlmRequest.java",
-                                  "kind": "file",
-                                  "role": "协议中立请求",
-                                  "language": "java",
-                                  "linesOfCode": 40,
-                                  "exportedSymbols": [
-                                    "LlmRequest"
-                                  ],
-                                  "summary": "model、systemPrompt、messages、tools、maxTokens、thinking。"
-                                },
-                                {
-                                  "id": "f-src-main-java-com-hoppinzq-agent-client-LlmResponse-java",
-                                  "name": "LlmResponse.java",
-                                  "path": "src/main/java/com/hoppinzq/agent/client/LlmResponse.java",
-                                  "kind": "file",
-                                  "role": "协议中立响应",
-                                  "language": "java",
-                                  "linesOfCode": 39,
-                                  "exportedSymbols": [
-                                    "LlmResponse",
-                                    "FinishReason"
-                                  ],
-                                  "summary": "message、finishReason、usage；FinishReason 只有 STOP/LENGTH/TOOL_CALLS。",
-                                  "linkedArticleId": "loop-core"
-                                },
-                                {
-                                  "id": "f-src-main-java-com-hoppinzq-agent-client-OpenAIProvider-java",
-                                  "name": "OpenAIProvider.java",
-                                  "path": "src/main/java/com/hoppinzq/agent/client/OpenAIProvider.java",
-                                  "kind": "file",
-                                  "role": "OpenAI 协议实现",
-                                  "language": "java",
-                                  "linesOfCode": 364,
-                                  "exportedSymbols": [
-                                    "OpenAIProvider"
-                                  ],
-                                  "summary": "把中立请求翻译为 openai-java 的 ChatCompletionCreateParams。",
-                                  "linkedArticleId": "session-protocol"
-                                },
-                                {
-                                  "id": "f-src-main-java-com-hoppinzq-agent-client-AnthropicProvider-java",
-                                  "name": "AnthropicProvider.java",
-                                  "path": "src/main/java/com/hoppinzq/agent/client/AnthropicProvider.java",
-                                  "kind": "file",
-                                  "role": "Anthropic 协议实现",
-                                  "language": "java",
-                                  "linesOfCode": 431,
-                                  "exportedSymbols": [
-                                    "AnthropicProvider"
-                                  ],
-                                  "summary": "把连续 role=tool 合并为 user 消息里的 tool_result 块。",
-                                  "linkedArticleId": "session-protocol"
-                                }
-                              ]
-                            },
-                            {
-                              "id": "d-src-main-java-com-hoppinzq-agent-command",
-                              "name": "command",
-                              "path": "src/main/java/com/hoppinzq/agent/command",
-                              "kind": "directory",
-                              "children": [
-                                {
-                                  "id": "f-src-main-java-com-hoppinzq-agent-command-AgentCommandHandler-java",
-                                  "name": "AgentCommandHandler.java",
-                                  "path": "src/main/java/com/hoppinzq/agent/command/AgentCommandHandler.java",
-                                  "kind": "file",
-                                  "role": "斜杠命令分发",
-                                  "language": "java",
-                                  "linesOfCode": 140,
-                                  "exportedSymbols": [
-                                    "AgentCommandHandler"
-                                  ],
-                                  "summary": "识别 /stats、/usage、/exit 并调用对应处理器。"
-                                }
-                              ]
-                            },
-                            {
-                              "id": "d-src-main-java-com-hoppinzq-agent-constant",
-                              "name": "constant",
-                              "path": "src/main/java/com/hoppinzq/agent/constant",
-                              "kind": "directory",
-                              "children": [
-                                {
-                                  "id": "f-src-main-java-com-hoppinzq-agent-constant-AIConstants-java",
-                                  "name": "AIConstants.java",
-                                  "path": "src/main/java/com/hoppinzq/agent/constant/AIConstants.java",
-                                  "kind": "file",
-                                  "role": "常量与环境提示",
-                                  "language": "java",
-                                  "linesOfCode": 67,
-                                  "exportedSymbols": [
-                                    "AIConstants"
-                                  ],
-                                  "summary": "MODEL、MAX_TOKENS、PROVIDER、ENVIRONMENT_PROMPT 等。",
-                                  "linkedArticleId": "bash-tool"
-                                }
-                              ]
-                            },
-                            {
-                              "id": "d-src-main-java-com-hoppinzq-agent-session",
-                              "name": "session",
-                              "path": "src/main/java/com/hoppinzq/agent/session",
-                              "kind": "directory",
-                              "children": [
-                                {
-                                  "id": "f-src-main-java-com-hoppinzq-agent-session-SessionManager-java",
-                                  "name": "SessionManager.java",
-                                  "path": "src/main/java/com/hoppinzq/agent/session/SessionManager.java",
-                                  "kind": "file",
-                                  "role": "会话生命周期与 token 账本",
-                                  "language": "java",
-                                  "linesOfCode": 383,
-                                  "exportedSymbols": [
-                                    "SessionManager"
-                                  ],
-                                  "summary": "bootstrap、populate、onMessageAppended、recordUsage 都在这里。",
-                                  "linkedArticleId": "session-protocol"
-                                },
-                                {
-                                  "id": "f-src-main-java-com-hoppinzq-agent-session-SessionStore-java",
-                                  "name": "SessionStore.java",
-                                  "path": "src/main/java/com/hoppinzq/agent/session/SessionStore.java",
-                                  "kind": "file",
-                                  "role": "会话文件读写",
-                                  "language": "java",
-                                  "linesOfCode": 165,
-                                  "exportedSymbols": [
-                                    "SessionStore"
-                                  ],
-                                  "summary": ".sessions/<id>.json 的保存、加载与列表。",
-                                  "linkedArticleId": "session-protocol"
-                                },
-                                {
-                                  "id": "f-src-main-java-com-hoppinzq-agent-session-SessionData-java",
-                                  "name": "SessionData.java",
-                                  "path": "src/main/java/com/hoppinzq/agent/session/SessionData.java",
-                                  "kind": "file",
-                                  "role": "会话文件顶层结构",
-                                  "language": "java",
-                                  "linesOfCode": 46,
-                                  "exportedSymbols": [
-                                    "SessionData"
-                                  ],
-                                  "summary": "messages、usage、createdAt、updatedAt。"
-                                },
-                                {
-                                  "id": "f-src-main-java-com-hoppinzq-agent-session-SessionMessage-java",
-                                  "name": "SessionMessage.java",
-                                  "path": "src/main/java/com/hoppinzq/agent/session/SessionMessage.java",
-                                  "kind": "file",
-                                  "role": "可序列化消息",
-                                  "language": "java",
-                                  "linesOfCode": 42,
-                                  "exportedSymbols": [
-                                    "SessionMessage"
-                                  ],
-                                  "summary": "role、text、toolCalls、callIndex 等字段。"
-                                },
-                                {
-                                  "id": "f-src-main-java-com-hoppinzq-agent-session-MessageConverter-java",
-                                  "name": "MessageConverter.java",
-                                  "path": "src/main/java/com/hoppinzq/agent/session/MessageConverter.java",
-                                  "kind": "file",
-                                  "role": "消息双向转换",
-                                  "language": "java",
-                                  "linesOfCode": 185,
-                                  "exportedSymbols": [
-                                    "MessageConverter"
-                                  ],
-                                  "summary": "LlmMessage 与 SessionMessage 互转，并回填 thinking。"
-                                },
-                                {
-                                  "id": "f-src-main-java-com-hoppinzq-agent-session-SessionBlock-java",
-                                  "name": "SessionBlock.java",
-                                  "path": "src/main/java/com/hoppinzq/agent/session/SessionBlock.java",
-                                  "kind": "file",
-                                  "role": "工具结果块",
-                                  "language": "java",
-                                  "linesOfCode": 57,
-                                  "exportedSymbols": [
-                                    "SessionBlock"
-                                  ],
-                                  "summary": "一条 user 记录里承载多个 tool_result 的内部形态。"
-                                },
-                                {
-                                  "id": "f-src-main-java-com-hoppinzq-agent-session-TokenUsage-java",
-                                  "name": "TokenUsage.java",
-                                  "path": "src/main/java/com/hoppinzq/agent/session/TokenUsage.java",
-                                  "kind": "file",
-                                  "role": "单次调用计量",
-                                  "language": "java",
-                                  "linesOfCode": 77,
-                                  "exportedSymbols": [
-                                    "TokenUsage"
-                                  ],
-                                  "summary": "inputTokens、outputTokens、cacheReadTokens、callIndex。"
-                                }
-                              ]
-                            },
-                            {
-                              "id": "d-src-main-java-com-hoppinzq-agent-tool",
-                              "name": "tool",
-                              "path": "src/main/java/com/hoppinzq/agent/tool",
-                              "kind": "directory",
-                              "children": [
-                                {
-                                  "id": "f-src-main-java-com-hoppinzq-agent-tool-ToolDefinition-java",
-                                  "name": "ToolDefinition.java",
-                                  "path": "src/main/java/com/hoppinzq/agent/tool/ToolDefinition.java",
-                                  "kind": "file",
-                                  "role": "工具定义与 schema 构造",
-                                  "language": "java",
-                                  "linesOfCode": 119,
-                                  "exportedSymbols": [
-                                    "ToolDefinition",
-                                    "TypedToolFunction"
-                                  ],
-                                  "summary": "name、description、inputSchema、type、执行函数。",
-                                  "linkedArticleId": "bash-tool"
-                                },
-                                {
-                                  "id": "f-src-main-java-com-hoppinzq-agent-tool-Tools-java",
-                                  "name": "Tools.java",
-                                  "path": "src/main/java/com/hoppinzq/agent/tool/Tools.java",
-                                  "kind": "file",
-                                  "role": "bash 执行与三道保险",
-                                  "language": "java",
-                                  "linesOfCode": 177,
-                                  "exportedSymbols": [
-                                    "Tools"
-                                  ],
-                                  "summary": "黑名单、120 秒看门狗、5 万字符输出上限。",
-                                  "linkedArticleId": "bash-tool"
-                                },
-                                {
-                                  "id": "d-src-main-java-com-hoppinzq-agent-tool-schema",
-                                  "name": "schema",
-                                  "path": "src/main/java/com/hoppinzq/agent/tool/schema",
-                                  "kind": "directory",
-                                  "children": [
-                                    {
-                                      "id": "f-src-main-java-com-hoppinzq-agent-tool-schema-BashInput-java",
-                                      "name": "BashInput.java",
-                                      "path": "src/main/java/com/hoppinzq/agent/tool/schema/BashInput.java",
-                                      "kind": "file",
-                                      "role": "bash 参数反序列化目标",
-                                      "language": "java",
-                                      "linesOfCode": 58,
-                                      "exportedSymbols": [
-                                        "BashInput"
-                                      ],
-                                      "summary": "command 与 type 两个字段。",
-                                      "linkedArticleId": "bash-tool"
-                                    }
-                                  ]
-                                }
-                              ]
+                              "linkedArticleId": "tools"
                             }
                           ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "dir-session",
+                      "name": "session",
+                      "path": "src/main/java/com/hoppinzq/agent/session",
+                      "kind": "directory",
+                      "children": [
+                        {
+                          "id": "f-sm",
+                          "name": "SessionManager.java",
+                          "path": "src/main/java/com/hoppinzq/agent/session/SessionManager.java",
+                          "kind": "file",
+                          "role": "会话生命周期与 token 统计",
+                          "language": "java",
+                          "linesOfCode": 383,
+                          "summary": "会话生命周期与 token 统计",
+                          "snippet": "",
+                          "exportedSymbols": [
+                            "bootstrap",
+                            "onMessageAppended"
+                          ],
+                          "linkedArticleId": "session"
+                        },
+                        {
+                          "id": "f-conv",
+                          "name": "MessageConverter.java",
+                          "path": "src/main/java/com/hoppinzq/agent/session/MessageConverter.java",
+                          "kind": "file",
+                          "role": "消息双向转换",
+                          "language": "java",
+                          "linesOfCode": 185,
+                          "summary": "消息双向转换",
+                          "snippet": "",
+                          "exportedSymbols": [
+                            "toLlmMessages"
+                          ],
+                          "linkedArticleId": "session"
+                        },
+                        {
+                          "id": "f-store",
+                          "name": "SessionStore.java",
+                          "path": "src/main/java/com/hoppinzq/agent/session/SessionStore.java",
+                          "kind": "file",
+                          "role": "会话文件读写",
+                          "language": "java",
+                          "linesOfCode": 165,
+                          "summary": "会话文件读写",
+                          "snippet": "",
+                          "exportedSymbols": [
+                            "save",
+                            "load"
+                          ],
+                          "linkedArticleId": "session"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "dir-client",
+                      "name": "client",
+                      "path": "src/main/java/com/hoppinzq/agent/client",
+                      "kind": "directory",
+                      "children": [
+                        {
+                          "id": "f-providers",
+                          "name": "LlmProviders.java",
+                          "path": "src/main/java/com/hoppinzq/agent/client/LlmProviders.java",
+                          "kind": "file",
+                          "role": "按常量选择协议实现",
+                          "language": "java",
+                          "linesOfCode": 29,
+                          "summary": "按常量选择协议实现",
+                          "snippet": "",
+                          "exportedSymbols": [
+                            "create"
+                          ],
+                          "linkedArticleId": "tools"
+                        },
+                        {
+                          "id": "f-provider",
+                          "name": "LlmProvider.java",
+                          "path": "src/main/java/com/hoppinzq/agent/client/LlmProvider.java",
+                          "kind": "file",
+                          "role": "协议中立接口",
+                          "language": "java",
+                          "linesOfCode": 67,
+                          "summary": "协议中立接口",
+                          "snippet": "",
+                          "exportedSymbols": [
+                            "complete"
+                          ],
+                          "linkedArticleId": "tools"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "dir-command",
+                      "name": "command",
+                      "path": "src/main/java/com/hoppinzq/agent/command",
+                      "kind": "directory",
+                      "children": [
+                        {
+                          "id": "f-cmd",
+                          "name": "AgentCommandHandler.java",
+                          "path": "src/main/java/com/hoppinzq/agent/command/AgentCommandHandler.java",
+                          "kind": "file",
+                          "role": "斜杠命令分发",
+                          "language": "java",
+                          "linesOfCode": 140,
+                          "summary": "斜杠命令分发",
+                          "snippet": "",
+                          "exportedSymbols": [
+                            "isCommand"
+                          ],
+                          "linkedArticleId": "loop"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "dir-cap",
+                      "name": "capability",
+                      "path": "src/main/java/com/hoppinzq/agent/capability",
+                      "kind": "directory",
+                      "children": [
+                        {
+                          "id": "f-cap",
+                          "name": "Capability.java",
+                          "path": "src/main/java/com/hoppinzq/agent/capability/Capability.java",
+                          "kind": "file",
+                          "role": "能力契约",
+                          "language": "java",
+                          "linesOfCode": 56,
+                          "summary": "能力契约",
+                          "snippet": "",
+                          "exportedSymbols": [
+                            "Capability"
+                          ],
+                          "linkedArticleId": "loop"
+                        },
+                        {
+                          "id": "f-hook",
+                          "name": "AgentHook.java",
+                          "path": "src/main/java/com/hoppinzq/agent/capability/AgentHook.java",
+                          "kind": "file",
+                          "role": "四个钩子",
+                          "language": "java",
+                          "linesOfCode": 51,
+                          "summary": "四个钩子",
+                          "snippet": "",
+                          "exportedSymbols": [
+                            "AgentHook"
+                          ],
+                          "linkedArticleId": "loop"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "dir-const",
+                      "name": "constant",
+                      "path": "src/main/java/com/hoppinzq/agent/constant",
+                      "kind": "directory",
+                      "children": [
+                        {
+                          "id": "f-const",
+                          "name": "AIConstants.java",
+                          "path": "src/main/java/com/hoppinzq/agent/constant/AIConstants.java",
+                          "kind": "file",
+                          "role": "模型与运行参数",
+                          "language": "java",
+                          "linesOfCode": 67,
+                          "summary": "模型与运行参数",
+                          "snippet": "",
+                          "exportedSymbols": [
+                            "MODEL",
+                            "MAX_TOKENS"
+                          ],
+                          "linkedArticleId": "setup"
                         }
                       ]
                     }
@@ -1624,65 +1651,52 @@
           ]
         },
         {
-          "id": "d-src-test",
+          "id": "dir-test",
           "name": "test",
           "path": "src/test",
           "kind": "directory",
           "children": [
             {
-              "id": "d-src-test-java",
+              "id": "dir-testjava",
               "name": "java",
               "path": "src/test/java",
               "kind": "directory",
               "children": [
                 {
-                  "id": "d-src-test-java-com",
-                  "name": "com",
-                  "path": "src/test/java/com",
+                  "id": "dir-testagent",
+                  "name": "agent",
+                  "path": "src/test/java/com/hoppinzq/agent",
                   "kind": "directory",
                   "children": [
                     {
-                      "id": "d-src-test-java-com-hoppinzq",
-                      "name": "hoppinzq",
-                      "path": "src/test/java/com/hoppinzq",
-                      "kind": "directory",
-                      "children": [
-                        {
-                          "id": "d-src-test-java-com-hoppinzq-agent",
-                          "name": "agent",
-                          "path": "src/test/java/com/hoppinzq/agent",
-                          "kind": "directory",
-                          "children": [
-                            {
-                              "id": "f-src-test-java-com-hoppinzq-agent-FakeLlmProvider-java",
-                              "name": "FakeLlmProvider.java",
-                              "path": "src/test/java/com/hoppinzq/agent/FakeLlmProvider.java",
-                              "kind": "file",
-                              "role": "冒烟测试用假 Provider",
-                              "language": "java",
-                              "linesOfCode": 64,
-                              "exportedSymbols": [
-                                "FakeLlmProvider"
-                              ],
-                              "summary": "按脚本返回响应并记录每次请求。"
-                            },
-                            {
-                              "id": "f-src-test-java-com-hoppinzq-agent-KernelSmokeTest-java",
-                              "name": "KernelSmokeTest.java",
-                              "path": "src/test/java/com/hoppinzq/agent/KernelSmokeTest.java",
-                              "kind": "file",
-                              "role": "内核冒烟测试",
-                              "language": "java",
-                              "linesOfCode": 121,
-                              "exportedSymbols": [
-                                "KernelSmokeTest"
-                              ],
-                              "summary": "用两条工具调用跑完 runTask，覆盖 typed 与 Function 两种注册方式。",
-                              "linkedArticleId": "limits"
-                            }
-                          ]
-                        }
-                      ]
+                      "id": "f-kst",
+                      "name": "KernelSmokeTest.java",
+                      "path": "src/test/java/com/hoppinzq/agent/KernelSmokeTest.java",
+                      "kind": "file",
+                      "role": "内核冒烟测试",
+                      "language": "java",
+                      "linesOfCode": 121,
+                      "summary": "内核冒烟测试",
+                      "snippet": "",
+                      "exportedSymbols": [
+                        "testRunTaskExecutesBothToolStylesAndFeedsResultsBack"
+                      ],
+                      "linkedArticleId": "test"
+                    },
+                    {
+                      "id": "f-fake",
+                      "name": "FakeLlmProvider.java",
+                      "path": "src/test/java/com/hoppinzq/agent/FakeLlmProvider.java",
+                      "kind": "file",
+                      "role": "按脚本返回响应的假 Provider",
+                      "language": "java",
+                      "linesOfCode": 64,
+                      "summary": "按脚本返回响应的假 Provider",
+                      "snippet": "",
+                      "exportedSymbols": [
+                        "FakeLlmProvider"
+                      ],
+                      "linkedArticleId": "test"
                     }
                   ]
                 }
@@ -1693,123 +1707,106 @@
       ]
     },
     {
-      "id": "f-pom-xml",
-      "name": "pom.xml",
-      "path": "pom.xml",
-      "kind": "file",
-      "role": "Maven 模块描述",
-      "language": "java",
-      "linesOfCode": 20,
-      "exportedSymbols": [],
-      "summary": "模块 01 的依赖与打包配置。"
-    },
-    {
-      "id": "f-README-md",
+      "id": "f-readme",
       "name": "README.md",
       "path": "README.md",
       "kind": "file",
-      "role": "模块说明",
-      "language": "java",
+      "role": "模块说明与历史沿革",
+      "language": "markdown",
       "linesOfCode": 294,
-      "exportedSymbols": [],
-      "summary": "项目简介、核心特性与实现原理。"
+      "summary": "模块说明与历史沿革",
+      "snippet": "",
+      "linkedArticleId": "overview"
     }
   ],
   "glossary": [
     {
-      "term": "内层工具循环",
-      "category": "内核",
-      "definition": "ZQAgent.run 里以 hasPendingToolCalls(response) 为条件的 while，执行工具、回灌结果、再请求，直到模型不再要工具。",
-      "sourceFile": "src/main/java/com/hoppinzq/agent/base/ZQAgent.java"
-    },
-    {
-      "term": "finish_reason",
-      "category": "协议",
-      "definition": "模型响应结束原因；TOOL_CALLS 表示还要执行工具，STOP 表示本轮结束，LENGTH 表示被 max_tokens 截断。",
-      "sourceFile": "src/main/java/com/hoppinzq/agent/client/LlmResponse.java"
-    },
-    {
-      "term": "role=tool",
-      "category": "协议",
-      "definition": "工具结果消息，必须带 toolCallId；OpenAI 要求每个 tool_call_id 恰好一条，Anthropic 会合并成 user 消息里的 tool_result 块。",
-      "sourceFile": "src/main/java/com/hoppinzq/agent/client/LlmMessage.java"
+      "term": "ToolDefinition",
+      "category": "工具",
+      "definition": "工具元数据与执行体的容器：name、description、inputSchema 进模型，type 与 function 供内核执行。",
+      "sourceFile": "src/main/java/com/hoppinzq/agent/tool/ToolDefinition.java"
     },
     {
       "term": "BashDefinition",
       "category": "工具",
-      "definition": "模块 01 唯一的工具定义：name=bash，参数 command 与 type，执行函数 Tools::executeBash。",
+      "definition": "01 唯一的工具定义，命令与类型两个参数，执行体是 Tools.executeBash。",
       "sourceFile": "src/main/java/com/hoppinzq/agent/tool/ToolDefinition.java"
     },
     {
-      "term": "BashInput",
+      "term": "messageParams",
+      "category": "内核",
+      "definition": "ZQAgent 内存中的消息列表，既是请求上下文，也是会话落盘的源头。",
+      "sourceFile": "src/main/java/com/hoppinzq/agent/base/ZQAgent.java"
+    },
+    {
+      "term": "hasPendingToolCalls",
+      "category": "内核",
+      "definition": "决定内层循环是否继续：优先看 finishReason，消息体非空兜底。",
+      "sourceFile": "src/main/java/com/hoppinzq/agent/base/ZQAgent.java"
+    },
+    {
+      "term": "appendMessage",
+      "category": "内核",
+      "definition": "追加消息并同步落盘的唯一入口；绕过它会让内存与磁盘分叉。",
+      "sourceFile": "src/main/java/com/hoppinzq/agent/base/ZQAgent.java"
+    },
+    {
+      "term": "SessionManager.bootstrap",
+      "category": "会话",
+      "definition": "启动时决定恢复历史会话还是新建；带命令行 id 时直接按 id 继续。",
+      "sourceFile": "src/main/java/com/hoppinzq/agent/session/SessionManager.java"
+    },
+    {
+      "term": "callIndex",
+      "category": "会话",
+      "definition": "assistant 消息在会话内的序号，与 token 账本的调用序号对齐。",
+      "sourceFile": "src/main/java/com/hoppinzq/agent/session/SessionManager.java"
+    },
+    {
+      "term": "typedInvoker",
       "category": "工具",
-      "definition": "bash 工具的 Jackson 反序列化目标，字段 command 与 type，不承担校验。",
-      "sourceFile": "src/main/java/com/hoppinzq/agent/tool/schema/BashInput.java"
+      "definition": "强类型工具的执行入口，接收已反序列化的 POJO；与 function 互斥。",
+      "sourceFile": "src/main/java/com/hoppinzq/agent/tool/ToolDefinition.java"
     },
     {
       "term": "DANGEROUS_COMMANDS",
       "category": "安全",
-      "definition": "executeBash 执行前的黑名单，命中后直接返回 Error: Dangerous command blocked，不启动子进程。",
+      "definition": "bash 工具的危险命令黑名单，统一小写比较以防止大小写绕过。",
       "sourceFile": "src/main/java/com/hoppinzq/agent/tool/Tools.java"
     },
     {
-      "term": ".sessions",
-      "category": "持久化",
-      "definition": "SessionStore 的落盘目录，每个会话一个 JSON；SessionManager.bootstrap 从这里列历史并恢复。",
-      "sourceFile": "src/main/java/com/hoppinzq/agent/session/SessionStore.java"
-    },
-    {
-      "term": "SessionMessage",
-      "category": "持久化",
-      "definition": "可序列化的消息形态；一条 user+tool_result 记录在回放时展开成多条 role=tool 消息。",
-      "sourceFile": "src/main/java/com/hoppinzq/agent/session/SessionMessage.java"
-    },
-    {
-      "term": "callIndex",
-      "category": "计量",
-      "definition": "assistant 消息与 TokenUsage 的关联序号，两边都按当前 assistant 数递增，用来把 token 账本回连到具体调用。",
-      "sourceFile": "src/main/java/com/hoppinzq/agent/session/SessionManager.java"
-    },
-    {
-      "term": "Capability",
-      "category": "扩展",
-      "definition": "可插拔能力契约：工具、钩子、斜杠命令、提示词片段、生命周期五个可选出口。",
-      "sourceFile": "src/main/java/com/hoppinzq/agent/capability/Capability.java"
-    },
-    {
-      "term": "AgentHook",
-      "category": "扩展",
-      "definition": "四个挂载点：beforeLlmCall、afterLlmResponse、beforeToolCall、afterToolCall，默认空实现。",
-      "sourceFile": "src/main/java/com/hoppinzq/agent/capability/AgentHook.java"
-    },
-    {
-      "term": "ENVIRONMENT_PROMPT",
-      "category": "提示词",
-      "definition": "追加在模块系统提示后的运行环境说明，告知工作目录与 shell 类型，Windows 上防止模型输出 Unix 命令。",
+      "term": "SUBTASK_MAX_ITERATIONS",
+      "category": "内核",
+      "definition": "runTask 的 30 轮硬闸；交互式 run 不使用它。",
       "sourceFile": "src/main/java/com/hoppinzq/agent/constant/AIConstants.java"
     }
   ],
   "entryGuide": {
     "prerequisites": [
       "JDK 17+",
-      "Maven 3.9+",
-      "DEEPSEEK_API_KEY 环境变量"
+      "Maven 3.6+",
+      "环境变量 DEEPSEEK_API_KEY"
     ],
     "setupSteps": [
       {
-        "title": "编译并运行模块 01",
-        "command": "mvn exec:java -pl hoppinzq-module-agent-01-baseloop -Dexec.mainClass=com.hoppinzq.agent.Agent01",
-        "note": "在仓库根执行；启动后列出历史会话，回车开新会话。"
+        "title": "编译模块",
+        "command": "mvn -pl hoppinzq-module-agent-01-baseloop compile",
+        "note": "在仓库根目录执行"
       },
       {
-        "title": "跑一遍内核冒烟测试",
-        "command": "mvn test -pl hoppinzq-module-agent-01-baseloop",
-        "note": "KernelSmokeTest 用 FakeLlmProvider 执行两条工具调用，无需 API key。"
+        "title": "设置密钥",
+        "command": "export DEEPSEEK_API_KEY=你的密钥",
+        "note": "Windows cmd 用 set DEEPSEEK_API_KEY=..."
       },
       {
-        "title": "恢复已有会话",
-        "command": "mvn exec:java -pl hoppinzq-module-agent-01-baseloop -Dexec.mainClass=com.hoppinzq.agent.Agent01 -Dexec.args=20261206-195851-da41",
-        "note": "把 sessionId 作为第一个参数传入；不存在时以该 ID 新建。"
+        "title": "启动 Agent",
+        "command": "mvn -pl hoppinzq-module-agent-01-baseloop exec:java -Dexec.mainClass=com.hoppinzq.agent.Agent01",
+        "note": "无参启动会询问新会话或恢复历史"
+      },
+      {
+        "title": "跑内核测试",
+        "command": "mvn test -pl hoppinzq-module-agent-01-baseloop -Dtest=KernelSmokeTest",
+        "note": "不发网络请求"
       }
     ]
   }

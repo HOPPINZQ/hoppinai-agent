@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "slug": "agent-01-baseloop",
-  "generatedAt": "2026-12-08T22:14:32+08:00",
+  "generatedAt": "2026-12-09T13:10:23+08:00",
   "bridge": {
     "file": "embed-bridge.js",
     "version": "1.0.0",
@@ -9,96 +9,89 @@
     "available": true
   },
   "sources": {
-    "book": "D:/myProject/github/hoppinai-agent/papermorph/site/agent-01-baseloop",
-    "site": "D:/myProject/github/hoppinai-agent/papermorph/site"
+    "book": "D:/ai/hoppinai-agent/hoppinai-agent/tutorial-lab/agent-01-baseloop-tutorial/site/agent-01-baseloop",
+    "site": "D:/ai/hoppinai-agent/hoppinai-agent/tutorial-lab/agent-01-baseloop-tutorial/site"
   },
-  "engineDrift": {
-    "path": "lib/engine.js",
-    "sourceSha256": "c4bc10463f17dda14469e7b80d59a03f4ee18d9f40715c75549a65ddb7c593a0",
-    "skillSha256": "cacbdb9967c1f18e8db9727e453bcc9ddacf21d8c9cbfa3bd941cd6a8096b589",
-    "identical": false,
-    "changedLines": 1,
-    "note": "site/lib/engine.js 按字节原样搬运；与 skill/engine 的差异只记录，不修。"
-  },
+  "engineDrift": null,
   "files": [
-    {
-      "path": "agent-01-baseloop/ch01/audio/zh/code.mp3",
-      "scope": "film",
-      "sha256": "4e63d1c7bf9cdb93debc89663bc008273398ab62fa3890590380722018089783",
-      "bytes": 215856,
-      "source": "D:/myProject/github/hoppinai-agent/papermorph/site/agent-01-baseloop/ch01/audio/zh/code.mp3",
-      "bridge": false,
-      "isolate": false
-    },
-    {
-      "path": "agent-01-baseloop/ch01/audio/zh/deep.mp3",
-      "scope": "film",
-      "sha256": "c83100ed09feaedef5caa48115b60c9719a9886b153cac7f02bfc14c5520ceda",
-      "bytes": 177120,
-      "source": "D:/myProject/github/hoppinai-agent/papermorph/site/agent-01-baseloop/ch01/audio/zh/deep.mp3",
-      "bridge": false,
-      "isolate": false
-    },
-    {
-      "path": "agent-01-baseloop/ch01/audio/zh/echo.mp3",
-      "scope": "film",
-      "sha256": "0394102fff4bc7c70aa837f4e5fc0501caa6e24ef6f0bd5fcebae991a2e3db08",
-      "bytes": 156384,
-      "source": "D:/myProject/github/hoppinai-agent/papermorph/site/agent-01-baseloop/ch01/audio/zh/echo.mp3",
-      "bridge": false,
-      "isolate": false
-    },
     {
       "path": "agent-01-baseloop/ch01/audio/zh/end.mp3",
       "scope": "film",
-      "sha256": "e27492d4bae69159d549bc445732ea9cf7f36d9c8fbcec3b2376bbd51ad09e2d",
-      "bytes": 51696,
-      "source": "D:/myProject/github/hoppinai-agent/papermorph/site/agent-01-baseloop/ch01/audio/zh/end.mp3",
+      "sha256": "a2cae21509b3112be2b2967f4ce099479c8f0d55b94395078b432514c5e75a7a",
+      "bytes": 40752,
+      "source": "D:/ai/hoppinai-agent/hoppinai-agent/tutorial-lab/agent-01-baseloop-tutorial/site/agent-01-baseloop/ch01/audio/zh/end.mp3",
+      "bridge": false,
+      "isolate": false
+    },
+    {
+      "path": "agent-01-baseloop/ch01/audio/zh/inner.mp3",
+      "scope": "film",
+      "sha256": "487a43c9be1b6590bd0e85d3f252806e1e2b8b8721f82faa03823e0d90e1f79b",
+      "bytes": 42336,
+      "source": "D:/ai/hoppinai-agent/hoppinai-agent/tutorial-lab/agent-01-baseloop-tutorial/site/agent-01-baseloop/ch01/audio/zh/inner.mp3",
       "bridge": false,
       "isolate": false
     },
     {
       "path": "agent-01-baseloop/ch01/audio/zh/loop.mp3",
       "scope": "film",
-      "sha256": "ab31c2066c8b36831427a32f92162f995162c9dcd5361f1b619c656e641546d8",
-      "bytes": 193248,
-      "source": "D:/myProject/github/hoppinai-agent/papermorph/site/agent-01-baseloop/ch01/audio/zh/loop.mp3",
+      "sha256": "0b29b4c9b0f872a05a39ac5fca1c1cb203191d65395f7e7dee6ca944ba05f328",
+      "bytes": 65232,
+      "source": "D:/ai/hoppinai-agent/hoppinai-agent/tutorial-lab/agent-01-baseloop-tutorial/site/agent-01-baseloop/ch01/audio/zh/loop.mp3",
       "bridge": false,
       "isolate": false
     },
     {
       "path": "agent-01-baseloop/ch01/audio/zh/open.mp3",
       "scope": "film",
-      "sha256": "26edbad2c35f62475d54499d77c80c336916f794d349e1f804bdde398e144551",
-      "bytes": 96048,
-      "source": "D:/myProject/github/hoppinai-agent/papermorph/site/agent-01-baseloop/ch01/audio/zh/open.mp3",
+      "sha256": "2879e0eb30eb75bbc76425a06d303e847a620fcf4b094e38f71d0f5435c22e1d",
+      "bytes": 45936,
+      "source": "D:/ai/hoppinai-agent/hoppinai-agent/tutorial-lab/agent-01-baseloop-tutorial/site/agent-01-baseloop/ch01/audio/zh/open.mp3",
       "bridge": false,
       "isolate": false
     },
     {
-      "path": "agent-01-baseloop/ch01/audio/zh/run.mp3",
+      "path": "agent-01-baseloop/ch01/audio/zh/session.mp3",
       "scope": "film",
-      "sha256": "22bcc3f595133b025857319786b60c2f49eef09bbb8061fc6fcfd45b475665b7",
-      "bytes": 235008,
-      "source": "D:/myProject/github/hoppinai-agent/papermorph/site/agent-01-baseloop/ch01/audio/zh/run.mp3",
+      "sha256": "f0febcfbaa9a72ecf036819dd0aeba04dd4245fdfc8a3c3b0e5383a13c359970",
+      "bytes": 48960,
+      "source": "D:/ai/hoppinai-agent/hoppinai-agent/tutorial-lab/agent-01-baseloop-tutorial/site/agent-01-baseloop/ch01/audio/zh/session.mp3",
+      "bridge": false,
+      "isolate": false
+    },
+    {
+      "path": "agent-01-baseloop/ch01/audio/zh/test.mp3",
+      "scope": "film",
+      "sha256": "60df369c14c299a3d23edd3c44e63a8ebe4f8450e333f0542ebaf9b5a1f76b60",
+      "bytes": 47376,
+      "source": "D:/ai/hoppinai-agent/hoppinai-agent/tutorial-lab/agent-01-baseloop-tutorial/site/agent-01-baseloop/ch01/audio/zh/test.mp3",
       "bridge": false,
       "isolate": false
     },
     {
       "path": "agent-01-baseloop/ch01/audio/zh/timings.js",
       "scope": "film",
-      "sha256": "6f358b0c43a3aeaab250224497709ef979387ee07c6d550fbea4e4c3fa9a9cb8",
-      "bytes": 4168,
-      "source": "D:/myProject/github/hoppinai-agent/papermorph/site/agent-01-baseloop/ch01/audio/zh/timings.js",
+      "sha256": "3bfa5d6b770586d59c6e7c2d9382a9fc6d894dca4439ae42f63eb141958a1134",
+      "bytes": 2576,
+      "source": "D:/ai/hoppinai-agent/hoppinai-agent/tutorial-lab/agent-01-baseloop-tutorial/site/agent-01-baseloop/ch01/audio/zh/timings.js",
+      "bridge": false,
+      "isolate": false
+    },
+    {
+      "path": "agent-01-baseloop/ch01/audio/zh/tool.mp3",
+      "scope": "film",
+      "sha256": "b95a66c6854ffe708db05b63cd23304dcc16c55c34e4b65843dd2bfd2db1c4dc",
+      "bytes": 43056,
+      "source": "D:/ai/hoppinai-agent/hoppinai-agent/tutorial-lab/agent-01-baseloop-tutorial/site/agent-01-baseloop/ch01/audio/zh/tool.mp3",
       "bridge": false,
       "isolate": false
     },
     {
       "path": "agent-01-baseloop/ch01/index.html",
       "scope": "film",
-      "sha256": "c13a79405478cb53c9ffd70f96fa8f8094f0ac9c12324a61873a34921d0e049a",
-      "bytes": 16330,
-      "source": "D:/myProject/github/hoppinai-agent/papermorph/site/agent-01-baseloop/ch01/index.html",
+      "sha256": "1aa9c79d53a273e140a7dcc8e9a79d7f279d6917869ef40a597113a50c66f5c1",
+      "bytes": 4379,
+      "source": "D:/ai/hoppinai-agent/hoppinai-agent/tutorial-lab/agent-01-baseloop-tutorial/site/agent-01-baseloop/ch01/index.html",
       "bridge": true,
       "isolate": false
     },
@@ -107,161 +100,242 @@
       "scope": "film",
       "sha256": "7ec302029fe562958fd0f7ea3bfa2a1206ece641cb1dd3e97c54d0ab9a0069ba",
       "bytes": 18,
-      "source": "D:/myProject/github/hoppinai-agent/papermorph/site/agent-01-baseloop/img/art.js",
-      "bridge": false,
-      "isolate": false
-    },
-    {
-      "path": "agent-01-baseloop/img/cover.webp",
-      "scope": "film",
-      "sha256": "470916a7fd64026da36f4f5b0c457dfd299ea324edf15433fbea06de01f09985",
-      "bytes": 43550,
-      "source": "D:/myProject/github/hoppinai-agent/papermorph/site/agent-01-baseloop/img/cover.webp",
+      "source": "D:/ai/hoppinai-agent/hoppinai-agent/tutorial-lab/agent-01-baseloop-tutorial/site/agent-01-baseloop/img/art.js",
       "bridge": false,
       "isolate": false
     },
     {
       "path": "agent-01-baseloop/index.html",
       "scope": "film",
-      "sha256": "0cabcd6461529b5bc453efc8de07487d99aeacea2427f537af1b044e95ba1c46",
-      "bytes": 9357,
-      "source": "D:/myProject/github/hoppinai-agent/papermorph/site/agent-01-baseloop/index.html",
+      "sha256": "b680e5cffc37221e824ab6331748207d58740542bee6c0644a2f7c903733c779",
+      "bytes": 8597,
+      "source": "D:/ai/hoppinai-agent/hoppinai-agent/tutorial-lab/agent-01-baseloop-tutorial/site/agent-01-baseloop/index.html",
       "bridge": false,
       "isolate": false
     },
     {
-      "path": "audio/bgm/part1.mp3",
-      "scope": "shared",
-      "sha256": "b70188a705f7ebef0942d6b1c225a2c578300eab9918c269ea64b67852452051",
-      "bytes": 3211244,
-      "source": "D:/myProject/github/hoppinai-agent/papermorph/site/audio/bgm/part1.mp3"
+      "path": "agent-01-baseloop/lib/book.css",
+      "scope": "film",
+      "sha256": "54cd33e7847e7e7b5ecd1fb603a827152b3992fea1c15944dac9ed5901ab8fd5",
+      "bytes": 2182,
+      "source": "D:/ai/hoppinai-agent/hoppinai-agent/tutorial-lab/agent-01-baseloop-tutorial/site/agent-01-baseloop/lib/book.css",
+      "bridge": false,
+      "isolate": false
+    },
+    {
+      "path": "agent-01-baseloop/lib/contents.css",
+      "scope": "film",
+      "sha256": "5cac449566033451cd0c3fc5c55205a507a3c4163f2a0997d3baff452540618e",
+      "bytes": 11044,
+      "source": "D:/ai/hoppinai-agent/hoppinai-agent/tutorial-lab/agent-01-baseloop-tutorial/site/agent-01-baseloop/lib/contents.css",
+      "bridge": false,
+      "isolate": false
+    },
+    {
+      "path": "agent-01-baseloop/lib/contents.js",
+      "scope": "film",
+      "sha256": "7ba784bd51fe96a3b12ffc07dd29f6e104ce17c09b84e9cb973537756515bcf8",
+      "bytes": 18684,
+      "source": "D:/ai/hoppinai-agent/hoppinai-agent/tutorial-lab/agent-01-baseloop-tutorial/site/agent-01-baseloop/lib/contents.js",
+      "bridge": false,
+      "isolate": false
+    },
+    {
+      "path": "agent-01-baseloop/lib/engine.css",
+      "scope": "film",
+      "sha256": "2b8846fbb6a3e7bb4d5b666533a9e88cf6c77e59c640dc382198283c9d3dfac5",
+      "bytes": 30901,
+      "source": "D:/ai/hoppinai-agent/hoppinai-agent/tutorial-lab/agent-01-baseloop-tutorial/site/agent-01-baseloop/lib/engine.css",
+      "bridge": false,
+      "isolate": false
+    },
+    {
+      "path": "agent-01-baseloop/lib/engine.js",
+      "scope": "film",
+      "sha256": "1b3f1c00404feb2be471da0ebf5e5bd0a55aea4a0eb1597db4b9f83640641471",
+      "bytes": 170636,
+      "source": "D:/ai/hoppinai-agent/hoppinai-agent/tutorial-lab/agent-01-baseloop-tutorial/site/agent-01-baseloop/lib/engine.js",
+      "bridge": false,
+      "isolate": false
+    },
+    {
+      "path": "agent-01-baseloop/lib/film.js",
+      "scope": "film",
+      "sha256": "6ccef75697b46533b44097e9387b9cd00d31fc4a8ea29846f2ae2b64bd2b2ed3",
+      "bytes": 23877,
+      "source": "D:/ai/hoppinai-agent/hoppinai-agent/tutorial-lab/agent-01-baseloop-tutorial/site/agent-01-baseloop/lib/film.js",
+      "bridge": false,
+      "isolate": false
+    },
+    {
+      "path": "agent-01-baseloop/lib/fonts.css",
+      "scope": "film",
+      "sha256": "fe984f6b8e5c442fae4d463d983cd56f2f0804e36c997231bf02771577d0c17a",
+      "bytes": 3959,
+      "source": "D:/ai/hoppinai-agent/hoppinai-agent/tutorial-lab/agent-01-baseloop-tutorial/site/agent-01-baseloop/lib/fonts.css",
+      "bridge": false,
+      "isolate": false
+    },
+    {
+      "path": "agent-01-baseloop/lib/fonts/EBGaramond-italic-400-latin-ext.woff2",
+      "scope": "film",
+      "sha256": "c9b9621f369fd9443d3dfbf3a77942813d85d91044e26ada13ba51e0afa3237d",
+      "bytes": 49864,
+      "source": "D:/ai/hoppinai-agent/hoppinai-agent/tutorial-lab/agent-01-baseloop-tutorial/site/agent-01-baseloop/lib/fonts/EBGaramond-italic-400-latin-ext.woff2",
+      "bridge": false,
+      "isolate": false
+    },
+    {
+      "path": "agent-01-baseloop/lib/fonts/EBGaramond-italic-400-latin.woff2",
+      "scope": "film",
+      "sha256": "9568725329331cc56f84408d34fe0228b3471c243f4fd2f9fa851248033ae38d",
+      "bytes": 26324,
+      "source": "D:/ai/hoppinai-agent/hoppinai-agent/tutorial-lab/agent-01-baseloop-tutorial/site/agent-01-baseloop/lib/fonts/EBGaramond-italic-400-latin.woff2",
+      "bridge": false,
+      "isolate": false
+    },
+    {
+      "path": "agent-01-baseloop/lib/fonts/EBGaramond-normal-400-latin-ext.woff2",
+      "scope": "film",
+      "sha256": "ea45b336c06b6342b5b4a4c694a49908de24551281fd9061f312fdcbce93b935",
+      "bytes": 60492,
+      "source": "D:/ai/hoppinai-agent/hoppinai-agent/tutorial-lab/agent-01-baseloop-tutorial/site/agent-01-baseloop/lib/fonts/EBGaramond-normal-400-latin-ext.woff2",
+      "bridge": false,
+      "isolate": false
+    },
+    {
+      "path": "agent-01-baseloop/lib/fonts/EBGaramond-normal-400-latin.woff2",
+      "scope": "film",
+      "sha256": "a9280e8c4959b369c8acc47c0ebd9ee5060f724acf453e77bcf7654071aa9f5c",
+      "bytes": 24440,
+      "source": "D:/ai/hoppinai-agent/hoppinai-agent/tutorial-lab/agent-01-baseloop-tutorial/site/agent-01-baseloop/lib/fonts/EBGaramond-normal-400-latin.woff2",
+      "bridge": false,
+      "isolate": false
+    },
+    {
+      "path": "agent-01-baseloop/lib/fonts/EBGaramond-normal-500-latin-ext.woff2",
+      "scope": "film",
+      "sha256": "9e8562787c6371384e4ca134ebf2338ad46592238203e2b54a01a80b66f9f899",
+      "bytes": 67628,
+      "source": "D:/ai/hoppinai-agent/hoppinai-agent/tutorial-lab/agent-01-baseloop-tutorial/site/agent-01-baseloop/lib/fonts/EBGaramond-normal-500-latin-ext.woff2",
+      "bridge": false,
+      "isolate": false
+    },
+    {
+      "path": "agent-01-baseloop/lib/fonts/EBGaramond-normal-500-latin.woff2",
+      "scope": "film",
+      "sha256": "4d4285166339ed5201aa4743ef04389f1db06d426792b7d0efa52b4e0881348e",
+      "bytes": 25868,
+      "source": "D:/ai/hoppinai-agent/hoppinai-agent/tutorial-lab/agent-01-baseloop-tutorial/site/agent-01-baseloop/lib/fonts/EBGaramond-normal-500-latin.woff2",
+      "bridge": false,
+      "isolate": false
+    },
+    {
+      "path": "agent-01-baseloop/lib/fonts/OFL-EBGaramond.txt",
+      "scope": "film",
+      "sha256": "0985066662eb755ed3683ae5482a81a9195b49ce3f7e165cc2388b3dbece7dd7",
+      "bytes": 4398,
+      "source": "D:/ai/hoppinai-agent/hoppinai-agent/tutorial-lab/agent-01-baseloop-tutorial/site/agent-01-baseloop/lib/fonts/OFL-EBGaramond.txt",
+      "bridge": false,
+      "isolate": false
+    },
+    {
+      "path": "agent-01-baseloop/lib/fonts/OFL-Oswald.txt",
+      "scope": "film",
+      "sha256": "0687c51a3126ae6963389181135a2eaea02f2e88f31230d27409952f28e84da5",
+      "bytes": 4390,
+      "source": "D:/ai/hoppinai-agent/hoppinai-agent/tutorial-lab/agent-01-baseloop-tutorial/site/agent-01-baseloop/lib/fonts/OFL-Oswald.txt",
+      "bridge": false,
+      "isolate": false
+    },
+    {
+      "path": "agent-01-baseloop/lib/fonts/Oswald-normal-500-latin-ext.woff2",
+      "scope": "film",
+      "sha256": "cc710bb3d00e932d44bb76d01ccde54fd53e7f8f6c4987ba8a1f767aaa650d11",
+      "bytes": 12636,
+      "source": "D:/ai/hoppinai-agent/hoppinai-agent/tutorial-lab/agent-01-baseloop-tutorial/site/agent-01-baseloop/lib/fonts/Oswald-normal-500-latin-ext.woff2",
+      "bridge": false,
+      "isolate": false
+    },
+    {
+      "path": "agent-01-baseloop/lib/fonts/Oswald-normal-500-latin.woff2",
+      "scope": "film",
+      "sha256": "6d8339648bd6dbaa63b27fa74309c88c09c0b2abd0d59e6929a4cd0012739c18",
+      "bytes": 12880,
+      "source": "D:/ai/hoppinai-agent/hoppinai-agent/tutorial-lab/agent-01-baseloop-tutorial/site/agent-01-baseloop/lib/fonts/Oswald-normal-500-latin.woff2",
+      "bridge": false,
+      "isolate": false
+    },
+    {
+      "path": "agent-01-baseloop/lib/fonts/Oswald-normal-600-latin-ext.woff2",
+      "scope": "film",
+      "sha256": "f7353cf5d21ed947244d740622624eb49a2ab4ff21bc96ee42a918b5fd0f8015",
+      "bytes": 12652,
+      "source": "D:/ai/hoppinai-agent/hoppinai-agent/tutorial-lab/agent-01-baseloop-tutorial/site/agent-01-baseloop/lib/fonts/Oswald-normal-600-latin-ext.woff2",
+      "bridge": false,
+      "isolate": false
+    },
+    {
+      "path": "agent-01-baseloop/lib/fonts/Oswald-normal-600-latin.woff2",
+      "scope": "film",
+      "sha256": "2f63e80d18b6fd405aedd0514b7feb1e953b8f50b0a0e0fa8d8c462b4ae4e83b",
+      "bytes": 12888,
+      "source": "D:/ai/hoppinai-agent/hoppinai-agent/tutorial-lab/agent-01-baseloop-tutorial/site/agent-01-baseloop/lib/fonts/Oswald-normal-600-latin.woff2",
+      "bridge": false,
+      "isolate": false
+    },
+    {
+      "path": "agent-01-baseloop/lib/math.js",
+      "scope": "film",
+      "sha256": "9751857fccdf99d193f68176c4a21232ce06973424f88dca4add23a67b2d172c",
+      "bytes": 43633,
+      "source": "D:/ai/hoppinai-agent/hoppinai-agent/tutorial-lab/agent-01-baseloop-tutorial/site/agent-01-baseloop/lib/math.js",
+      "bridge": false,
+      "isolate": false
+    },
+    {
+      "path": "agent-01-baseloop/lib/units.css",
+      "scope": "film",
+      "sha256": "06a3a5854286dc11cff506c7add62595d160e9d36ac7eb406060a1745887b9de",
+      "bytes": 6860,
+      "source": "D:/ai/hoppinai-agent/hoppinai-agent/tutorial-lab/agent-01-baseloop-tutorial/site/agent-01-baseloop/lib/units.css",
+      "bridge": false,
+      "isolate": false
+    },
+    {
+      "path": "agent-01-baseloop/lib/units.js",
+      "scope": "film",
+      "sha256": "c87ef18cdb4fc76e66fee2ba725076679c1e2c89c00db69af6d685d487cb7dcb",
+      "bytes": 1609,
+      "source": "D:/ai/hoppinai-agent/hoppinai-agent/tutorial-lab/agent-01-baseloop-tutorial/site/agent-01-baseloop/lib/units.js",
+      "bridge": false,
+      "isolate": false
+    },
+    {
+      "path": "agent-01-baseloop/lib/volume.css",
+      "scope": "film",
+      "sha256": "66dc57ea1fff3c08e648254934a3b9c6f62b2ef1e9a4db952f150414fbf09d11",
+      "bytes": 1912,
+      "source": "D:/ai/hoppinai-agent/hoppinai-agent/tutorial-lab/agent-01-baseloop-tutorial/site/agent-01-baseloop/lib/volume.css",
+      "bridge": false,
+      "isolate": false
+    },
+    {
+      "path": "agent-01-baseloop/lib/volume.js",
+      "scope": "film",
+      "sha256": "237a4a72d3e3dddaa5d3c280bc87ae1d5adea8b854eb17c734684c04abfd9368",
+      "bytes": 1607,
+      "source": "D:/ai/hoppinai-agent/hoppinai-agent/tutorial-lab/agent-01-baseloop-tutorial/site/agent-01-baseloop/lib/volume.js",
+      "bridge": false,
+      "isolate": false
     },
     {
       "path": "embed-bridge.js",
       "scope": "shared",
       "sha256": "a2f88b3d779ffee24f349572d975a1693ffc1e7ee16b3fa5c575d821e32bd353",
       "bytes": 7892,
-      "source": "D:/myProject/github/hoppinai-agent/.claude/skills/hoppinzq-tutorial/assets/embed-bridge.js",
+      "source": "D:/ai/hoppinai-agent/hoppinai-agent/.claude/skills/hoppinzq-tutorial/assets/embed-bridge.js",
       "version": "1.0.0"
-    },
-    {
-      "path": "lib/book.css",
-      "scope": "shared",
-      "sha256": "1fd625cef8c08333f1cf0929fca77da3e0fd7de6ba9da7e40fdd730e421f1232",
-      "bytes": 766,
-      "source": "D:/myProject/github/hoppinai-agent/papermorph/site/lib/book.css"
-    },
-    {
-      "path": "lib/engine.css",
-      "scope": "shared",
-      "sha256": "6a68f140e2cf841329c2b791c490a7d7950bbf1074ae7ca17b7a7b9684180a0a",
-      "bytes": 25536,
-      "source": "D:/myProject/github/hoppinai-agent/papermorph/site/lib/engine.css"
-    },
-    {
-      "path": "lib/engine.js",
-      "scope": "shared",
-      "sha256": "c4bc10463f17dda14469e7b80d59a03f4ee18d9f40715c75549a65ddb7c593a0",
-      "bytes": 170632,
-      "source": "D:/myProject/github/hoppinai-agent/papermorph/site/lib/engine.js"
-    },
-    {
-      "path": "lib/film.js",
-      "scope": "shared",
-      "sha256": "b4dff885032567f682a6f6d77b09ce69f1c8cc345f3f7893a1d6de096cf4451e",
-      "bytes": 28986,
-      "source": "D:/myProject/github/hoppinai-agent/papermorph/site/lib/film.js"
-    },
-    {
-      "path": "lib/fonts.css",
-      "scope": "shared",
-      "sha256": "a50464d07599ef37add8da1e91c6fa24ff9bf47fc17ca075d8ececefca7748eb",
-      "bytes": 5679,
-      "source": "D:/myProject/github/hoppinai-agent/papermorph/site/lib/fonts.css"
-    },
-    {
-      "path": "lib/fonts/EBGaramond-italic-400-latin-ext.woff2",
-      "scope": "shared",
-      "sha256": "c9b9621f369fd9443d3dfbf3a77942813d85d91044e26ada13ba51e0afa3237d",
-      "bytes": 49864,
-      "source": "D:/myProject/github/hoppinai-agent/papermorph/site/lib/fonts/EBGaramond-italic-400-latin-ext.woff2"
-    },
-    {
-      "path": "lib/fonts/EBGaramond-italic-400-latin.woff2",
-      "scope": "shared",
-      "sha256": "9568725329331cc56f84408d34fe0228b3471c243f4fd2f9fa851248033ae38d",
-      "bytes": 26324,
-      "source": "D:/myProject/github/hoppinai-agent/papermorph/site/lib/fonts/EBGaramond-italic-400-latin.woff2"
-    },
-    {
-      "path": "lib/fonts/EBGaramond-normal-400-latin-ext.woff2",
-      "scope": "shared",
-      "sha256": "ea45b336c06b6342b5b4a4c694a49908de24551281fd9061f312fdcbce93b935",
-      "bytes": 60492,
-      "source": "D:/myProject/github/hoppinai-agent/papermorph/site/lib/fonts/EBGaramond-normal-400-latin-ext.woff2"
-    },
-    {
-      "path": "lib/fonts/EBGaramond-normal-400-latin.woff2",
-      "scope": "shared",
-      "sha256": "a9280e8c4959b369c8acc47c0ebd9ee5060f724acf453e77bcf7654071aa9f5c",
-      "bytes": 24440,
-      "source": "D:/myProject/github/hoppinai-agent/papermorph/site/lib/fonts/EBGaramond-normal-400-latin.woff2"
-    },
-    {
-      "path": "lib/fonts/EBGaramond-normal-500-latin-ext.woff2",
-      "scope": "shared",
-      "sha256": "9e8562787c6371384e4ca134ebf2338ad46592238203e2b54a01a80b66f9f899",
-      "bytes": 67628,
-      "source": "D:/myProject/github/hoppinai-agent/papermorph/site/lib/fonts/EBGaramond-normal-500-latin-ext.woff2"
-    },
-    {
-      "path": "lib/fonts/EBGaramond-normal-500-latin.woff2",
-      "scope": "shared",
-      "sha256": "4d4285166339ed5201aa4743ef04389f1db06d426792b7d0efa52b4e0881348e",
-      "bytes": 25868,
-      "source": "D:/myProject/github/hoppinai-agent/papermorph/site/lib/fonts/EBGaramond-normal-500-latin.woff2"
-    },
-    {
-      "path": "lib/fonts/Oswald-normal-500-latin-ext.woff2",
-      "scope": "shared",
-      "sha256": "cc710bb3d00e932d44bb76d01ccde54fd53e7f8f6c4987ba8a1f767aaa650d11",
-      "bytes": 12636,
-      "source": "D:/myProject/github/hoppinai-agent/papermorph/site/lib/fonts/Oswald-normal-500-latin-ext.woff2"
-    },
-    {
-      "path": "lib/fonts/Oswald-normal-500-latin.woff2",
-      "scope": "shared",
-      "sha256": "6d8339648bd6dbaa63b27fa74309c88c09c0b2abd0d59e6929a4cd0012739c18",
-      "bytes": 12880,
-      "source": "D:/myProject/github/hoppinai-agent/papermorph/site/lib/fonts/Oswald-normal-500-latin.woff2"
-    },
-    {
-      "path": "lib/fonts/Oswald-normal-600-latin-ext.woff2",
-      "scope": "shared",
-      "sha256": "f7353cf5d21ed947244d740622624eb49a2ab4ff21bc96ee42a918b5fd0f8015",
-      "bytes": 12652,
-      "source": "D:/myProject/github/hoppinai-agent/papermorph/site/lib/fonts/Oswald-normal-600-latin-ext.woff2"
-    },
-    {
-      "path": "lib/fonts/Oswald-normal-600-latin.woff2",
-      "scope": "shared",
-      "sha256": "2f63e80d18b6fd405aedd0514b7feb1e953b8f50b0a0e0fa8d8c462b4ae4e83b",
-      "bytes": 12888,
-      "source": "D:/myProject/github/hoppinai-agent/papermorph/site/lib/fonts/Oswald-normal-600-latin.woff2"
-    },
-    {
-      "path": "lib/volume.css",
-      "scope": "shared",
-      "sha256": "66dc57ea1fff3c08e648254934a3b9c6f62b2ef1e9a4db952f150414fbf09d11",
-      "bytes": 1912,
-      "source": "D:/myProject/github/hoppinai-agent/papermorph/site/lib/volume.css"
-    },
-    {
-      "path": "lib/volume.js",
-      "scope": "shared",
-      "sha256": "fb50bc768fa9ad211bab1ccc2df09bb31fee188e0a380b51be376dd293890149",
-      "bytes": 1599,
-      "source": "D:/myProject/github/hoppinai-agent/papermorph/site/lib/volume.js"
     }
   ]
 }

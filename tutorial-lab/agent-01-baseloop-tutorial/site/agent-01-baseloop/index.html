@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>系列标题</title>
+<meta name="description" content="关于这个系列的一句话简介。">
+<link rel="stylesheet" href="lib/book.css"><!-- 只为 --progress-key 而加，书若设置了它 -->
+<!-- 绘本或影片的着陆页。这是起点，不是成品设计：请给它这本书自己的样子。
+     这一页只为一件事——按下播放，所以主视觉承担动作：它的图片和按钮打开第一集，两者不依赖脚本也能用。
+     只有一集时，主视觉就是影片本身，不画列表；有两集或更多时，下面的列表把每一集显示为一行。主视觉的图片
+     （img/cover.webp）不会再次显示：系列有列表时，请给第一集自己的截图，用另一帧。 -->
+<style>
+  /* 动物岛风：暖羊皮纸的底、土棕的墨、薄荷青的强调。薄荷只做下划线/填充，链接文字仍是土棕（可读性优先）。 */
+  :root { --ink: #794f27; --soft: #725d42; --paper: #f8f8f0; --card: #f7f3df; --line: #c4b89e; --accent: #19c8b9;
+    --accent-hover: #3dd4c6; --accent-active: #11a89b; --on-ink: #f8f8f0; --shadow: rgba(121, 79, 39, .14); --select: #19c8b933;
+    --focus: #725d42; --btn-shadow: #bdaea0; --ease: cubic-bezier(.4, 0, .2, 1);
+    --ui: Nunito, 'Noto Sans SC', "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif; --serif: "Iowan Old Style", Palatino, Georgia, serif; color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { overflow-x: clip; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 500 18px/1.6 var(--ui); }
+  ::selection { background: var(--select); }
+  a { color: var(--ink); text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: .15em; }
+  a:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
+  h1, h2 { text-wrap: balance; overflow-wrap: break-word; min-width: 0; } p { text-wrap: pretty; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 40px; align-items: center; max-width: 1180px; margin: 0 auto; padding: 48px 24px 40px; }
+  .cover { display: block; border-radius: 18px; }
+  .cover img { display: block; width: 100%; height: auto; border-radius: 18px; box-shadow: 0 14px 40px var(--shadow); }
+  .back { display: inline-block; margin: -10px 0 8px; padding: 10px 0; font-size: 15px; color: var(--soft); text-decoration: none; }
+  .back:hover { color: var(--ink); }
+  h1 { margin: 0 0 8px; font: 700 clamp(34px, 4.6vw, 56px)/1.05 var(--serif); }
+  .lede { margin: 0; font-size: 20px; color: var(--soft); }
+  .action { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 24px 0 0; color: var(--soft); font-size: 16px; }
+  .watch { display: inline-flex; align-items: center; gap: 10px; padding: 14px 26px; border-radius: 50px; background: var(--accent); color: var(--ink); font-size: 20px; font-weight: 700; text-decoration: none; white-space: nowrap;
+    box-shadow: 0 4px 0 var(--btn-shadow); transition: transform .15s var(--ease), box-shadow .15s var(--ease), background .15s var(--ease); }
+  .watch:hover { background: var(--accent-hover); transform: translateY(-1px); box-shadow: 0 5px 0 var(--btn-shadow); }
+  .watch:active { background: var(--accent-active); transform: translateY(2px); box-shadow: 0 2px 0 var(--btn-shadow); }
+  .watch:focus-visible { border-radius: 50px; outline: 3px solid var(--focus); outline-offset: 3px; }
+  .watch svg { width: 11px; height: 13px; fill: currentColor; }
+  .seen { color: var(--ink); font-style: normal; font-weight: 600; }
+  main { max-width: 1180px; margin: 0 auto; padding: 8px 24px 80px; }
+  h2 { margin: 40px 0 16px; font: 700 32px/1.2 var(--serif); }
+  .episodes { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
+  .episodes a { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); align-items: center; gap: 0 28px; background: var(--card); border: 1.5px solid var(--line); border-radius: 18px;
+    overflow: hidden; color: var(--ink); text-decoration: none; transition: border-color .15s var(--ease), transform .15s var(--ease), box-shadow .15s var(--ease); }
+  .episodes a:hover, .episodes a:focus-visible { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 3px 10px 0 rgba(61, 52, 40, .10); }
+  .episodes a:active { transform: translateY(0); box-shadow: none; }
+  .episodes a:focus-visible { border-radius: 18px; outline: 3px solid var(--focus); outline-offset: 3px; }
+  .episodes img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+  .episodes div { padding: 16px 24px 16px 0; }
+  .episodes small, .episodes b, .episodes span, .episodes .seen { display: block; }
+  .episodes small { color: var(--soft); font-size: 15px; }
+  .episodes b { margin: 2px 0 4px; font: 700 24px/1.25 var(--serif); text-wrap: balance; }
+  .episodes span { max-width: 60ch; color: var(--soft); font-size: 16px; line-height: 1.5; }
+  .episodes .seen { margin-top: 6px; font-size: 15px; }
+  @media (prefers-reduced-motion: reduce) { .episodes a, .watch { transition: none; } .episodes a:hover, .episodes a:focus-visible, .episodes a:active, .watch:hover, .watch:active { transform: none; } }
+  @media (max-width: 760px) { .hero { grid-template-columns: minmax(0, 1fr); padding-top: 28px; gap: 24px; } .episodes a { grid-template-columns: minmax(0, 1fr); } .episodes div { padding: 12px 16px 16px; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <!-- img/cover.webp 是一张没有脚本会自动生成的截图：shot.py chNN ... --webp 1400 --name cover（stories.md 的系列页一节），
+     再拷到 img/。图片存在后去掉注释符号（若一直留着，缺失的图片会让每次访问都在控制台报 404）；在 alt 里描述它 -->
+  <a class="cover" href="ch01/" tabindex="-1"><!-- <img src="img/cover.webp" width="1400" height="788" alt="描述封面截图。"> --></a>
+  <div>
+    <!-- 书架在上一层的站点：<a class="back" href="../">← 返回书架</a> -->
+    <h1>系列标题</h1>
+    <p class="lede">一句话说明：这是什么、给谁看。</p>
+    <p class="action"><a class="watch" href="ch01/"><svg viewBox="0 0 11 13" aria-hidden="true"><path d="M0 0l11 6.5L0 13z"/></svg>观看影片</a>
+      <span>4 分钟</span> <em class="seen" id="seen" hidden>✓ 已看</em></p>
+  </div>
+</header>
+<main>
+  <section id="list" hidden>
+    <h2>剧集</h2>
+    <ol class="episodes" id="episodes"></ol>
+  </section>
+</main>
+<script>
+'use strict';
+// 每一集已完成就加一个条目，按顺序：它的目录（目录里的数字就是集号：ch03 是"第 3 集"，所以漏掉一集的列表
+// 仍能把其余编号排对）、标题、一张带 alt 文字的 16:9 截图，以及一句话简介。
+// 只有一个条目时，主视觉就是影片本身（在那里写"观看影片"和时长）；有多个时，会画出列表，
+// 主视觉按钮则指明第一集（"观看第 1 集"）。
+const EPISODES = [
+  { ch: 'ch01', title: '剧集标题', minutes: 2, still: 'img/still-ch01.webp', alt: '描述这一集的截图。', line: '这一集的一句话简介。' },
+];
+// 播放器用与这里相同的键记录看过的剧集（引擎 progress()：lib/book.css 的 --progress-key，否则用这个目录的路径）。
+const key = getComputedStyle(document.documentElement).getPropertyValue('--progress-key').trim().replace(/^["']|["']$/g, '')
+  || 'animebook:progress:' + new URL('.', location.href).pathname;
+let done = [];
+try { done = JSON.parse(localStorage.getItem(key) || '{}').done || []; } catch {}
+const seen = e => done.includes(+e.ch.slice(2));
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+if (EPISODES.length > 1) {
+  document.getElementById('episodes').innerHTML = EPISODES.map((e, i) => `<li><a href="${e.ch}/"><img src="${esc(e.still)}" alt="${esc(e.alt)}" loading="lazy">
+    <div><small>第 ${+e.ch.slice(2)} 集，${e.minutes} 分钟</small><b>${esc(e.title)}</b><span>${esc(e.line)}</span>${seen(e) ? '<em class="seen">✓ 已看</em>' : ''}</div></a></li>`).join('');
+  document.getElementById('list').hidden = false;
+} else if (EPISODES[0] && seen(EPISODES[0])) document.getElementById('seen').hidden = false;
+</script>
+</body>
+</html>

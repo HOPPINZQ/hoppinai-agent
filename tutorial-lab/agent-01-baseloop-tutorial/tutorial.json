@@ -6,7 +6,7 @@
       "videoBook": "agent-01-baseloop",
       "chapterDir": "ch01",
       "source": "existing",
-      "srcSite": "D:/myProject/github/hoppinai-agent/papermorph/site",
+      "srcSite": "D:/ai/hoppinai-agent/hoppinai-agent/tutorial-lab/agent-01-baseloop-tutorial/site",
       "lang": "zh",
       "status": "embedded",
       "exportMp4": false,
@@ -14,81 +14,102 @@
         {
           "id": "open",
           "title": "片头",
-          "pre": 5.5,
-          "dur": 21.508
+          "pre": 3.5,
+          "dur": 11.156
         },
         {
           "id": "loop",
-          "title": "循环",
+          "title": "主循环",
           "pre": 0.8,
-          "dur": 33.008
+          "dur": 11.672
         },
         {
-          "id": "deep",
-          "title": "深入",
-          "pre": 1.0,
-          "dur": 30.52
+          "id": "inner",
+          "title": "内层条件",
+          "pre": 0.8,
+          "dur": 7.856
         },
         {
-          "id": "run",
-          "title": "真实运行",
-          "pre": 1.0,
-          "dur": 40.168
+          "id": "tool",
+          "title": "唯一的工具",
+          "pre": 0.8,
+          "dur": 7.976
         },
         {
-          "id": "code",
-          "title": "循环本身",
-          "pre": 1.0,
-          "dur": 36.976
+          "id": "session",
+          "title": "会话落盘",
+          "pre": 0.8,
+          "dur": 8.96
         },
         {
-          "id": "echo",
-          "title": "回响",
-          "pre": 1.0,
-          "dur": 27.064
+          "id": "test",
+          "title": "冒烟测试",
+          "pre": 0.8,
+          "dur": 8.696
         },
         {
           "id": "end",
           "title": "尾声",
           "pre": 0.8,
-          "dur": 9.416
+          "dur": 7.592
         }
       ],
       "durationsExact": false,
-      "sha256": "e96b60e9b57b456cd2d7e18ce49e470f95203739b4458333e14cafd585bdedb3",
-      "engineDrift": {
-        "path": "lib/engine.js",
-        "sourceSha256": "c4bc10463f17dda14469e7b80d59a03f4ee18d9f40715c75549a65ddb7c593a0",
-        "skillSha256": "cacbdb9967c1f18e8db9727e453bcc9ddacf21d8c9cbfa3bd941cd6a8096b589",
-        "identical": false,
-        "changedLines": 1,
-        "note": "site/lib/engine.js 按字节原样搬运；与 skill/engine 的差异只记录，不修。"
-      },
-      "embeddedAt": "2026-12-08T22:14:32+08:00",
+      "sha256": "149a53230a1dfed3c4889a59d5b8033ae36230540f597a300b0ad8a58b28bf77",
+      "engineDrift": null,
+      "embeddedAt": "2026-12-09T13:10:23+08:00",
       "beatsParsedBy": "static",
-      "checks": null
+      "checks": {
+        "at": "2026-12-09T13:24:39+08:00",
+        "validated": {
+          "ok": true,
+          "publicRoot": true
+        },
+        "lint": {
+          "ok": true
+        },
+        "browser": {
+          "ok": true,
+          "url": "http://127.0.0.1:8799/films/agent-01-baseloop/",
+          "chapters": [
+            "ch01"
+          ]
+        },
+        "e2e": {
+          "ok": true,
+          "chapter": "ch01"
+        },
+        "bridge": {
+          "file": true,
+          "injected": 1,
+          "chapters": 1
+        }
+      }
     }
   ],
   "app": {
     "dir": "app",
     "port": 3000,
-    "depsInstalled": false,
+    "depsInstalled": true,
     "build": {
-      "status": "not-built"
+      "status": "ok",
+      "at": "2026-12-09T13:22:33+08:00",
+      "outDir": "dist",
+      "filmsChecked": 37
     }
   },
   "upstream": {
     "skill": "hoppinzq-tutorial",
     "engine": "engine/engine.js",
-    "engineSha256": "cacbdb9967c1f18e8db9727e453bcc9ddacf21d8c9cbfa3bd941cd6a8096b589",
-    "site": "D:/myProject/github/hoppinai-agent/papermorph/site"
+    "engineSha256": "1b3f1c00404feb2be471da0ebf5e5bd0a55aea4a0eb1597db4b9f83640641471",
+    "site": "D:/ai/hoppinai-agent/hoppinai-agent/tutorial-lab/agent-01-baseloop-tutorial/site"
   },
-  "trackSite": "D:/myProject/github/hoppinai-agent/papermorph/site",
+  "trackSite": "D:/ai/hoppinai-agent/hoppinai-agent/tutorial-lab/agent-01-baseloop-tutorial/site",
   "id": "agent-01-baseloop",
   "mode": "both",
   "repo": {
-    "path": "D:/myProject/github/hoppinai-agent/hoppinzq-module-agent-01-baseloop",
-    "head": "665cc8821e994a36cf0353fc8a3188af3e1419ab"
+    "path": "D:/ai/hoppinai-agent/hoppinai-agent/hoppinzq-module-agent-01-baseloop",
+    "head": "3ad20139bce16ea5b9c4db2a5fe390bb1e726857"
   },
   "exportMp4Default": false
 }
