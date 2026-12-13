@@ -7,8 +7,11 @@ hoppinzq-read 前端工程的最小快照，随 hoppinzq-read 技能分发：在
 
 ```bash
 npm install
-npm run dev     # http://localhost:3000
+npm start       # 一键启动：缺 dist 先构建，再服务 http://127.0.0.1:8765 并自动打开浏览器
 ```
+
+参数：`npm start -- --port 9000` 换端口（被占自动顺延）；`--no-open` 不开浏览器；
+`--build` 强制重建。日常热更新开发仍用 `npm run dev`（http://localhost:3000）。
 
 ## 放书卷
 

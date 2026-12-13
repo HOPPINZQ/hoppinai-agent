@@ -1,4 +1,5 @@
 import React from 'react';
+import { ChevronDownIcon } from 'naive-icons';
 import {
   Button as AnimalButton,
   Card as AnimalCard,
@@ -255,42 +256,147 @@ export const Input: React.FC<InputProps> = (props) => {
 export const Select: React.FC<SelectProps> = (props) => {
   const dark = useIsDark();
   if (!dark) return <AnimalSelect {...props} />;
+  return <IslandSelect {...props} />;
+};
 
-  const {
-    options,
-    value,
-    onChange,
-    defaultValue,
-    placeholder,
-    disabled,
-    className,
-    style,
-    'aria-label': ariaLabel,
-  } = props;
+// 暗色下拉：不再用原生 <select>。原生弹层归操作系统画，island 令牌进不去，
+// 箭头与选中态也无法定制；改成 button + panel 的自定义 listbox，样式只引用
+// var(--animal-*) 令牌（同文件开头的主题约定），键盘导航与 aria 语义齐全。
+const IslandSelect: React.FC<SelectProps> = ({
+  options,
+  value,
+  defaultValue,
+  onChange,
+  placeholder,
+  disabled,
+  className,
+  style,
+  'aria-label': ariaLabel,
+}) => {
+  const listId = React.useId();
+  const rootRef = React.useRef<HTMLDivElement>(null);
+  const panelRef = React.useRef<HTMLUListElement>(null);
+  const [open, setOpen] = React.useState(false);
+  const [inner, setInner] = React.useState(defaultValue ?? '');
+  const [active, setActive] = React.useState(0);
+  const current = value ?? inner;
+  const selected = options.find((o) => o.key === current);
 
-  // 暗色下拉：原生 select + 令牌底色；color-scheme: dark 会让弹层跟随深色。
-  const classes = ['island-select', className ?? ''].filter(Boolean).join(' ');
+  // 点外面收起来。capture 阶段先于选项的 mousedown，命中面板内则忽略。
+  React.useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    window.addEventListener('pointerdown', onDown, true);
+    return () => window.removeEventListener('pointerdown', onDown, true);
+  }, [open]);
+
+  // 键盘移动选中态时让面板跟着滚。
+  React.useEffect(() => {
+    if (!open) return;
+    const node = panelRef.current?.children[active] as HTMLElement | undefined;
+    node?.scrollIntoView({ block: 'nearest' });
+  }, [open, active]);
+
+  const openList = () => {
+    if (disabled || options.length === 0) return;
+    setActive(Math.max(options.findIndex((o) => o.key === current), 0));
+    setOpen(true);
+  };
+
+  const pick = (key?: string) => {
+    if (key === undefined) return;
+    if (value === undefined) setInner(key); // 非受控兜底，语义与原生一致
+    onChange?.(key);
+    setOpen(false);
+  };
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (!open) {
+      if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openList();
+      }
+      return;
+    }
+    const last = options.length - 1;
+    if (e.key === 'Escape') setOpen(false);
+    else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setActive((i) => Math.min(i + 1, last));
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setActive((i) => Math.max(i - 1, 0));
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      setActive(0);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      setActive(last);
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      pick(options[active]?.key);
+    }
+  };
 
   return (
-    <select
-      className={classes}
+    <div
+      className={['island-select-wrap', className ?? ''].filter(Boolean).join(' ')}
+      ref={rootRef}
       style={style}
-      value={value ?? defaultValue ?? ''}
-      disabled={disabled}
-      aria-label={ariaLabel}
-      onChange={(e) => onChange?.(e.target.value)}
     >
-      {placeholder && !value ? (
-        <option value="" disabled hidden>
-          {placeholder}
-        </option>
-      ) : null}
-      {options.map((option) => (
-        <option key={option.key} value={option.key}>
-          {option.label}
-        </option>
-      ))}
-    </select>
+      <button
+        type="button"
+        className="island-select"
+        disabled={disabled}
+        aria-label={ariaLabel}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={open ? listId : undefined}
+        aria-activedescendant={
+          open && options[active] ? `${listId}-${active}` : undefined
+        }
+        onClick={() => (open ? setOpen(false) : openList())}
+        onKeyDown={onKeyDown}
+      >
+        <span className={selected ? 'island-select-value' : 'island-select-ph'}>
+          {selected ? selected.label : placeholder}
+        </span>
+        <ChevronDownIcon size={14} color="currentColor" className="island-select-arrow" />
+      </button>
+      {open && (
+        <ul
+          ref={panelRef}
+          id={listId}
+          role="listbox"
+          aria-label={ariaLabel}
+          className="island-select-list"
+        >
+          {options.map((o, i) => (
+            <li
+              key={o.key}
+              id={`${listId}-${i}`}
+              role="option"
+              aria-selected={o.key === current}
+              className={[
+                'island-select-option',
+                i === active ? 'island-select-option-active' : '',
+                o.key === current ? 'island-select-option-current' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              onMouseEnter={() => setActive(i)}
+              // 焦点留在触发按钮上，Escape/再次回车还能继续操作面板
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => pick(o.key)}
+            >
+              {o.label}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 };
 

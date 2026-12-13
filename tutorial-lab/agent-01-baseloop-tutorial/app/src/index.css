@@ -454,9 +454,19 @@
   color: var(--animal-text-color);
 }
 
+/* 暗色下拉：button + panel 自定义 listbox（见 island.tsx 的 IslandSelect）。
+   原生 select 的弹层归操作系统画，令牌管不到，所以整件换成走 --animal-* 令牌的自绘件。 */
+.island-select-wrap {
+  position: relative;
+}
+
 .island-select {
   width: 100%;
   height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
   padding: 0 13px;
   border: 2px solid var(--animal-border-color);
   border-radius: 12px;
@@ -465,8 +475,10 @@
   font-family: var(--animal-font-family);
   font-size: 14px;
   font-weight: 500;
+  text-align: left;
   cursor: pointer;
   outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .island-select:hover {
@@ -475,11 +487,90 @@
 
 .island-select:focus-visible {
   border-color: var(--animal-primary-color);
+  box-shadow: 0 0 0 3px var(--animal-primary-color-bg);
 }
 
-.island-select option {
+.island-select[aria-expanded='true'] {
+  border-color: var(--animal-primary-color);
+}
+
+.island-select[disabled] {
+  cursor: not-allowed;
+  opacity: 0.55;
+  background: var(--animal-bg-color-disabled);
+}
+
+.island-select-value,
+.island-select-ph {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.island-select-ph {
+  color: var(--animal-text-color-secondary);
+}
+
+.island-select-arrow {
+  flex: none;
+  color: var(--animal-text-color-secondary);
+  transition: transform 0.2s;
+}
+
+.island-select[aria-expanded='true'] .island-select-arrow {
+  transform: rotate(180deg);
+  color: var(--animal-primary-color);
+}
+
+.island-select-list {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  max-height: 248px;
+  overflow: auto;
   background: var(--animal-bg-color);
+  border: 2px solid var(--animal-border-color);
+  border-radius: 12px;
+  box-shadow: var(--animal-shadow-lg);
+  animation: island-select-pop 0.18s var(--island-ease);
+}
+
+.island-select-option {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 9px;
   color: var(--animal-text-color);
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.island-select-option-active {
+  background: var(--animal-bg-color-disabled);
+}
+
+.island-select-option-current {
+  background: var(--animal-primary-color-bg);
+  color: var(--animal-primary-color);
+  font-weight: 600;
+}
+
+@keyframes island-select-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

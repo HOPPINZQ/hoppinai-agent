@@ -23,7 +23,8 @@ hoppinzq-read 是一个"实体书籍"风格的源码精读平台：界面上看�
 1. **首选（自动装载）**：写入 SylvaRead 仓库的 `src/data/imported-books/` 目录。App 启动时
    会自动装载该目录下所有 `*.json` 并出现在左上角「项目切换器」中，用户刷新即读，零手工操作。
 2. **独立部署（技能自带阅读器）**：环境中没有 SylvaRead 仓库时，把技能内前端快照
-   `assets/sylvaread-app/` 整个复制到用户工作目录，`npm install && npm run dev` 即得到一个
+   `assets/sylvaread-app/` 整个复制到用户工作目录，`npm install && npm start` 一键启动
+   （缺 dist 自动构建、起静态服务并打开浏览器；热更新用 `npm run dev`）即得到一个
    开箱阅读器（已含自动装载逻辑与出厂 welcome 书卷）；书卷 JSON 写入它的
    `src/data/imported-books/` 即可。该快照由 `scripts/sync_app_snapshot.py` 与主仓库保持同步。
 3. **备选（异地交付）**：把 JSON 写到用户指定路径，告知其在 hoppinzq-read 页面打开
@@ -179,7 +180,7 @@ python <skill目录>/scripts/validate_book.py <产出.json> --repo <目标仓库
 - 确属误报才用 `--ignore-style <规则ID>` 豁免（仅本次运行，报告里会标注）；`--list-style-rules`
   查全表。不要习惯性豁免。
 - 通过后写入 `<SylvaRead根>/src/data/imported-books/<book-id>.book.json`（目录不存在就创建）；
-  同 `id` 文件已存在时属于**更新重发**，覆写前向用户确认。并告诉用户：`npm run dev` 启动后
+  同 `id` 文件已存在时属于**更新重发**，覆写前向用户确认。并告诉用户：`npm start` 一键启动后
   在左上角项目切换器选择《<title>》即可阅读；以后想更新，重新跑本技能覆写同一文件即可。
 - **排障**：文件放了但切换器里不见 = App 的 `validateProjectBookJson` 运行时校验未通过，书卷被静默跳过——
   打开浏览器 Console 找 `[SylvaRead] imported-books entry skipped` 警告定位原因（通常是根字段或章节结构问题）。
@@ -227,6 +228,6 @@ python <skill目录>/scripts/validate_book.py <产出.json> --repo <目标仓库
 - [scripts/style_selftest.py](scripts/style_selftest.py) — 文风闸的自测：AI 味反例必须被拦截、
   高质量段落不得误伤、规则 ID 与 content-guide 同步。改动校验器后跑一次。
 - [assets/sylvaread-app/](assets/sylvaread-app/) — hoppinzq-read 前端工程快照：无仓库环境下
-  `npm install && npm run dev` 直接起阅读器，书卷投放 `src/data/imported-books/`。
+  `npm install && npm start` 一键起阅读器（自带 `scripts/serve.mjs`），书卷投放 `src/data/imported-books/`。
 - [scripts/sync_app_snapshot.py](scripts/sync_app_snapshot.py) — 渲染器源码变更后，从主仓库
   重新同步上述快照（booksRegistry.ts 与 imported-books 为快照独有，不会被覆盖）。

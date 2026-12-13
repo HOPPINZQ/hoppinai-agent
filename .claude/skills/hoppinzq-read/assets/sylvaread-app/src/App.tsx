@@ -261,9 +261,8 @@ export default function App() {
 
         {/* Project Switcher */}
         <div>
-          <label htmlFor="project-switcher" className="sr-only">
-            切换本地项目书卷
-          </label>
+          {/* 无障碍命名交给 Select 自身的 aria-label：原先的 <label htmlFor> 指向的
+              id 并不存在（桌面侧栏与移动抽屉双挂载时 id 还会撞车），是死关联。 */}
           <Select
             options={books.map((b) => ({ key: b.id, label: b.repoName }))}
             value={activeBook.id}
