@@ -63,7 +63,7 @@
 | send_message | to, content | 发消息到某人邮箱；from 由 ThreadLocal 决定（lead 主线程=lead，teammate 线程=其名字） |
 | check_inbox | （无） | 读取并清空 lead 邮箱，返回未读消息 pretty JSON |
 
-teammate 工具子集（4 个）：bash / read_file / write_file / send_message。
+teammate 工具子集（4 个）：bash / read / write / send_message。
 
 ## 配置 & 运行
 

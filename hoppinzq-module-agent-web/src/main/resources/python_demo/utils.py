@@ -59,13 +59,13 @@ def to_snake_case(camel_str: str) -> str:
 
 # ==================== 文件操作工具 ====================
 
-def read_file(filepath: str, encoding: str = 'utf-8') -> str:
+def read(filepath: str, encoding: str = 'utf-8') -> str:
     """读取文件内容"""
     with open(filepath, 'r', encoding=encoding) as f:
         return f.read()
 
 
-def write_file(filepath: str, content: str, encoding: str = 'utf-8') -> None:
+def write(filepath: str, content: str, encoding: str = 'utf-8') -> None:
     """写入文件内容（自动创建目录）"""
     os.makedirs(os.path.dirname(filepath), exist_ok=True)
     with open(filepath, 'w', encoding=encoding) as f:

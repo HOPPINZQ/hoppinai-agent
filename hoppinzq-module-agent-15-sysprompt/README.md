@@ -41,7 +41,7 @@ mvn -pl hoppinzq-module-agent-sysprompt exec:java -Dexec.mainClass=com.hoppinzq.
 
 ```text
 1. 启动 → 默认无 MEMORY.md → 系统提示只含 identity + tools + workspace
-2. 让 agent 写一个 MEMORY.md（write_file 工具）
+2. 让 agent 写一个 MEMORY.md（write 工具）
 3. 下一轮 agent 调用 → system 提示自动追加 memory 段（含 MEMORY.md 摘要）
 4. 用 bash 删掉 MEMORY.md → 再下一轮 → memory 段消失
 ```

@@ -10,7 +10,7 @@
 
 | 子系统 | 来源 | 工具数 |
 |---|---|---|
-| 基础工具（bash/read_file/write_file/edit_file/glob/content_search） | module-02 | 6 |
+| 基础工具（bash/read/write/edit/glob/grep） | module-02 | 6 |
 | cron 定时调度 | s14 | 3 |
 | teams + mailbox | s15 | 3 |
 | protocol（shutdown/plan） | s16 | 3 |
@@ -64,7 +64,7 @@
 
 | 分组 | 工具名 |
 |---|---|
-| 基础 | bash, read_file, write_file, edit_file, glob, content_search |
+| 基础 | bash, read, write, edit, glob, grep |
 | cron | schedule_cron, list_crons, cancel_cron |
 | teams | spawn_teammate, send_message, check_inbox |
 | protocol | request_shutdown, request_plan, review_plan |

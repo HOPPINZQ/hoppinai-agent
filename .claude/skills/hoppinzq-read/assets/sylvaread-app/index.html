@@ -10,14 +10,14 @@
     />
     <meta name="theme-color" content="#19c8b9" />
     <script>
-      // 首屏前恢复主题，避免刷新时先闪一下亮色；没有记录就保持亮色默认。
+      // 首屏前恢复主题，避免刷新时先闪一下日间主题；没有记录就默认夜间主题。
       (function () {
+        var theme = 'dark';
         try {
-          var saved = localStorage.getItem('hoppinzq-read-theme');
-          if (saved === 'light' || saved === 'dark') {
-            document.documentElement.setAttribute('data-theme', saved);
-          }
+          var saved = localStorage.getItem('hoppinzq-read-theme-v2');
+          if (saved === 'light' || saved === 'dark') theme = saved;
         } catch (e) {}
+        document.documentElement.setAttribute('data-theme', theme);
       })();
     </script>
     <meta name="description" content="hoppinzq-read 本地代码精读与知识书卷：薄荷青与暖沙基底的动物岛风实体书页，提供分层架构蓝图、代码逐行批注与调用链步进。" />

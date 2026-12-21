@@ -41,7 +41,7 @@ import static com.hoppinzq.agent.constant.AIConstants.TOKEN_THRESHOLD;
  *       内核循环只认内核字段 {@code messageParams}（一个实例一份上下文），而 Web 的多会话共享
  *       同一个 WebZQAgent，因此每次 runTask 新建一个「会话专属」的内核子实例，其字段直接指向
  *       该会话的消息表（见 {@link #newKernelAgent}）——不在共享单例上改动任何状态。</li>
- *   <li><b>ReAct 文本协议循环</b>（reactMode=true）：{@code Action:/Action Input:/Observation}
+ *   <li><b>ReAct 文本协议循环</b>（reactMode=true）：{@code <thought>/<action>/<action_input>/Observation}
  *       正则解析，自始至终只操作会话自己的消息列表（线程安全），迭代闸 SUBTASK_MAX_ITERATIONS 与内核一致。</li>
  * </ul>
  *
@@ -215,7 +215,7 @@ public class WebZQAgent extends ZQAgent {
      * 覆写内核 chatMessage:请求前注入后台通知 + 压缩手术(阻塞与流式共用)。
      *
      * <p>ReAct 模式下<b>不能</b>走内核的请求构建:内核恒带 {@code tools}(原生工具调用),
-     * 而 ReAct 是让模型输出 {@code Action:/Action Input:} 文本来调工具——两种协议同时声明,
+     * 而 ReAct 是让模型输出 {@code <action>/<action_input>} 文本来调工具——两种协议同时声明,
      * 模型会直接返回 tool_calls 而不出 Action 文本,ReAct 循环拿不到任何动作。
      * 此时按 Web 版自己的 {@link #buildLlmRequest} 发请求(不声明 tools、带 temperature),
      * 且只使用传入的会话列表,不触碰内核字段——多会话共享单例时线程安全。
@@ -384,7 +384,7 @@ public class WebZQAgent extends ZQAgent {
                 name, argumentsJson);
     }
 
-    /** ReAct 文本协议循环:Thought/Action/Action Input/Observation 正则解析。 */
+    /** ReAct 文本协议循环:<thought>/<action>/<action_input>/Observation 正则解析。 */
     private String reactRunTask(List<LlmMessage> currentMessages, String prompt) {
         currentMessages.add(LlmMessage.user(prompt));
 
@@ -411,16 +411,16 @@ public class WebZQAgent extends ZQAgent {
 
             currentMessages.add(LlmMessage.assistant(resultText, null));
 
-            if (resultText.contains("Action:")) {
+            if (resultText.contains("<action>")) {
                 String action = null;
-                java.util.regex.Pattern actionPattern = java.util.regex.Pattern.compile("Action:\\s*([^\\n]+)");
+                java.util.regex.Pattern actionPattern = java.util.regex.Pattern.compile("<action>\\s*(.*?)\\s*</action>", java.util.regex.Pattern.DOTALL);
                 java.util.regex.Matcher actionMatcher = actionPattern.matcher(resultText);
                 if (actionMatcher.find()) {
                     action = actionMatcher.group(1).trim();
                 }
 
                 String actionInputStr = null;
-                java.util.regex.Pattern inputPattern = java.util.regex.Pattern.compile("Action Input:\\s*(\\{.*?\\})(?=\\s*\\n|$)", java.util.regex.Pattern.DOTALL);
+                java.util.regex.Pattern inputPattern = java.util.regex.Pattern.compile("<action_input>\\s*(\\{.*?\\})\\s*</action_input>", java.util.regex.Pattern.DOTALL);
                 java.util.regex.Matcher inputMatcher = inputPattern.matcher(resultText);
                 if (inputMatcher.find()) {
                     actionInputStr = inputMatcher.group(1);

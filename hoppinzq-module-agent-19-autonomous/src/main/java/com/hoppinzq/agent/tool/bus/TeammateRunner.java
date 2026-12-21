@@ -193,8 +193,8 @@ public class TeammateRunner implements Runnable {
     static String buildSystemPrompt(String name, String role) {
         StringBuilder toolList = new StringBuilder();
         toolList.append("- bash: 执行 shell 命令\n");
-        toolList.append("- read_file: 读文件\n");
-        toolList.append("- write_file: 写文件\n");
+        toolList.append("- read: 读文件\n");
+        toolList.append("- write: 写文件\n");
         toolList.append("- send_message(to, content): 给 lead 发消息\n");
         return String.format("""
                 你是一个 teammate agent，名字叫 %s，角色是「%s」。
@@ -204,7 +204,7 @@ public class TeammateRunner implements Runnable {
                 %s
                 工作流程：
                 1. 仔细阅读 lead 派给你的初始任务。
-                2. 调用 bash / read_file / write_file 完成具体工作。
+                2. 调用 bash / read / write 完成具体工作。
                 3. 完成后调用 send_message(to="lead", content="<结果摘要>") 汇报。
                 不要反复确认，不要请求 lead 确认，尽可能自主完成。
                 最多 10 轮 LLM 调用，务必在轮数用完前 send_message 收尾。

@@ -85,14 +85,14 @@ public class SubAgentCapability implements Capability {
         return List.of(
                 "# 子智能体委托（sub_agent 能力）\n" +
                 "- sub_agent: 将复杂任务委托给子智能体处理\n" +
-                "- 子智能体只有文件操作工具（read_file, write_file, edit_file），适合边界清晰的文件操作任务\n" +
+                "- 子智能体只有文件操作工具（read, write, edit），适合边界清晰的文件操作任务\n" +
                 "- 给子智能体清晰具体的任务描述；子智能体完成任务后只返回摘要结果，不会污染主上下文\n" +
                 "- 单次任务最多 " + SubAgentConfig.MAX_ITERATIONS + " 轮工具循环");
     }
 
     /** 启动横幅用的配置摘要 */
     public String description() {
-        return "子智能体能力：子任务委托（sub_agent），子智能体工具面 = read_file/write_file/edit_file"
+        return "子智能体能力：子任务委托（sub_agent），子智能体工具面 = read/write/edit"
                 + ", 最大循环次数 = " + SubAgentConfig.MAX_ITERATIONS;
     }
 }

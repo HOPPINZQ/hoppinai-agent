@@ -80,7 +80,7 @@ public class ZQAgent {
                             .content(resultText)
                             .build());
 
-                    if (resultText.contains("Action:")) {
+                    if (resultText.contains("<action>")) {
                         System.out.println();
                         System.out.print("\u001b[95m***************************************************************************\u001b[0m\n");
                         System.out.printf("\u001b[95mAI思考的中间过程（忽略）\u001b[0m:\n%s%n\n", resultText.replaceAll("(?s)\nObservation:.*", "").trim());
@@ -88,14 +88,14 @@ public class ZQAgent {
                         String observation = null;
                         try {
                             String action = null;
-                            Pattern actionPattern = Pattern.compile("Action:\\s*([^\\n]+)");
+                            Pattern actionPattern = Pattern.compile("<action>\\s*(.*?)\\s*</action>", Pattern.DOTALL);
                             Matcher actionMatcher = actionPattern.matcher(resultText);
                             if (actionMatcher.find()) {
                                 action = actionMatcher.group(1).trim();
                             }
                             
                             String actionInputStr = null;
-                            Pattern inputPattern = Pattern.compile("Action Input:\\s*(\\{.*?\\})(?=\\s*\n|$)", Pattern.DOTALL);
+                            Pattern inputPattern = Pattern.compile("<action_input>\\s*(\\{.*?\\})\\s*</action_input>", Pattern.DOTALL);
                             Matcher inputMatcher = inputPattern.matcher(resultText);
                             if (inputMatcher.find()) {
                                 actionInputStr = inputMatcher.group(1);
@@ -118,7 +118,7 @@ public class ZQAgent {
                                     observation = "未知的工具: " + action;
                                 }
                             } else {
-                                observation = "没有找到Action或Action Input";
+                                observation = "没有找到<action>或<action_input>";
                             }
                         } catch (Exception e) {
                             observation = "执行异常: " + e.getMessage();

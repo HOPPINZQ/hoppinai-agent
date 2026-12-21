@@ -35,18 +35,19 @@ import { BookArticle } from './types/bookSchema';
 type WorkspaceMode = 'reader' | 'file-tree' | 'glossary' | 'films';
 type ThemeMode = 'light' | 'dark';
 
-// 主题选择只记用户显式点过的那一次；没有记录时保持亮色（默认外观不变）。
-// index.html 里的同步脚本用同一个 key，首屏就不会先闪一下亮色。
-const THEME_STORAGE_KEY = 'hoppinzq-read-theme';
+// 主题选择只记用户显式点过的那一次；没有记录时默认夜间主题（dark）。
+// index.html 里的同步脚本用同一个 key、同一个默认值，首屏就不会先闪一下日间主题。
+// v2：旧版首屏会自动把 light 写进旧 key，升 key 让升级后的默认 dark 生效一次。
+const THEME_STORAGE_KEY = 'hoppinzq-read-theme-v2';
 
 function readStoredTheme(): ThemeMode {
   try {
     const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
     if (saved === 'light' || saved === 'dark') return saved;
   } catch {
-    // 隐私模式禁用 localStorage 时静默回落到亮色。
+    // 隐私模式禁用 localStorage 时静默回落到默认的夜间主题。
   }
-  return 'light';
+  return 'dark';
 }
 
 const WORKSPACE_TABS: { id: WorkspaceMode; label: string }[] = [
@@ -88,14 +89,20 @@ export default function App() {
   const pageScrollRef = useRef<HTMLDivElement>(null);
 
   // data-theme 挂在 <html> 上，只切换 --animal-* 令牌；组件内部样式不碰。
+  // 只在用户显式点击切换时写 localStorage，首屏默认值不落盘，方便以后调整默认主题。
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
+  }, [theme]);
+
+  const toggleTheme = () => {
+    const next: ThemeMode = theme === 'dark' ? 'light' : 'dark';
+    setTheme(next);
     try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+      window.localStorage.setItem(THEME_STORAGE_KEY, next);
     } catch {
       // 存不进去也不影响本次会话的主题。
     }
-  }, [theme]);
+  };
 
   const activeArticle = useMemo(
     () => allArticles.find((a) => a.id === activeArticleId) ?? allArticles[0],
@@ -469,7 +476,7 @@ export default function App() {
             <Button
               type="default"
               size="small"
-              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+              onClick={toggleTheme}
               icon={theme === 'dark' ? <SunIcon size={16} /> : <MoonIcon size={16} />}
               aria-label={theme === 'dark' ? '切换到亮色模式' : '切换到暗色模式'}
               title={theme === 'dark' ? '切换到亮色模式' : '切换到暗色模式'}

@@ -59,11 +59,11 @@ public class AgentPermission extends ZQAgent {
 
                 ## 工作方式
                 1. 优先使用工具解决任务，而非仅提供建议
-                2. 文件操作使用 read_file / write_file / edit_file / list_files
-                3. 命令执行使用 bash，搜索优先使用 content_search
+                2. 文件操作使用 read / write / edit / list_files
+                3. 命令执行使用 bash，搜索优先使用 grep
 
                 ## 可用工具
-                - bash / read_file / write_file / edit_file / list_files / glob / content_search
+                - bash / read / write / edit / list_files / glob / grep
                 """, root, osName);
     }
 

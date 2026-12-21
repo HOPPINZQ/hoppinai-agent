@@ -40,7 +40,7 @@ export const VERSION_META: Record<string, {
   s19: { title: "自主 Agent", subtitle: "扫描任务板，自动认领", coreAddition: "IdlePoller + AutoClaimer", keyInsight: "teammate 跑 WORK→IDLE 两阶段循环，从 TaskBoard 自主认领任务，无需人工分配", layer: "collaboration", prevVersion: "s18" },
   s20: { title: "Worktree 隔离", subtitle: "git 工作区并发", coreAddition: "WorktreeManager + WorktreeContext", keyInsight: "每个 task 绑定 git worktree，文件/bash 操作通过 ThreadLocal 自动路由，多 agent 互不干扰", layer: "concurrency", prevVersion: "s19" },
   s21: { title: "综合集成", subtitle: "一个循环塞进所有机制", coreAddition: "27 个工具 + 全部基础设施", keyInsight: "机制可以很多，循环只有一个：压缩→组装提示→cron→重试→钩子→权限→工具→落账，全部串成一条管道", layer: "collaboration", prevVersion: "s20" },
-  s22: { title: "多模态输入", subtitle: "图像 / PDF 进入消息流", coreAddition: "MessageContent 多类型 + 图片识别工具", keyInsight: "MessageParam 从纯文本升级为 text/image/file 多块结构；read_file 自动检测二进制并 base64 编码进 messages", layer: "production", prevVersion: "s21" },
+  s22: { title: "多模态输入", subtitle: "图像 / PDF 进入消息流", coreAddition: "MessageContent 多类型 + 图片识别工具", keyInsight: "MessageParam 从纯文本升级为 text/image/file 多块结构；read 自动检测二进制并 base64 编码进 messages", layer: "production", prevVersion: "s21" },
   s23: { title: "安全沙箱", subtitle: "4 层防御执行 bash", coreAddition: "SandboxRunner + 4 层隔离", keyInsight: "静态分析 → 目录监禁 → OS 沙箱(bwrap) → 容器隔离，与 s09 权限 + s10 钩子形成完整安全链", layer: "production", prevVersion: "s22" },
   cli: { title: "CLI 可视化 Agent", subtitle: "ANSI 面板让 Agent 思考过程一目了然", coreAddition: "CliRenderer + ANSI 面板渲染", keyInsight: "去掉 Spring Boot/MySQL，纯命令行运行，box-drawing 面板展示思考/工具调用/结果/耗时", layer: "tools", prevVersion: null },
 };

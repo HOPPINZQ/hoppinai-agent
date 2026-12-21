@@ -36,8 +36,8 @@ Agent13 使用**组合模式**（不继承 ZQAgent），与 Agent01、Agent02 �
 
                     +--------------------+
                     |  基础工具 (6个)     |  McpLoader.loadTools()
-                    |  bash, read_file,  |  ──────────────────────>  MCP 服务器
-                    |  write_file, ...   |     createExecuteFunction()
+                    |  bash, read,  |  ──────────────────────>  MCP 服务器
+                    |  write, ...   |     createExecuteFunction()
                     +--------------------+     callTool(toolName, args)
 ```
 

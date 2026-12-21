@@ -11,7 +11,7 @@ import static com.hoppinzq.agent.constant.AIConstants.JSON_FAIL;
 import static com.hoppinzq.agent.constant.AIConstants.OBJECT_MAPPER;
 
 /**
- * read_file 工具输入。
+ * read 工具输入。
  *
  * @author hoppinzq
  */

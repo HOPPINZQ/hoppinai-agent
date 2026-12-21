@@ -49,7 +49,7 @@ public class AgentMemory extends ZQAgent {
                 你是一个具备跨会话持久记忆的开发助手。
 
                 ## 可用工具
-                - bash / read_file / write_file / edit_file / content_search / list_files
+                - bash / read / write / edit / grep / list_files
 
                 ## 环境
                 - 操作系统：%s

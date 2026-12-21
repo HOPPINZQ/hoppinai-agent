@@ -18,7 +18,7 @@ import static com.hoppinzq.agent.tool.ToolDefinition.*;
  *
  * 核心概念：
  * - 父智能体拥有 task 工具，可以派生子智能体
- * - 子智能体只拥有部分工具（read_file，write_file,edit_file），但没有 task 工具（防止递归）
+ * - 子智能体只拥有部分工具（read，write,edit），但没有 task 工具（防止递归）
  * - 子智能体从空的 messages[] 开始，执行自己的循环
  * - 子智能体只返回摘要文本给父智能体，不返回完整的上下文历史
  *
@@ -108,13 +108,13 @@ public class Agent04 extends ZQAgent {
                - 示例：打开网站使用 start [url]
             
             2. **文件操作工具**
-               - read_file: 读取文件内容
-               - write_file: 写入文件内容（文件不存在则创建）
-               - edit_file: 编辑文件（替换指定文本）
+               - read: 读取文件内容
+               - write: 写入文件内容（文件不存在则创建）
+               - edit: 编辑文件（替换指定文本）
                - glob: 列出目录内容（支持文件类型筛选）
             
             3. **搜索工具**
-               - content_search: 使用ripgrep搜索代码或文本
+               - grep: 使用ripgrep搜索代码或文本
                - 支持正则表达式、文件类型筛选、大小写控制
             
             4. **待办事项管理**
@@ -124,7 +124,7 @@ public class Agent04 extends ZQAgent {
             
             5. **子智能体委托**
                - sub_agent: 将复杂任务委托给子智能体
-               - 子智能体只有文件操作工具（read_file, write_file, edit_file）
+               - 子智能体只有文件操作工具（read, write, edit）
                - 适合处理具体的文件操作任务
             
             # 工作流程指南
@@ -157,10 +157,10 @@ public class Agent04 extends ZQAgent {
             - 注意：3个回合未更新待办事项会收到提醒
             
             ## 工具使用
-            - edit_file工具要求oldStr必须完全匹配且唯一
-            - write_file会自动创建不存在的文件
+            - edit工具要求oldStr必须完全匹配且唯一
+            - write会自动创建不存在的文件
             - glob支持递归列出目录内容
-            - content_search支持强大的正则表达式搜索
+            - grep支持强大的正则表达式搜索
             
             ## 子智能体使用
             - 给子智能体清晰具体的任务描述
@@ -173,7 +173,7 @@ public class Agent04 extends ZQAgent {
             2. **待办事项限制**：最多20个任务，同时只能有一个进行中
             3. **提醒机制**：3个回合未更新待办事项会收到提醒
             4. **子智能体工具限制**：只有文件操作工具
-            5. **文件编辑限制**：edit_file要求oldStr必须唯一匹配
+            5. **文件编辑限制**：edit要求oldStr必须唯一匹配
             
             # 响应格式要求
             

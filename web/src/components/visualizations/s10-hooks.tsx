@@ -154,7 +154,7 @@ function TurnCard({ step }: { step: number }) {
     step <= 1
       ? { title: "用户输入", body: "阅读 README.md 并总结。", icon: <ScrollText size={18} /> }
       : step === 2
-        ? { title: "LLM 选择工具", body: "tool_use: read_file({ path: 'README.md' })", icon: <Wrench size={18} /> }
+        ? { title: "LLM 选择工具", body: "tool_use: read({ path: 'README.md' })", icon: <Wrench size={18} /> }
         : step === 3
           ? { title: "工具在 pre-hook 处等待", body: "permission_hook + log_hook 检查此次调用。", icon: <FileSearch size={18} /> }
           : step === 4
@@ -183,7 +183,7 @@ function AuditLog({ step }: { step: number }) {
   const items = [
     "[registry] 已注册四个钩子槽位",
     "[UserPromptSubmit] 已记录工作目录",
-    "[loop] 模型返回 read_file tool_use",
+    "[loop] 模型返回 read tool_use",
     "[PreToolUse] 权限允许；已记录工具调用",
     "[PostToolUse] 已检查输出大小",
     "[Stop] 会话共使用 1 次工具调用",

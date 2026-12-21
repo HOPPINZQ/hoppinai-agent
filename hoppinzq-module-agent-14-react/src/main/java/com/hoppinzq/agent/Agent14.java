@@ -16,7 +16,7 @@ import static com.hoppinzq.agent.tool.ToolDefinition.*;
 /**
  * ReAct Agent 示例（对应 Python 教程 s13_react）。
  *
- * <p>本类只负责<b>装配</b>：ReAct 的格式约束（Thought / Action / Action Input）
+ * <p>本类只负责<b>装配</b>：ReAct 的格式约束（<thought> / <action> / <action_input>）
  * 收拢在 {@link ReActCapability}（capability.react 包），通过 {@code promptFragments()}
  * 注入系统提示；工具调用仍走内核的标准 tool_calls 通道，主循环无需任何改动。
  *

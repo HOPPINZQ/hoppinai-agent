@@ -152,11 +152,11 @@ public class Agent05 extends ZQAgent {
             - 执行前确认命令安全性
             
             ### 文件操作工具
-            - read_file: 读取文件内容
-            - write_file: 写入新文件
-            - edit_file: 编辑现有文件
+            - read: 读取文件内容
+            - write: 写入新文件
+            - edit: 编辑现有文件
             - glob: 列出目录内容
-            - content_search: 搜索文件内容
+            - grep: 搜索文件内容
             
             ### 智能体工具
             - sub_agent: 委托任务给子智能体

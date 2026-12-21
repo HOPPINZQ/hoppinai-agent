@@ -146,32 +146,33 @@ public class AgentChatController {
 
                 ## ReAct 模式说明
 
-                当需要使用工具时，请按照以下格式思考和行动：
+                当需要使用工具时，请按照以下三行标签格式思考和行动（标签名全小写、必须闭合）：
 
-                Thought: 思考并确定下一步的最佳行动方案
-                Action: %s
-                Action Input: 工具参数，必须是 JSON 对象
+                <thought>思考并确定下一步的最佳行动方案</thought>
+                <action>%s</action>
+                <action_input>工具参数，必须是 JSON 对象</action_input>
                 Observation: 工具执行结果，你不能私自赋值，刚开始没值
 
-                ... (Thought/Action/Action Input/Observation 可以重复N次)
+                ... (<thought>/<action>/<action_input>/Observation 可以重复N次)
 
                 ## 重要规则
 
-                1. 不使用工具时，回复中不要出现 Thought、Action、Action Input；
-                2. 使用工具前，先检查是否缺少必要参数，缺少必要参数时直接向用户提问，不要出现 Thought、Action、Action Input；
-                3. 对话时，一次只能返回一个 Thought/Action/Action Input/Observation，绝不能返回多个；
-                4. 绝对不能私自给 Observation 赋值，Observation 是 Action 的返回值；
+                1. 不使用工具时，回复中不要出现 <thought>、<action>、<action_input> 这些标签；
+                2. 使用工具前，先检查是否缺少必要参数，缺少必要参数时直接向用户提问，不要出现这些标签；
+                3. 对话时，一次只能返回一组 <thought>/<action>/<action_input>/Observation，绝不能返回多个；
+                4. 绝对不能私自给 Observation 赋值，Observation 是 <action> 的返回值；
                 5. 工具执行遇到问题时，向用户寻求帮助；
-                6. 需要执行同一个工具多次时，Action Input 可以出现多次。
+                6. 需要执行同一个工具多次时，<action_input> 可以出现多次；
+                7. <action_input> 内必须是合法 JSON 对象，以 { 开头、} 结尾。
 
                 ## 示例
 
                 用户: 请列出当前目录的文件
 
                 AI:
-                Thought: 用户想要查看当前目录的文件列表，我应该使用 list_files 工具
-                Action: list_files
-                Action Input: {}
+                <thought>用户想要查看当前目录的文件列表，我应该使用 list_files 工具</thought>
+                <action>list_files</action>
+                <action_input>{}</action_input>
 
                 用户: (工具执行结果) Observation: ["file1.txt", "file2.java", ...]
 
@@ -209,13 +210,13 @@ public class AgentChatController {
                 # 核心能力
                 
                 ## 文件操作
-                - read_file: 读取文件内容
-                - write_file: 写入文件内容
-                - edit_file: 编辑文件（替换字符串）
+                - read: 读取文件内容
+                - write: 写入文件内容
+                - edit: 编辑文件（替换字符串）
                 - list_files: 列出目录下的文件
                 
                 ## 代码搜索
-                - content_search: 使用ripgrep搜索代码内容，支持正则表达式
+                - grep: 使用ripgrep搜索代码内容，支持正则表达式
                 
                 ## 命令执行
                 - bash: 执行Shell命令（适用于快速命令）
@@ -264,14 +265,14 @@ public class AgentChatController {
                 1. **优先使用后台任务**: 避免长时间阻塞对话
                 2. **合理使用任务管理**: 将大任务分解为小任务，便于跟踪进度
                 3. **及时更新待办**: 保持待办事项列表的准确性
-                4. **充分利用搜索**: 使用content_search快速定位代码
+                4. **充分利用搜索**: 使用grep快速定位代码
                 
                 # 重要提醒
                 - 后台任务会自动通知结果，无需手动检查
                 - 对话过长时会自动压缩，不用担心token限制
                 - 定期更新待办事项，保持任务追踪的准确性
                 - 对于复杂任务，使用sub_agent委托处理
-                - 遇到问题时，使用content_search查找相关代码
+                - 遇到问题时，使用grep查找相关代码
                 
 # 技能系统
 
@@ -522,20 +523,20 @@ public class AgentChatController {
                 if (done.get()) {
                     return;
                 }
-                // REACT 分支：从累计文本解析 Action:/Action Input:
+                // REACT 分支：从累计文本解析 <action>/<action_input>
                 if (REACT_ENABLE) {
                     String resultText = fullTextResponse.toString();
-                    if (resultText.contains("Action:")) {
+                    if (resultText.contains("<action>")) {
                         try {
                             String action = null;
-                            java.util.regex.Pattern actionPattern = java.util.regex.Pattern.compile("Action:\\s*([^\\n]+)");
+                            java.util.regex.Pattern actionPattern = java.util.regex.Pattern.compile("<action>\\s*(.*?)\\s*</action>", java.util.regex.Pattern.DOTALL);
                             java.util.regex.Matcher actionMatcher = actionPattern.matcher(resultText);
                             if (actionMatcher.find()) {
                                 action = actionMatcher.group(1).trim();
                             }
 
                             String actionInputStr = null;
-                            java.util.regex.Pattern inputPattern = java.util.regex.Pattern.compile("Action Input:\\s*(\\{.*?\\})(?=\\s*\\n|$)", java.util.regex.Pattern.DOTALL);
+                            java.util.regex.Pattern inputPattern = java.util.regex.Pattern.compile("<action_input>\\s*(\\{.*?\\})\\s*</action_input>", java.util.regex.Pattern.DOTALL);
                             java.util.regex.Matcher inputMatcher = inputPattern.matcher(resultText);
                             if (inputMatcher.find()) {
                                 actionInputStr = inputMatcher.group(1);

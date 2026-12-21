@@ -116,9 +116,9 @@ public class WyyImCapabilityTest {
         return host;
     }
 
-    /** ReAct 的一步：Thought + Action + Action Input */
+    /** ReAct 的一步：<thought> + <action> + <action_input> */
     private static LlmResponse reactTurn(String action, String actionInputJson) {
-        String text = "Thought: 调工具\nAction: " + action + "\nAction Input: " + actionInputJson;
+        String text = "<thought>调工具</thought>\n<action>" + action + "</action>\n<action_input>" + actionInputJson + "</action_input>";
         return LlmResponse.builder()
                 .message(LlmMessage.assistant(text, null))
                 .finishReason(LlmResponse.FinishReason.STOP)
@@ -128,7 +128,7 @@ public class WyyImCapabilityTest {
     /** ReAct 收尾：纯文本（无 Action -> 循环返回该文本） */
     private static LlmResponse reactFinal(String text) {
         return LlmResponse.builder()
-                .message(LlmMessage.assistant("Thought: 结束\n" + text, null))
+                .message(LlmMessage.assistant("<thought>结束</thought>\n" + text, null))
                 .finishReason(LlmResponse.FinishReason.STOP)
                 .build();
     }

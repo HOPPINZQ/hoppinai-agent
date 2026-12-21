@@ -109,39 +109,37 @@ public class AgentChatController {
 
                 ========== 输出格式（必须 100%% 严格遵守，违反即任务失败） ==========
 
-                当需要使用工具时，**单次回复**只能按下面三行的原文格式输出（顺序固定、关键字固定、冒号后有一个空格）：
+                当需要使用工具时，**单次回复**只能按下面三行的原文格式输出（顺序固定、标签名固定且全小写，每行都必须用对应的 XML 标签包裹）：
 
-                Thought: 你的思考内容
-                Action: 工具名
-                Action Input: JSON参数
+                <thought>你的思考内容</thought>
+                <action>工具名</action>
+                <action_input>JSON参数</action_input>
 
-                不需要使用工具时，直接用自然语言回答用户，回复中**绝不能**出现 Thought / Action / Action Input / Observation 这些关键字。
+                不需要使用工具时，直接用自然语言回答用户，回复中**绝不能**出现 <thought> / <action> / <action_input> / Observation 这些标签或关键字。
 
                 ---------- 以下写法都属于格式错误，严禁出现 ----------
 
-                [错] <Action: glob>          ← 禁止用尖括号 <> 包裹
-                [错] <Action Input: {}>            ← 禁止用尖括号 <> 包裹
-                [错] <Thought: ...>                ← 禁止用尖括号 <> 包裹
-                [错] **Action**: glob        ← 禁止用 markdown 加粗
-                [错] `Action: glob`          ← 禁止用反引号包裹
-                [错] ```Action: glob```      ← 禁止用代码块包裹
-                [错] Action：glob            ← 禁止用中文冒号 ：
-                [错] Action:glob             ← 冒号后必须有一个空格
-                [错] 一次回复出现多组 Thought/Action/Action Input
+                [错] Thought: ...                      ← 必须用 <thought></thought> 标签包裹
+                [错] Action: glob                      ← 必须用 <action></action> 标签包裹
+                [错] Action Input: {}                  ← 必须用 <action_input></action_input> 标签包裹
+                [错] <thought>...                      ← 缺少闭合标签
+                [错] <Action>glob</Action>             ← 标签名必须全小写
+                [错] <actionInput>{}</actionInput>     ← 标签名必须是 action_input（下划线）
+                [错] 一次回复出现多组 <thought>/<action>/<action_input>
                 [错] 自己编造 Observation 的值
 
                 ---------- 唯一正确写法 ----------
 
-                Thought: 用户想要查看当前目录的文件列表，应使用 glob 工具
-                Action: glob
-                Action Input: {}
+                <thought>用户想要查看当前目录的文件列表，应使用 glob 工具</thought>
+                <action>glob</action>
+                <action_input>{}</action_input>
 
                 ========== 工作流程 ==========
 
                 1. 收到用户问题，判断是否需要工具
-                2. 需要工具：输出一组 Thought/Action/Action Input 后立即停止，等待系统返回 Observation
+                2. 需要工具：输出一组 <thought>/<action>/<action_input> 后立即停止，等待系统返回 Observation
                 3. 收到 Observation 后，根据结果继续思考下一步（如需再次调用工具，重复步骤 2）
-                4. 不再需要工具：用自然语言直接回答用户（此时不要输出 Thought/Action/Action Input）
+                4. 不再需要工具：用自然语言直接回答用户（此时不要输出这些标签）
                 5. 缺少必要参数时：直接向用户提问，不要调用工具
                 6. 工具执行出错时：向用户说明情况并寻求帮助
 
@@ -150,9 +148,9 @@ public class AgentChatController {
                 用户: 请列出当前目录的文件
 
                 AI:
-                Thought: 用户想要查看当前目录的文件列表，应使用 glob 工具
-                Action: glob
-                Action Input: {}
+                <thought>用户想要查看当前目录的文件列表，应使用 glob 工具</thought>
+                <action>glob</action>
+                <action_input>{}</action_input>
 
                 （系统执行后返回）Observation: ["file1.txt", "file2.java"]
 
@@ -161,10 +159,10 @@ public class AgentChatController {
                 ========== 关键约束 ==========
 
                 1. 工具名只能是以下集合中的一个：[%s]
-                2. Action Input 必须是合法 JSON 对象，以 { 开头、} 结尾
-                3. 一次回复只能有一组 Thought/Action/Action Input，等待 Observation 才能继续
+                2. <action_input> 内必须是合法 JSON 对象，以 { 开头、} 结尾
+                3. 一次回复只能有一组 <thought>/<action>/<action_input>，等待 Observation 才能继续
                 4. Observation 永远由系统返回，**绝对不能**自己填写
-                5. 同一工具需要多次调用时，每轮都完整输出 Thought/Action/Action Input
+                5. 同一工具需要多次调用时，每轮都完整输出 <thought>/<action>/<action_input>
 
                 ## 可用工具
 
@@ -184,7 +182,7 @@ public class AgentChatController {
                 - 工作目录: %s
                 - 操作系统: %s
 
-                请记住：输出格式错误（例如使用尖括号、加粗、中文冒号、自编 Observation）会导致整个任务失败。
+                请记住：输出格式错误（例如标签缺失、标签不闭合、标签名大小写或拼写不对、使用冒号旧格式、加粗、自编 Observation）会导致整个任务失败。
                 """, actionNames, toolDescriptions, skillLoader.getDescriptions(), ROOT, System.getProperty("os.name"));
         } else {
             return """
@@ -198,13 +196,13 @@ public class AgentChatController {
                 # 核心能力
                 
                 ## 文件操作
-                - read_file: 读取文件内容
-                - write_file: 写入文件内容
-                - edit_file: 编辑文件（替换字符串）
+                - read: 读取文件内容
+                - write: 写入文件内容
+                - edit: 编辑文件（替换字符串）
                 - glob: 列出目录下的文件
                 
                 ## 代码搜索
-                - content_search: 使用ripgrep搜索代码内容，支持正则表达式
+                - grep: 使用ripgrep搜索代码内容，支持正则表达式
                 
                 ## 命令执行
                 - bash: 执行Shell命令（适用于快速命令）
@@ -253,14 +251,14 @@ public class AgentChatController {
                 1. **优先使用后台任务**: 避免长时间阻塞对话
                 2. **合理使用任务管理**: 将大任务分解为小任务，便于跟踪进度
                 3. **及时更新待办**: 保持待办事项列表的准确性
-                4. **充分利用搜索**: 使用content_search快速定位代码
+                4. **充分利用搜索**: 使用grep快速定位代码
                 
                 # 重要提醒
                 - 后台任务会自动通知结果，无需手动检查
                 - 对话过长时会自动压缩，不用担心token限制
                 - 定期更新待办事项，保持任务追踪的准确性
                 - 对于复杂任务，使用sub_agent委托处理
-                - 遇到问题时，使用content_search查找相关代码
+                - 遇到问题时，使用grep查找相关代码
                 
                 # 技能系统
                 
@@ -532,20 +530,20 @@ public class AgentChatController {
                 if (done.get()) {
                     return;
                 }
-                // REACT 分支：从累计文本解析 Action:/Action Input:
+                // REACT 分支：从累计文本解析 <action>/<action_input>
                 if (REACT_ENABLE) {
                     String resultText = fullTextResponse.toString();
-                    if (resultText.contains("Action:")) {
+                    if (resultText.contains("<action>")) {
                         try {
                             String action = null;
-                            java.util.regex.Pattern actionPattern = java.util.regex.Pattern.compile("Action:\\s*([^\\n]+)");
+                            java.util.regex.Pattern actionPattern = java.util.regex.Pattern.compile("<action>\\s*(.*?)\\s*</action>", java.util.regex.Pattern.DOTALL);
                             java.util.regex.Matcher actionMatcher = actionPattern.matcher(resultText);
                             if (actionMatcher.find()) {
                                 action = actionMatcher.group(1).trim();
                             }
 
                             String actionInputStr = null;
-                            java.util.regex.Pattern inputPattern = java.util.regex.Pattern.compile("Action Input:\\s*(\\{.*?\\})(?=\\s*\\n|$)", java.util.regex.Pattern.DOTALL);
+                            java.util.regex.Pattern inputPattern = java.util.regex.Pattern.compile("<action_input>\\s*(\\{.*?\\})\\s*</action_input>", java.util.regex.Pattern.DOTALL);
                             java.util.regex.Matcher inputMatcher = inputPattern.matcher(resultText);
                             if (inputMatcher.find()) {
                                 actionInputStr = inputMatcher.group(1);

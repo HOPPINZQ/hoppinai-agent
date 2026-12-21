@@ -117,11 +117,11 @@ public static ToolDefinition SubAgentDefinition = new ToolDefinition(
 | 工具 | 父智能体 (Agent04) | 子智能体 (SubAgent) |
 |-----|-------------------|-------------------|
 | bash | 有 | **无** |
-| read_file | 有 | 有 |
-| write_file | 有 | 有 |
-| edit_file | 有 | 有 |
+| read | 有 | 有 |
+| write | 有 | 有 |
+| edit | 有 | 有 |
 | glob | 有 | **无** |
-| content_search | 有 | **无** |
+| grep | 有 | **无** |
 | todo | 有 | **无** |
 | sub_agent | 有 | **无** |
 

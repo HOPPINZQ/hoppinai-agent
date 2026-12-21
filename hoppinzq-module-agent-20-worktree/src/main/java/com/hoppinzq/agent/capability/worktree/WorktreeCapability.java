@@ -82,7 +82,7 @@ public class WorktreeCapability implements Capability {
         return List.of("""
                 ## worktree 隔离
                 - create_worktree(name, taskId)：为任务开独立工作区（分支 wt/<name> → .worktrees/<name>）
-                - teammate 认领带 worktree 的 task 后，其 bash / read_file / write_file 都只作用于自己的目录
+                - teammate 认领带 worktree 的 task 后，其 bash / read / write 都只作用于自己的目录
                 - 收尾用 keep_worktree(name) 保留成果，或 remove_worktree(name, discard) 清理""");
     }
 

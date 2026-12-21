@@ -42,7 +42,7 @@ const STEPS = [
 const REQUESTS = [
   {
     id: "allow",
-    tool: "read_file",
+    tool: "read",
     command: "README.md",
     result: "allow",
     detail: "工作区只读文件",
@@ -269,7 +269,7 @@ function Outcome({ mode }: { mode: StepMode }) {
           <PlayCircle size={17} />
           处理器立即运行
         </div>
-        <CodeLine label="handler" value="read_file" />
+        <CodeLine label="handler" value="read" />
         <CodeLine label="args" value='path: "README.md"' />
       </motion.div>
     );

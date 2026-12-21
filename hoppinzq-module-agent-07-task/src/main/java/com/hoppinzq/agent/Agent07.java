@@ -65,12 +65,12 @@ public class Agent07 extends ZQAgent {
 
                 ## 工具使用规范
 
-                - **bash**：执行Shell命令，优先使用专用工具（glob、content_search 等）
-                - **read_file**：读取文件内容，支持多种文件格式
-                - **edit_file**：编辑现有文件，精确字符串替换
-                - **write_file**：创建新文件或完全重写现有文件
+                - **bash**：执行Shell命令，优先使用专用工具（glob、grep 等）
+                - **read**：读取文件内容，支持多种文件格式
+                - **edit**：编辑现有文件，精确字符串替换
+                - **write**：创建新文件或完全重写现有文件
                 - **glob**：使用 Glob 模式查找文件
-                - **content_search**：使用 ripgrep 搜索文件内容
+                - **grep**：使用 ripgrep 搜索文件内容
 
                 ## 可用技能
 

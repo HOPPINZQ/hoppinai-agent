@@ -28,13 +28,13 @@
     {
       "type": "tool_call",
       "content": "./src/main.py",
-      "toolName": "read_file",
+      "toolName": "read",
       "annotation": "正在读取第1个文件，共32个..."
     },
     {
       "type": "tool_result",
       "content": "[... 450行代码 ...]",
-      "toolName": "read_file",
+      "toolName": "read",
       "annotation": "大文件内容已添加到消息[]"
     },
     {

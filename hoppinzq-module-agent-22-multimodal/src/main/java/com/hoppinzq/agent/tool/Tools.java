@@ -19,7 +19,7 @@ import static com.hoppinzq.agent.constant.AIConstants.*;
 
 /**
  * s22 工具集合。
- * <p>多模态工具（read_file 图片增强 / screenshot）已随能力化迁入
+ * <p>多模态工具（read 图片增强 / screenshot）已随能力化迁入
  * {@code capability/multimodal/MultimodalCapability}，本类只保留基座工具 bash。
  *
  * @author hoppinzq

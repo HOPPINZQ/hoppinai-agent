@@ -77,11 +77,12 @@ python scripts/tutorial.py build <书>             # npm run build + dist/films 
 
 - 控制台是 GBK：中文提示会显示成乱码，但**文件本身是 UTF-8**。验证看退出码与文件内容，别信终端回显；需要读输出时加 `PYTHONIOENCODING=utf-8`。
 - 系统默认 `python` 是 3.14 预发版且 numpy 坏：纯标准库脚本直接 `python`；带 numpy/PIL/playwright 的走 `uv run --python 3.11 --with …`，并设 `UV_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple`。
-- `PATH` 上的 ffmpeg 是精简版（缺 `alimiter`/`afade`/`ebur128`/`f32le`）：需要时前缀 `/d/myProject/github/hoppinai-agent/papermorph/tools/ffmpeg:$PATH`（**必须是 `/d/…` 形式**，Windows 风格路径前缀会被静默忽略）；注意那个目录只有 `ffmpeg.exe`，`ffprobe` 仍取系统版。
+- `PATH` 上的 ffmpeg（`~/bin/ffmpeg.exe`，n7.1）是精简版（缺 `alimiter`/`afade`/`ebur128`）：需要完整滤镜时前缀全量版目录（**Git Bash 必须是 `/c/…` 形式**，Windows 风格 `C:\` 前缀会被静默忽略）：
+  `/c/Users/Administrator/AppData/Local/Microsoft/WinGet/Packages/Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe/ffmpeg-9.1-full_build/bin:$PATH`——该 bin 里 `ffmpeg.exe`/`ffprobe.exe`/`ffplay.exe` 齐全（`level.py` 的 `alimiter`、`music.py` 的 `afade`/`ebur128` 都能用）。
 - 浏览器：`CHROME="C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"`。
-- 端口：8765 在 Windows 上常被双监听占着 → 用 8799；app dev 3000、preview 4173。
+- 端口：8765 在 Windows 上常被双监听占着 → 手动 `serve.py` 用 8799；`tutorial.py check/export` 已改为绑定系统分配的空闲端口（`start_server(..., 0)`），不会和残留的 8799 服务双监听打架；app dev 3000、preview 4173。
 - **装 app 依赖必须 `npm install --legacy-peer-deps`**：上游 read 快照的 `package.json` 写 `esbuild ^0.25.0`，而解析到的 `vite@8.4.2` 要 peer `^0.27 || ^0.28`，裸装直接 ERESOLVE。`tutorial.py` 已带这个 flag；这是上游依赖表的既有问题，不在这里 fork `package.json`（要修就回 `hoppinzq-read` 修）。
-- **无桥片子不能当坏片处理**：`papermorph/site/` 现存的 12 支片子都没有注入桥。渲染器对「iframe 装好了但 12 秒收不到 ready」走 `degraded`（画面可看、chips 禁用、提示在画面内点播放），只有从未 load 或 `onError` 才进 `error`。
+- **无桥片子不能当坏片处理**：外发或历史片子可能没注入桥。渲染器对「iframe 装好了但 12 秒收不到 ready」走 `degraded`（画面可看、chips 禁用、提示在画面内点播放），只有从未 load 或 `onError` 才进 `error`。本 skill 新 embed 的片子会自动注桥。
 
 ## 目录
 

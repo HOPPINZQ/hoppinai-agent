@@ -44,7 +44,7 @@
             │
             ▼
      REACT_ENABLE
-     ├─ true:  正则解析 Thought/Action/Observation
+     ├─ true:  正则解析 <thought>/<action>/<action_input>
      └─ false: SDK 解析 tool_use block
             │
             ▼
@@ -95,7 +95,7 @@ AgentChatController 构建两种完全不同的系统提示词：
 ```java
 private String buildSystemPrompt() {
     if (REACT_ENABLE) {
-        // ReAct 模式: 强制 Thought/Action/Action Input/Observation 格式
+        // ReAct 模式: 强制 <thought>/<action>/<action_input>/Observation 标签格式
         // 包含所有工具的名称、描述、参数 Schema
         // 追加技能描述列表
         // 追加工作环境信息
@@ -110,7 +110,7 @@ private String buildSystemPrompt() {
 ```
 
 **代码解释**:
-- ReAct 模式提示词以工具 Schema 为主，LLM 据此构造 Action Input JSON
+- ReAct 模式提示词以工具 Schema 为主，LLM 据此构造 <action_input> JSON
 - 标准模式提示词以 Markdown 格式组织，包含能力分类和工作指南
 - 两种模式都包含技能描述，由 `skillLoader.getDescriptions()` 动态生成
 
@@ -153,9 +153,9 @@ private Flux<String> processAgentStream(String sessionId, List<MessageParam> mes
                         break;
 
                     case MESSAGE_STOP:
-                        // ReAct 模式: 检查 "Action:" 文本
-                        if (REACT_ENABLE && fullTextResponse.toString().contains("Action:")) {
-                            // 正则解析 Action + Action Input
+                        // ReAct 模式: 检查 "<action>" 标签
+                        if (REACT_ENABLE && fullTextResponse.toString().contains("<action>")) {
+                            // 正则解析 <action> + <action_input>
                             String result = invokeTool(toolName, inputJson);
                             sink.next(toJson("tool_status", "success", toolName, ...));
                             // 注入 Observation, 递归调用
@@ -344,11 +344,11 @@ public class SkillLoader {
 | 工具名 | 类型 | 输入参数 | 说明 |
 |--------|------|----------|------|
 | bash | Function | command, type | 执行 Shell 命令（自动检测 OS） |
-| read_file | Function | path | 读取文件内容 |
-| write_file | Function | path, content | 写入文件 |
-| edit_file | Function | path, oldStr, newStr | 编辑文件（字符串替换） |
+| read | Function | path | 读取文件内容 |
+| write | Function | path, content | 写入文件 |
+| edit | Function | path, oldStr, newStr | 编辑文件（字符串替换） |
 | glob | Function | path, fileType | 列出目录文件 |
-| content_search | Function | pattern, path, fileType, caseSensitive | ripgrep 搜索（50结果上限） |
+| grep | Function | pattern, path, fileType, caseSensitive | ripgrep 搜索（50结果上限） |
 | sub_agent | Function | task | 子代理（3工具隔离执行） |
 | todo | Function | action, items | 待办事项管理（增删改查） |
 | load_skill | Function | name | 加载指定技能 |

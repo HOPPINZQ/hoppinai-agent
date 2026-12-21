@@ -19,7 +19,7 @@ import static com.hoppinzq.agent.tool.ToolDefinition.GlobDefinition;
 /**
  * s22 多模态输入智能体。
  *
- * <p>本类只负责<b>装配</b>：多模态工具（read_file 图片增强 / screenshot）、/img 命令、
+ * <p>本类只负责<b>装配</b>：多模态工具（read 图片增强 / screenshot）、/img 命令、
  * 提示词片段全部收拢在 {@link MultimodalCapability}（capability.multimodal 包），
  * 入口类不再承载任何多模态逻辑。
  *
@@ -55,7 +55,7 @@ public class Agent22 extends ZQAgent {
                 ## 核心能力
 
                 - bash: 执行 Shell 命令
-                - read_file: 读取文件；遇到图片会自动转 base64 image block
+                - read: 读取文件；遇到图片会自动转 base64 image block
                 - screenshot: 抓取当前屏幕
 
                 ## 工作原则

@@ -33,13 +33,13 @@
     {
       "type": "tool_call",
       "content": "calc.py -> calc/operations.py, calc/cli.py",
-      "toolName": "write_file",
+      "toolName": "write",
       "annotation": "父代理继续自己的任务：重构"
     },
     {
       "type": "tool_result",
       "content": "文件写入成功",
-      "toolName": "write_file",
+      "toolName": "write",
       "annotation": "模块已拆分"
     },
     {

@@ -274,11 +274,11 @@ hoppinzq-module-agent-03/
 │   │   │   └── TodoManager.java        # 待办管理器
 │   │   └── schema/
 │   │       ├── BashInput.java          # Bash 输入 Schema
-│   │       ├── ReadFileInput.java      # read_file 输入 Schema
-│   │       ├── WriteFileInput.java     # write_file 输入 Schema
-│   │       ├── EditFileInput.java      # edit_file 输入 Schema
+│   │       ├── ReadFileInput.java      # read 输入 Schema
+│   │       ├── WriteFileInput.java     # write 输入 Schema
+│   │       ├── EditFileInput.java      # edit 输入 Schema
 │   │       ├── GlobInput.java     # glob输入参数（pattern）
-│   │       ├── ContentSearchInput.java # content_search 输入 Schema
+│   │       ├── ContentSearchInput.java # grep 输入 Schema
 │   │       ├── TodoInput.java          # Todo 输入 Schema
 │   │       └── TodoItem.java           # Todo 项 Schema
 │   └── constant/

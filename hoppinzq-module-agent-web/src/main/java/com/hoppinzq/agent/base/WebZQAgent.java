@@ -165,16 +165,16 @@ public class WebZQAgent {
 
                 currentMessages.add(LlmMessage.assistant(resultText, null));
 
-                if (resultText.contains("Action:")) {
+                if (resultText.contains("<action>")) {
                     String action = null;
-                    java.util.regex.Pattern actionPattern = java.util.regex.Pattern.compile("Action:\\s*([^\\n]+)");
+                    java.util.regex.Pattern actionPattern = java.util.regex.Pattern.compile("<action>\\s*(.*?)\\s*</action>", java.util.regex.Pattern.DOTALL);
                     java.util.regex.Matcher actionMatcher = actionPattern.matcher(resultText);
                     if (actionMatcher.find()) {
                         action = actionMatcher.group(1).trim();
                     }
 
                     String actionInputStr = null;
-                    java.util.regex.Pattern inputPattern = java.util.regex.Pattern.compile("Action Input:\\s*(\\{.*?\\})(?=\\s*\\n|$)", java.util.regex.Pattern.DOTALL);
+                    java.util.regex.Pattern inputPattern = java.util.regex.Pattern.compile("<action_input>\\s*(\\{.*?\\})\\s*</action_input>", java.util.regex.Pattern.DOTALL);
                     java.util.regex.Matcher inputMatcher = inputPattern.matcher(resultText);
                     if (inputMatcher.find()) {
                         actionInputStr = inputMatcher.group(1);

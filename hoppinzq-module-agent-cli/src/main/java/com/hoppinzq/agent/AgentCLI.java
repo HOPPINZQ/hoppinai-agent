@@ -77,8 +77,8 @@ public class AgentCLI {
 
                 你可以使用以下工具（共 16 个）：
                 - bash: 执行 Shell 命令
-                - read_file / write_file / edit_file / list_files: 文件操作
-                - content_search: 用 ripgrep 搜索代码
+                - read / write / edit / list_files: 文件操作
+                - grep: 用 ripgrep 搜索代码
                 - sub_agent: 委托子任务给子智能体
                 - todo: 维护待办列表
                 - load_skill: 加载技能
@@ -95,33 +95,33 @@ public class AgentCLI {
 
                 你使用 ReAct 模式（Reasoning + Acting）调用工具。当需要使用工具时，**必须严格**按以下格式输出：
 
-                Thought: 思考下一步要做什么
-                Action: 工具名称（如 list_files / read_file / bash 等）
-                Action Input: 工具参数的 JSON 对象，例如 {"path":"src/main/java"}
+                <thought>思考下一步要做什么</thought>
+                <action>工具名称（如 list_files / read / bash 等）</action>
+                <action_input>工具参数的 JSON 对象，例如 {"path":"src/main/java"}</action_input>
 
                 Observation 是工具执行结果，由系统返回，**你不能自己编造 Observation**。
 
-                Thought / Action / Action Input 可重复多次。当任务完成不再需要工具时，直接用普通中文回答，不要出现 Action 字样。
+                <thought> / <action> / <action_input> 可重复多次。当任务完成不再需要工具时，直接用普通中文回答，不要出现这些标签。
 
                 ### 示例
 
                 用户：当前目录有什么文件？
-                Thought: 我需要列出当前目录的文件。
-                Action: list_files
-                Action Input: {}
+                <thought>我需要列出当前目录的文件。</thought>
+                <action>list_files</action>
+                <action_input>{}</action_input>
 
                 （系统返回 Observation: [{"path":"README.md",...}]）
 
-                Thought: 我看到了 README.md 等文件，可以告诉用户了。
+                <thought>我看到了 README.md 等文件，可以告诉用户了。</thought>
                 当前目录下有 README.md 等文件。
 
                 ## 重要规则
 
-                1. 工具名必须是上面 16 个工具之一，不要发明新工具名，不要用 XML 标签（如 <read_file>）调用工具。
-                2. Action Input 必须是合法 JSON 对象。
-                3. 一次只输出一个 Action，等系统返回 Observation 后再决定下一步。
+                1. 工具名必须写在 <action> 标签内，是上面 16 个工具之一，不要发明新工具名，不要用自定义 XML 标签（如 <read>）调用工具。
+                2. <action_input> 内必须是合法 JSON 对象。
+                3. 一次只输出一个 <action>，等系统返回 Observation 后再决定下一步。
                 4. 不能私自赋值 Observation。
-                5. 不用工具时，回复中绝不要出现 Thought/Action/Action Input。
+                5. 不用工具时，回复中绝不要出现 <thought>/<action>/<action_input> 这些标签。
 
                 ## 工作原则
 

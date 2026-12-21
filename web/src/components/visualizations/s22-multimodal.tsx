@@ -21,8 +21,8 @@ const STEPS = [
     desc: "MessageParam 从 String 升级为 List<MessageContent>：每条消息可以同时携带文本、图像和文件。",
   },
   {
-    title: "read_file 自动识别二进制",
-    desc: "read_file 调用 Files.probeContentType()，检测到 image/* 就自动 base64 编码，不依赖 LLM 手动判断。",
+    title: "read 自动识别二进制",
+    desc: "read 调用 Files.probeContentType()，检测到 image/* 就自动 base64 编码，不依赖 LLM 手动判断。",
   },
   {
     title: "screenshot 新工具",
@@ -60,7 +60,7 @@ function contentBlocks(step: number): ContentBlock[] {
     blocks.push({ id: "text", type: "text", label: "修复这个错误", detail: "type: text — 用户原始请求" });
   }
   if (step >= 1) {
-    blocks.push({ id: "img", type: "image", label: "error.png (286 KB)", detail: "type: image — read_file 自动 base64 编码" });
+    blocks.push({ id: "img", type: "image", label: "error.png (286 KB)", detail: "type: image — read 自动 base64 编码" });
   }
   if (step >= 2) {
     blocks.push({ id: "ss", type: "image", label: "screenshot.png (1.2 MB)", detail: "type: image — Robot.createScreenCapture()" });
@@ -128,7 +128,7 @@ export default function MultimodalVisualization({ title }: { title?: string }) {
               </div>
               <div className="flex flex-col gap-2">
                 {[
-                  { label: "read_file(path)", act: step >= 1, text: "Files.probeContentType() → mime 判断" },
+                  { label: "read(path)", act: step >= 1, text: "Files.probeContentType() → mime 判断" },
                   { label: "image/* → base64", act: step >= 1, text: "Base64.encode(content) 进 MessageContent" },
                   { label: "screenshot()", act: step >= 2, text: "Robot → BufferedImage → PNG base64" },
                   { label: "pdf / docx → extract", act: step >= 4, text: "PdfBox / POI → 纯文本 → MessageContent" },

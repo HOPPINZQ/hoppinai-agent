@@ -12,8 +12,8 @@ import static com.hoppinzq.agent.capability.react.ReactConfig.REACT_ENABLE;
  * ReAct（推理 + 行动）能力（可整体复制的能力包）。
  *
  * <p>ReAct 在本框架里不是"另一种主循环"，而是<b>提示词约束</b>：模型被要求按
- * {@code Thought / Action / Action Input} 三行固定格式输出，工具调用仍由内核的
- * 标准 tool_calls 通道执行。因此本能力只贡献系统提示片段，不注册工具、不挂钩子。
+ * {@code <thought>…</thought> / <action>…</action> / <action_input>…</action_input>} 三行固定格式输出，
+ * 工具调用仍由内核的标准 tool_calls 通道执行。因此本能力只贡献系统提示片段，不注册工具、不挂钩子。
  *
  * <p>向内核提供：
  * <ul>
@@ -52,7 +52,7 @@ public class ReActCapability implements Capability {
     /** 启动横幅描述 */
     public String description() {
         return isEnabled()
-                ? "ReAct 模式：模型按 Thought / Action / Action Input 三行格式推理并调用工具"
+                ? "ReAct 模式：模型按 <thought> / <action> / <action_input> 三行标签格式推理并调用工具"
                 : "普通模式：直接调用工具，无 ReAct 格式约束";
     }
 
@@ -105,39 +105,40 @@ public class ReActCapability implements Capability {
 
             ========== 输出格式（必须 100%% 严格遵守，违反即任务失败） ==========
 
-            当需要使用工具时，**单次回复**只能按下面三行的原文格式输出（顺序固定、关键字固定、冒号后有一个空格）：
+            当需要使用工具时，**单次回复**只能按下面三行的原文格式输出（顺序固定、标签名固定且全小写，每行都必须用对应的 XML 标签包裹）：
 
-            Thought: 你的思考内容
-            Action: 工具名
-            Action Input: JSON参数
+            <thought>你的思考内容</thought>
+            <action>工具名</action>
+            <action_input>JSON参数</action_input>
 
-            不需要使用工具时，直接用自然语言回答用户，回复中**绝不能**出现 Thought / Action / Action Input / Observation 这些关键字。
+            不需要使用工具时，直接用自然语言回答用户，回复中**绝不能**出现 <thought> / <action> / <action_input> / Observation 这些标签或关键字。
 
             ---------- 以下写法都属于格式错误，严禁出现 ----------
 
-            [错] <Action: glob>          ← 禁止用尖括号 <> 包裹
-            [错] <Action Input: {}>            ← 禁止用尖括号 <> 包裹
-            [错] <Thought: ...>                ← 禁止用尖括号 <> 包裹
-            [错] **Action**: glob        ← 禁止用 markdown 加粗
-            [错] `Action: glob`          ← 禁止用反引号包裹
-            [错] ```Action: glob```      ← 禁止用代码块包裹
-            [错] Action：glob            ← 禁止用中文冒号 ：
-            [错] Action:glob             ← 冒号后必须有一个空格
-            [错] 一次回复出现多组 Thought/Action/Action Input
+            [错] Thought: ...                      ← 必须用 <thought></thought> 标签包裹
+            [错] Action: glob                      ← 必须用 <action></action> 标签包裹
+            [错] Action Input: {}                  ← 必须用 <action_input></action_input> 标签包裹
+            [错] <thought>...                      ← 缺少闭合标签
+            [错] <Action>glob</Action>             ← 标签名必须全小写
+            [错] <actionInput>{}</actionInput>     ← 标签名必须是 action_input（下划线）
+            [错] **Action**: glob                  ← 禁止用 markdown 加粗
+            [错] `<action>glob</action>`           ← 禁止用反引号包裹
+            [错] ```<action>glob</action>```       ← 禁止用代码块包裹
+            [错] 一次回复出现多组 <thought>/<action>/<action_input>
             [错] 自己编造 Observation 的值
 
             ---------- 唯一正确写法 ----------
 
-            Thought: 用户想要查看当前目录的文件列表，应使用 glob 工具
-            Action: glob
-            Action Input: {}
+            <thought>用户想要查看当前目录的文件列表，应使用 glob 工具</thought>
+            <action>glob</action>
+            <action_input>{}</action_input>
 
             ========== 工作流程 ==========
 
             1. 收到用户问题，判断是否需要工具
-            2. 需要工具：输出一组 Thought/Action/Action Input 后立即停止，等待系统返回 Observation
+            2. 需要工具：输出一组 <thought>/<action>/<action_input> 后立即停止，等待系统返回 Observation
             3. 收到 Observation 后，根据结果继续思考下一步（如需再次调用工具，重复步骤 2）
-            4. 不再需要工具：用自然语言直接回答用户（此时不要输出 Thought/Action/Action Input）
+            4. 不再需要工具：用自然语言直接回答用户（此时不要输出这些标签）
             5. 缺少必要参数时：直接向用户提问，不要调用工具
             6. 工具执行出错时：向用户说明情况并寻求帮助
 
@@ -146,9 +147,9 @@ public class ReActCapability implements Capability {
             用户: 请列出当前目录的文件
 
             AI:
-            Thought: 用户想要查看当前目录的文件列表，应使用 glob 工具
-            Action: glob
-            Action Input: {}
+            <thought>用户想要查看当前目录的文件列表，应使用 glob 工具</thought>
+            <action>glob</action>
+            <action_input>{}</action_input>
 
             （系统执行后返回）Observation: ["file1.txt", "file2.java"]
 
@@ -157,10 +158,10 @@ public class ReActCapability implements Capability {
             ========== 关键约束 ==========
 
             1. 工具名只能是以下集合中的一个：[%s]
-            2. Action Input 必须是合法 JSON 对象，以 { 开头、} 结尾
-            3. 一次回复只能有一组 Thought/Action/Action Input，等待 Observation 才能继续
+            2. <action_input> 内必须是合法 JSON 对象，以 { 开头、} 结尾
+            3. 一次回复只能有一组 <thought>/<action>/<action_input>，等待 Observation 才能继续
             4. Observation 永远由系统返回，**绝对不能**自己填写
-            5. 同一工具需要多次调用时，每轮都完整输出 Thought/Action/Action Input
+            5. 同一工具需要多次调用时，每轮都完整输出 <thought>/<action>/<action_input>
 
             ## 可用工具
 
@@ -170,7 +171,7 @@ public class ReActCapability implements Capability {
 
             你工作在 %s 目录下。
 
-            请记住：输出格式错误（例如使用尖括号、加粗、中文冒号、自编 Observation）会导致整个任务失败。
+            请记住：输出格式错误（例如标签缺失、标签不闭合、标签名大小写或拼写不对、使用冒号旧格式、加粗、自编 Observation）会导致整个任务失败。
             """, actionNames, toolDescriptions, AIConstants.ROOT);
     }
 }

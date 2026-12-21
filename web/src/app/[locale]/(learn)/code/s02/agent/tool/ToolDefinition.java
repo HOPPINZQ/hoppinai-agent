@@ -82,7 +82,7 @@ public class ToolDefinition {
     );
 
     public static ToolDefinition ReadFileDefinition = new ToolDefinition(
-            "read_file",
+            "read",
             "读取指定相对文件路径的内容。适用于需要查看文件内容的场景，支持查看各种类型文件的完整内容。请注意，此工具仅用于文件，不可用于目录。",
             createInputSchema(
                     Map.of("path", createProperty("string", "工作目录中文件的相对路径。")),
@@ -93,7 +93,7 @@ public class ToolDefinition {
     );
 
     public static ToolDefinition WriteFileDefinition = new ToolDefinition(
-            "write_file",
+            "write",
             "将内容写入文件。如果文件不存在，则创建该文件。",
             createInputSchema(
                     Map.of(
@@ -123,7 +123,7 @@ public class ToolDefinition {
     }
 
     public static ToolDefinition EditFileDefinition = new ToolDefinition(
-            "edit_file",
+            "edit",
             "编辑文本文件。\n\n将指定文件中的'oldStr'替换为'newStr'。请注意，'oldStr'和'newStr'必须不同。\n若指定路径的文件不存在，则会自动创建该文件。",
             createInputSchema(
                     Map.of(
@@ -151,7 +151,7 @@ public static ToolDefinition GlobDefinition = new ToolDefinition(
     );
 
     public static ToolDefinition ContentSearchDefinition = new ToolDefinition(
-            "content_search",
+            "grep",
             "使用ripgrep (rg)搜索代码或文本。\n\n适用于查找代码库中的代码片段、函数定义、变量使用情况或任何文本内容。\n支持按正则表达式、文件类型或目录进行精准搜索。",
             createInputSchema(
                     Map.of(

@@ -33,7 +33,7 @@ import static com.hoppinzq.agent.constant.AIConstants.*;
  *
  * <p>集成的机制：
  * <ul>
- *   <li>基础工具（bash / read_file / write_file / edit_file / glob / content_search）</li>
+ *   <li>基础工具（bash / read / write / edit / glob / grep）</li>
  *   <li>cron 定时调度（schedule_cron / list_crons / cancel_cron）—— LLM 前把定时 prompt 注入 messages</li>
  *   <li>background 后台任务（bash_background / check_background）—— LLM 前把完成通知注入 messages</li>
  *   <li>teams + protocol（spawn_teammate / send_message / check_inbox / request_shutdown / request_plan / review_plan）</li>
@@ -169,7 +169,7 @@ public class AgentHarness {
                 ## 角色
                 你是 hoppinzq-module-agent-comprehensive —— 把 Python 教程 s20 的全部机制塞进同一个 loop 的教学版 agent。
                 可用工具按子系统分组：
-                - 基础：bash / read_file / write_file / edit_file / glob / content_search
+                - 基础：bash / read / write / edit / glob / grep
                 - cron：schedule_cron / list_crons / cancel_cron
                 - background：bash_background（跑长命令不阻塞，完成后结果自动注入）/ check_background
                 - teams：spawn_teammate / send_message / check_inbox

@@ -23,7 +23,7 @@
                  │
                  │ WorktreeContext.set("refactor-user")
                  ▼
-          bash / read_file / write_file / edit_file
+          bash / read / write / edit
           所有操作自动定位到 worktree 目录
 ```
 

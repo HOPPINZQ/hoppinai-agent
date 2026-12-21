@@ -17,7 +17,7 @@ import com.hoppinzq.agent.tool.schema.GlobInput;
 
 /**
  * s22 工具定义。
- * <p>本模块只保留基座工具 bash；多模态工具（read_file 图片增强 / screenshot）
+ * <p>本模块只保留基座工具 bash；多模态工具（read 图片增强 / screenshot）
  * 属于特性侵入，已随能力化移入 {@code capability/multimodal/MultimodalCapability#tools()}。
  *
  * @author hoppinzq

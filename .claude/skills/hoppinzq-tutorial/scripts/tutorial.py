@@ -1060,7 +1060,7 @@ def cmd_check(a):
             failures.append('browser:uv missing')
             checks['browser'] = {'ok': False, 'error': 'uv missing'}
         else:
-            srv, port = start_server(wd / 'app' / 'public', 8799)
+            srv, port = start_server(wd / 'app' / 'public')
             try:
                 url = f'http://127.0.0.1:{port}/films/{book}/'
                 full = [uv, 'run', '--python', '3.11', '--with', 'playwright', 'python',
@@ -1178,7 +1178,7 @@ def cmd_export(a):
         die('没有 uv：export.py 需要 `uv run --with playwright --with numpy`')
     out_root = wd / 'export'
     out_root.mkdir(exist_ok=True)
-    srv, port = start_server(wd / 'app' / 'public', 8799)
+    srv, port = start_server(wd / 'app' / 'public')
     failed = []
     try:
         for f in entries:
@@ -1237,7 +1237,7 @@ def main(argv=None):
 
     p = sub.add_parser('check', help='validate_book + lint，可选浏览器 check.py + 桥握手 film_e2e.py')
     add_common(p)
-    p.add_argument('--browser', action='store_true', help='起 8799 服务，跑 check.py 与 film_e2e.py')
+    p.add_argument('--browser', action='store_true', help='起临时本地服务（系统分配空闲端口），跑 check.py 与 film_e2e.py')
     p.add_argument('--chapters', nargs='*', help='只检查这些章（默认按 manifest）')
 
     p = sub.add_parser('build', help='npm run build + 断言 dist/films 闭包齐全')

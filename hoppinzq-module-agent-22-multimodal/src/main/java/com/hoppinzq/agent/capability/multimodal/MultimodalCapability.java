@@ -33,7 +33,7 @@ import static com.hoppinzq.agent.constant.AIConstants.ROOT;
  *
  * <p>向内核提供：
  * <ul>
- *   <li>2 个工具：{@code read_file}（图片自动转 base64 内容块）、{@code screenshot}（Robot 抓屏）</li>
+ *   <li>2 个工具：{@code read}（图片自动转 base64 内容块）、{@code screenshot}（Robot 抓屏）</li>
  *   <li>1 个命令：{@code /img &lt;path&gt; [问题]} —— 以 user 消息的 parts（文本/图片块）直接附图给模型</li>
  *   <li>系统提示片段：告知模型多模态使用约定与降级行为</li>
  * </ul>
@@ -72,7 +72,7 @@ public class MultimodalCapability implements Capability {
     @Override
     public List<ToolDefinition> tools() {
         ToolDefinition readFile = new ToolDefinition(
-                "read_file",
+                "read",
                 "读取指定文件路径。若为图片（image/*）自动转 base64 image block；若为文本返回字符串；其他二进制返回文件描述。",
                 ToolDefinition.createInputSchema(
                         Map.of("path", ToolDefinition.createProperty("string", "工作目录中文件的相对路径。")),
@@ -93,7 +93,7 @@ public class MultimodalCapability implements Capability {
     }
 
     /**
-     * read_file 工具执行体：根据 MIME 自动决定返回文本、base64 图片 JSON 还是文件描述。
+     * read 工具执行体：根据 MIME 自动决定返回文本、base64 图片 JSON 还是文件描述。
      * （原 Tools.readFile 静态实现随能力化迁入本包，工具与逻辑同包后直接调用。）
      */
     private String invokeReadFile(ReadFileInput input) {
@@ -315,14 +315,14 @@ public class MultimodalCapability implements Capability {
     @Override
     public List<String> promptFragments() {
         return List.of(
-                "- read_file 遇到图片会自动转 base64 图片内容，screenshot 可抓取当前屏幕\n" +
+                "- read 遇到图片会自动转 base64 图片内容，screenshot 可抓取当前屏幕\n" +
                 "- 用户给出图片时，先描述图片内容再回答问题\n" +
                 "- 当前模型若不支持 vision，图片会被降级为文本描述，请明确告诉用户");
     }
 
     /** 启动横幅用的能力摘要 */
     public String description() {
-        return "多模态能力: read_file(图片自动 base64) / screenshot(抓屏) / /img <路径> [问题]\n" +
+        return "多模态能力: read(图片自动 base64) / screenshot(抓屏) / /img <路径> [问题]\n" +
                 "  vision 支持 = " + (SUPPORTS_VISION ? "开启" : "关闭（图片降级为文本描述）");
     }
 }

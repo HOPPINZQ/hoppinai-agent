@@ -23,13 +23,13 @@
     {
       "type": "tool_call",
       "content": "calc.py\n---\nimport sys\n\ndef calculate(op, a, b):\n    ops = {'+': a+b, '-': a-b, '*': a*b, '/': a/b}\n    return ops.get(op, 'Unknown operator')\n\nif __name__ == '__main__':\n    a, op, b = float(sys.argv[1]), sys.argv[2], float(sys.argv[3])\n    print(calculate(op, a, b))",
-      "toolName": "write_file",
+      "toolName": "write",
       "annotation": "执行任务#1和#2：创建带运算的文件"
     },
     {
       "type": "tool_result",
       "content": "文件写入成功",
-      "toolName": "write_file",
+      "toolName": "write",
       "annotation": "代码已写入"
     },
     {

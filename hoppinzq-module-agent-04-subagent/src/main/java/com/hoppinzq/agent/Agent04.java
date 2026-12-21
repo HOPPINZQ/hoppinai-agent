@@ -28,7 +28,7 @@ import static com.hoppinzq.agent.tool.ToolDefinition.*;
  * <p>核心概念：
  * <ul>
  *   <li>父智能体拥有 sub_agent 工具，可以派生子智能体</li>
- *   <li>子智能体只拥有部分工具（read_file/write_file/edit_file），没有 sub_agent（防止递归）</li>
+ *   <li>子智能体只拥有部分工具（read/write/edit），没有 sub_agent（防止递归）</li>
  *   <li>子智能体从空的 messages[] 开始，执行自己的循环，只把摘要返回给父智能体</li>
  * </ul>
  * 示例：AI，创建3个智能体，每个智能体独立给出剪子包袱锤，然后主智能体做裁判。直到有一个胜者
@@ -96,13 +96,13 @@ public class Agent04 extends ZQAgent {
                - 示例：打开网站使用 start [url]
 
             2. **文件操作工具**
-               - read_file: 读取文件内容
-               - write_file: 写入文件内容（文件不存在则创建）
-               - edit_file: 编辑文件（替换指定文本）
+               - read: 读取文件内容
+               - write: 写入文件内容（文件不存在则创建）
+               - edit: 编辑文件（替换指定文本）
                - glob: 列出目录内容（支持文件类型筛选）
 
             3. **搜索工具**
-               - content_search: 使用ripgrep搜索代码或文本
+               - grep: 使用ripgrep搜索代码或文本
                - 支持正则表达式、文件类型筛选、大小写控制
 
             # 工作流程指南
@@ -114,15 +114,15 @@ public class Agent04 extends ZQAgent {
             # 最佳实践
 
             ## 工具使用
-            - edit_file工具要求oldStr必须完全匹配且唯一
-            - write_file会自动创建不存在的文件
+            - edit工具要求oldStr必须完全匹配且唯一
+            - write会自动创建不存在的文件
             - glob支持递归列出目录内容
-            - content_search支持强大的正则表达式搜索
+            - grep支持强大的正则表达式搜索
 
             # 约束条件
 
             1. **工作目录限制**：所有文件操作都在工作根目录下进行
-            2. **文件编辑限制**：edit_file要求oldStr必须唯一匹配
+            2. **文件编辑限制**：edit要求oldStr必须唯一匹配
 
             # 响应格式要求
 

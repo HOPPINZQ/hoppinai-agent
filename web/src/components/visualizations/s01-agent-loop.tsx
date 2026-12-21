@@ -76,10 +76,10 @@ const MESSAGES_PER_STEP: (MessageBlock | null)[][] = [
   [],
   [{ role: "user", detail: "修复这个bug", colorClass: "bg-[#889df0]" }],
   [],
-  [{ role: "assistant", detail: "tool_use: read_file", colorClass: "bg-[#9f927d]" }],
+  [{ role: "assistant", detail: "tool_use: read", colorClass: "bg-[#9f927d]" }],
   [{ role: "tool_result", detail: "public static void main(String[] args) {...", colorClass: "bg-[#8ac68a]" }],
   [
-    { role: "assistant", detail: "tool_use: edit_file", colorClass: "bg-[#9f927d]" },
+    { role: "assistant", detail: "tool_use: edit", colorClass: "bg-[#9f927d]" },
     { role: "tool_result", detail: "代码已更新", colorClass: "bg-[#8ac68a]" },
   ],
   [{ role: "assistant", detail: "修复完成！", colorClass: "bg-[#b77dee]" }],

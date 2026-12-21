@@ -127,7 +127,7 @@ public class SandboxCapability implements Capability {
      * 工具执行前的路径越界检查（L2 目录监禁的前置层）：
      * <ul>
      *   <li>{@code bash} —— 对命令文本做路径 token 扫描（{@link DirectoryJail#validate}）；</li>
-     *   <li>带 {@code path} 字段的工具（read_file / write_file 等，本模块当前未装配，
+     *   <li>带 {@code path} 字段的工具（read / write 等，本模块当前未装配，
      *       规则前置以便复用）—— 路径解析后必须在监禁目录内。</li>
      * </ul>
      *

@@ -11,7 +11,7 @@
 Module 01 只有一个 bash 工具，所有操作都走 Shell。`cat` 截断不可预测，`sed` 遇到特殊字符就崩，每次 bash 调用都是不受约束的安全面。Module 02 的解决方案是引入专用工具，每个工具做一件事，在工具层面实现路径沙箱和参数校验。
 
 - **组合模式**：Agent02 不继承 ZQAgent，而是创建实例并注入工具列表（与 Agent01 相同）
-- **6 个工具**：bash、read_file、write_file、edit_file、glob、content_search
+- **6 个工具**：bash、read、write、edit、glob、grep
 - **循环不变**：加工具 = 加 handler + 加 schema，ZQAgent 的 run/chatMessage/invokeTool 永远不变
 
 ## 核心特性
@@ -112,20 +112,20 @@ public String invoke(Object convertedInput) throws Exception {
 - `command` (string, 必填): 要执行的命令字符串
 - `type` (string, 必填): 命令类型（cmd / powershell / bash），不指定则自动检测
 
-### 2. read_file
+### 2. read
 读取指定文件的内容。
 
 **参数：**
 - `path` (string, 必填): 文件的相对路径
 
-### 3. write_file
+### 3. write
 将内容写入文件，文件不存在则创建。
 
 **参数：**
 - `path` (string, 必填): 文件路径
 - `content` (string, 必填): 要写入的内容
 
-### 4. edit_file
+### 4. edit
 编辑文本文件，替换指定内容。`oldStr` 和 `newStr` 必须不同。
 
 **参数：**
@@ -133,7 +133,7 @@ public String invoke(Object convertedInput) throws Exception {
 - `oldStr` (string): 要被替换的文本
 - `newStr` (string): 替换后的文本
 
-> 注意：edit_file 的所有参数都是**可选**的（required 列表为空），由 LLM 自行决定填写哪些字段。
+> 注意：edit 的所有参数都是**可选**的（required 列表为空），由 LLM 自行决定填写哪些字段。
 
 ### 5. glob
 使用glob模式查找匹配的文件，类似Python的glob.glob()功能。
@@ -146,7 +146,7 @@ public String invoke(Object convertedInput) throws Exception {
   - `*/`: 匹配当前目录下的所有子目录
   - `src/`: 匹配指定目录下的所有内容
 
-### 6. content_search
+### 6. grep
 使用 ripgrep (rg) 搜索代码或文本内容，支持正则表达式。
 
 **参数：**
@@ -203,13 +203,13 @@ mvn exec:java -Dexec.mainClass="com.hoppinzq.agent.Agent02"
 ```
 你: 请创建一个名为hello.txt的文件，内容为"Hello, World!"
 AI: 我将为您创建这个文件。
-工具: write_file({"path":"hello.txt","content":"Hello, World!"})
+工具: write({"path":"hello.txt","content":"Hello, World!"})
 结果: 已写入 13 字节到 hello.txt
 AI: 文件已成功创建。
 
 你: 读取hello.txt的内容
 AI: 我来读取这个文件。
-工具: read_file({"path":"hello.txt"})
+工具: read({"path":"hello.txt"})
 结果: Hello, World!
 AI: 文件内容是：Hello, World!
 
@@ -220,7 +220,7 @@ src/main/java/com/hoppinzq/agent/tool/ToolDefinition.java
 src/main/java/com/hoppinzq/agent/tool/Tools.java ...
 
 你: 搜索项目中所有包含TODO注释的代码
-工具: content_search({"pattern":"TODO","path":"./src","fileType":"java"})
+工具: grep({"pattern":"TODO","path":"./src","fileType":"java"})
 ```
 
 #### 会话统计命令
@@ -251,11 +251,11 @@ hoppinzq-module-agent-02/
 │   │   ├── Tools.java             # 工具实现（executeBash, readFile, writeFile等）
 │   │   └── schema/
 │   │       ├── BashInput.java     # Bash输入参数（command + type）
-│   │       ├── ReadFileInput.java # read_file输入参数（path）
-│   │       ├── WriteFileInput.java# write_file输入参数（path + content）
-│   │       ├── EditFileInput.java # edit_file输入参数（path + oldStr + newStr）
+│   │       ├── ReadFileInput.java # read输入参数（path）
+│   │       ├── WriteFileInput.java# write输入参数（path + content）
+│   │       ├── EditFileInput.java # edit输入参数（path + oldStr + newStr）
 │   │       ├── GlobInput.java     # glob输入参数（pattern）
-│   │       └── ContentSearchInput.java # content_search输入参数
+│   │       └── ContentSearchInput.java # grep输入参数
 │   └── constant/
 │       └── AIConstants.java       # 常量配置（API/模型/路径/MAX_TOKENS）
 ├── .sessions/                     # 运行时生成，存放每个会话的 JSON 快照
@@ -273,7 +273,7 @@ hoppinzq-module-agent-02/
 | Jackson | JSON 序列化/反序列化 |
 | Lombok | 减少样板代码 |
 | SLF4J | 日志框架 |
-| ripgrep (rg) | content_search 底层搜索引擎 |
+| ripgrep (rg) | grep 底层搜索引擎 |
 
 ## 设计亮点
 
@@ -284,7 +284,7 @@ hoppinzq-module-agent-02/
 5. **截断告警**：`finish_reason` 非 `tool_calls` 退出循环时调用 `warnIfTruncated()`，命中 `MAX_TOKENS`（finish_reason == length）打印警告，避免工具调用被静默截断导致死循环
 6. **路径沙箱**：所有文件操作通过 `Paths.get("").toAbsolutePath().resolve(path).normalize()` 解析，防止路径逃逸
 7. **TypedToolFunction 泛型接口**：Module 02 新增类型安全的工具注册方式，参数直接以对象传入，无需手动 JSON 反序列化
-8. **edit_file 无必填参数**：`required` 列表为空，LLM 根据上下文自行决定填写哪些字段 —— 更灵活的编辑体验
+8. **edit 无必填参数**：`required` 列表为空，LLM 根据上下文自行决定填写哪些字段 —— 更灵活的编辑体验
 9. **组合模式延续**：与 Agent01 保持一致的设计模式，创建 ZQAgent 实例而非继承
 
 ## 扩展开发
@@ -319,7 +319,7 @@ tools.add(MyToolDefinition);
 
 1. **API密钥安全**：不要将 API 密钥提交到版本控制系统
 2. **命令执行风险**：Bash 工具可执行任意命令，生产环境需添加安全限制
-3. **rg 依赖**：content_search 依赖 ripgrep，需确保系统已安装 rg
+3. **rg 依赖**：grep 依赖 ripgrep，需确保系统已安装 rg
 4. **日志控制**：`AIConstants.LOG_ENABLE = false` 关闭日志；MCP stdio 模式下严禁使用 `System.out`
 5. **会话存储**：`.sessions/` 目录存放会话快照，可定期清理旧会话释放空间
 6. **编码处理**：Windows 命令输出使用 GBK 编码读取

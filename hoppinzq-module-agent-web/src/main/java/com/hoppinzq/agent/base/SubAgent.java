@@ -63,21 +63,21 @@ public class SubAgent {
                     
                     当需要使用工具时，请按照以下格式思考和行动：
                     
-                    Thought: 思考并确定下一步的最佳行动方案
-                    Action: %s
-                    Action Input: 工具参数，必须是 JSON 对象
+                    <thought>思考并确定下一步的最佳行动方案</thought>
+                    <action>%s</action>
+                    <action_input>工具参数，必须是 JSON 对象</action_input>
                     Observation: 工具执行结果，你不能私自赋值，刚开始没值
-                    
-                    ... (Thought/Action/Action Input/Observation 可以重复N次)
-                    
+
+                    ... (<thought>/<action>/<action_input>/Observation 可以重复N次)
+
                     ## 重要规则
-                    
-                    1. 不使用工具时，回复中不要出现 Thought、Action、Action Input；
-                    2. 使用工具前，先检查是否缺少必要参数，缺少必要参数时直接向用户提问，不要出现 Thought、Action、Action Input；
-                    3. 对话时，一次只能返回一个 Thought/Action/Action Input/Observation，绝不能返回多个；
-                    4. 绝对不能私自给 Observation 赋值，Observation 是 Action 的返回值；
+
+                    1. 不使用工具时，回复中不要出现 <thought>、<action>、<action_input> 这些标签；
+                    2. 使用工具前，先检查是否缺少必要参数，缺少必要参数时直接向用户提问，不要出现这些标签；
+                    3. 对话时，一次只能返回一组 <thought>/<action>/<action_input>/Observation，绝不能返回多个；
+                    4. 绝对不能私自给 Observation 赋值，Observation 是 <action> 的返回值；
                     5. 工具执行遇到问题时，向用户寻求帮助；
-                    6. 需要执行同一个工具多次时，Action Input 可以出现多次。
+                    6. 需要执行同一个工具多次时，<action_input> 可以出现多次。
                     
                     ## 可用工具
                     

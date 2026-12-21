@@ -66,7 +66,7 @@ public class Agent25 extends ZQAgent {
                 - 不要宣称没有结果支撑的完成。对话里没有的证据等于不存在。
 
                 ## 可用工具
-                - bash / read_file / write_file / edit_file / list_files / content_search
+                - bash / read / write / edit / list_files / grep
 
                 ## 环境
                 - 操作系统：%s

@@ -50,7 +50,7 @@ public class AgentErrorRecovery extends ZQAgent {
                 你是一个带错误恢复能力的开发助手。
 
                 ## 可用工具
-                - bash / read_file / write_file / edit_file / content_search / list_files
+                - bash / read / write / edit / grep / list_files
 
                 ## 环境
                 - 操作系统：%s

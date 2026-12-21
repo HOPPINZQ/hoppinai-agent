@@ -4,7 +4,7 @@
     {
       "id": "four-tools-not-twenty",
       "title": "为什么Agent的基础是四个工具",
-      "description": "四个工具分别是 bash、read_file、write_file 和 edit_file，覆盖了大约 95% 的编程任务。Bash 处理执行和任意命令；read_file 提供带行号的精确文件读取；write_file 创建或覆盖文件；edit_file 做精确的字符串替换。工具越多，模型的认知负担越重——它必须在更多选项中做选择，选错的概率也随之增加。更少的工具也意味着更少的 schema 需要维护、更少的边界情况需要处理。",
+      "description": "四个工具分别是 bash、read、write 和 edit，覆盖了大约 95% 的编程任务。Bash 处理执行和任意命令；read 提供带行号的精确文件读取；write 创建或覆盖文件；edit 做精确的字符串替换。工具越多，模型的认知负担越重——它必须在更多选项中做选择，选错的概率也随之增加。更少的工具也意味着更少的 schema 需要维护、更少的边界情况需要处理。",
       "alternatives": "我们可以添加专用工具（list_directory、search_files、http_request），后续版本也确实添加了。但在这个阶段，bash 已经覆盖了这些用例。从 s01 的单个工具到 s02 的四个工具，核心是给模型提供结构化的文件 I/O，因为 bash 的引号和转义经常让模型犯错。"
     },
     {
@@ -16,7 +16,7 @@
     {
       "id": "explicit-tool-schemas",
       "title": "每个工具都有 JSON Schema",
-      "description": "每个工具都为输入参数定义了严格的 JSON schema。例如，edit_file 要求 old_string 和 new_string 是精确的字符串，而非正则表达式。这消除了一整类错误：模型无法传递格式错误的输入，因为 API 会在执行前校验 schema。这也使模型的意图变得明确——当它用特定字符串调用 edit_file 时，不存在关于它想修改什么的解析歧义。",
+      "description": "每个工具都为输入参数定义了严格的 JSON schema。例如，edit 要求 old_string 和 new_string 是精确的字符串，而非正则表达式。这消除了一整类错误：模型无法传递格式错误的输入，因为 API 会在执行前校验 schema。这也使模型的意图变得明确——当它用特定字符串调用 edit 时，不存在关于它想修改什么的解析歧义。",
       "alternatives": "一些 agent 系统让模型输出自由文本，然后用正则或启发式方法解析（例如从 markdown 块中提取代码）。这很脆弱——模型可能以略微不同的格式输出，破坏解析器。JSON schema 以灵活性换取可靠性。"
     }
   ]

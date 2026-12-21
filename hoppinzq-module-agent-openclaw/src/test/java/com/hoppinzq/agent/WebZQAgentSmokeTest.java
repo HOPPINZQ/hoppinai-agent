@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * openclaw WebZQAgent 冒烟测试。
  *
  * <p>openclaw 的 {@code REACT_ENABLE=true}，runTask 走 ReAct 文本协议循环
- * （Thought/Action/Action Input 正则解析），因此本测试用 ReAct 风格的假响应脚本驱动。
+ * （<thought>/<action>/<action_input> 正则解析），因此本测试用 ReAct 风格的假响应脚本驱动。
  * 工具执行经 WebZQAgent.invokeTool（与内核 invokeTool 同一实现：
  * typed 路径是 P0 回归点，Function 路径回灌 JSON 字符串）。
  *
@@ -73,11 +73,11 @@ public class WebZQAgentSmokeTest {
         FN_CALLS.clear();
     }
 
-    /** ReAct 一轮响应：Thought + Action + Action Input */
+    /** ReAct 一轮响应：<thought> + <action> + <action_input> */
     private static com.hoppinzq.agent.client.LlmResponse reactTurn(String action, String actionInputJson) {
-        String text = "Thought: 需要调用工具\n"
-                + "Action: " + action + "\n"
-                + "Action Input: " + actionInputJson;
+        String text = "<thought>需要调用工具</thought>\n"
+                + "<action>" + action + "</action>\n"
+                + "<action_input>" + actionInputJson + "</action_input>";
         return com.hoppinzq.agent.client.LlmResponse.builder()
                 .message(LlmMessage.assistant(text, null))
                 .finishReason(com.hoppinzq.agent.client.LlmResponse.FinishReason.STOP)
@@ -87,7 +87,7 @@ public class WebZQAgentSmokeTest {
     /** ReAct 收尾响应：纯文本（无 Action → 循环返回该文本） */
     private static com.hoppinzq.agent.client.LlmResponse reactFinal(String text) {
         return com.hoppinzq.agent.client.LlmResponse.builder()
-                .message(LlmMessage.assistant("Thought: 任务完成\n" + text, null))
+                .message(LlmMessage.assistant("<thought>任务完成</thought>\n" + text, null))
                 .finishReason(com.hoppinzq.agent.client.LlmResponse.FinishReason.STOP)
                 .build();
     }
@@ -118,7 +118,7 @@ public class WebZQAgentSmokeTest {
         assertTrue(last.getText().contains("typed:hello"), "Observation 应含 typed 工具返回值");
 
         // 3. 无 Action 的纯文本轮终止循环，runTask 返回该文本
-        assertEquals("Thought: 任务完成\n全部完成", result);
+        assertEquals("<thought>任务完成</thought>\n全部完成", result);
     }
 
     @Test
@@ -129,7 +129,7 @@ public class WebZQAgentSmokeTest {
         String result = agent.runTask("问个问题");
 
         // 无 Action：一轮即退出（不死循环、不触发迭代上限）
-        assertEquals("Thought: 任务完成\n直接回答", result);
+        assertEquals("<thought>任务完成</thought>\n直接回答", result);
         assertEquals(1, provider.requests.size(), "仅一次 LLM 请求");
     }
 
@@ -146,6 +146,6 @@ public class WebZQAgentSmokeTest {
         assertEquals(2, provider.requests.size());
         assertTrue(provider.requests.get(1).getMessages().get(
                 provider.requests.get(1).getMessages().size() - 1).getText().contains("未知的工具"));
-        assertEquals("Thought: 任务完成\n结束", result);
+        assertEquals("<thought>任务完成</thought>\n结束", result);
     }
 }

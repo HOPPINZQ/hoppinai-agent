@@ -86,7 +86,7 @@ public class AgentTeams extends ZQAgent {
         CronCapability cron = new CronCapability();
         agent.capability(cron);
 
-        // teammate 工具子集：bash / read_file / write_file / send_message
+        // teammate 工具子集：bash / read / write / send_message
         // send_message 由 TeamsCapability 自身注册，这里只需要基座工具
         List<ToolDefinition> teammateTools = new ArrayList<>(List.of(
                 BashDefinition, ReadFileDefinition, WriteFileDefinition));

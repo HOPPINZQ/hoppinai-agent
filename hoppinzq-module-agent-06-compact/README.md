@@ -17,7 +17,7 @@ Agent06 在 Agent05 的基础上引入了**上下文压缩（Context Compact）*
 - **待办事项管理**：继承 Agent05 的 TodoManager，3 回合未更新自动催办
 - **技能加载系统**：继承 Agent05 的 SkillLoader 两层注入架构
 - **子智能体委托**：继承 Agent05 的 SubAgent 静态工具类
-- **10 个工具 + 6 个命令**：bash、read_file、write_file、edit_file、glob、content_search、sub_agent、todo、load_skill、compact 工具；/stats、/usage、/skills、/tokens、/transcripts、/exit 命令
+- **10 个工具 + 6 个命令**：bash、read、write、edit、glob、grep、sub_agent、todo、load_skill、compact 工具；/stats、/usage、/skills、/tokens、/transcripts、/exit 命令
 
 ## 实现原理
 
@@ -144,8 +144,8 @@ mvn exec:java -Dexec.mainClass="com.hoppinzq.agent.Agent06"
 
 ```
 用户：请读取项目中所有的 Java 文件
-智能体：[使用 read_file 读取多个文件]
-      [微压缩自动触发，旧结果 → "[已执行: read_file]"]
+智能体：[使用 read 读取多个文件]
+      [微压缩自动触发，旧结果 → "[已执行: read]"]
       [保留最近 3 个完整结果]
 
 用户：继续读取更多文件...

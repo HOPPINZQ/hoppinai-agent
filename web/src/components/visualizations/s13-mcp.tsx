@@ -39,7 +39,7 @@ const STEPS = [
   },
 ] as const;
 
-const BUILT_INS = ["read_file", "edit_file", "bash"];
+const BUILT_INS = ["read", "edit", "bash"];
 const SERVER_TOOLS = [
   { raw: "search", namespaced: "mcp__docs__search" },
   { raw: "fetch", namespaced: "mcp__docs__fetch" },

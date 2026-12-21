@@ -61,7 +61,7 @@ Agent-Web 是整个项目中最完整的模块——它既是 CLI 智能体的"�
                      │    │                                       │
                      │    ▼                                       │
                      │ REACT_ENABLE                               │
-                     │  ├─ true:  正则解析 Thought/Action/Observation│
+                     │  ├─ true:  正则解析 <thought>/<action>/<action_input>│
                      │  └─ false: SDK 解析 tool_use block          │
                      │                                         │
                      └─────────────────────────────────────────┘
@@ -86,7 +86,7 @@ runTask(task)
   │
   ├─ 3. 解析响应
   │     ├─ ReAct 模式:
-  │     │   ├─ 检测 "Action:" → 正则提取工具名 + JSON 参数
+  │     │   ├─ 检测 "<action>" → 正则提取工具名 + JSON 参数
   │     │   ├─ invokeTool() → 执行工具
   │     │   ├─ 注入 "Observation: result" 为用户消息
   │     │   └─ 回到步骤 2
@@ -134,7 +134,7 @@ streamChat(sessionId, userMessage)
   │     │   └─ 无工具调用 → 发送 "end" 事件
   │     │
   │     ├─ messageStop (ReAct 模式)
-  │     │   ├─ 检测 "Action:" → 正则解析
+  │     │   ├─ 检测 "<action>" → 正则解析
   │     │   ├─ invokeTool() → 执行
   │     │   ├─ 发送 tool_status JSON 事件
   │     │   ├─ 注入 Observation 为用户消息
@@ -202,7 +202,7 @@ streamChat(sessionId, userMessage)
 - Java 17+
 - Maven 3.6+
 - MySQL 数据库
-- ripgrep（用于 content_search 工具）
+- ripgrep（用于 grep 工具）
 - Anthropic 兼容 API 密钥（当前使用 DeepSeek 代理）
 
 ### 配置
@@ -413,7 +413,7 @@ public static final Boolean REACT_ENABLE = false;
 ## 注意事项
 
 1. **API 密钥安全**：不要将 API 密钥提交到版本控制系统
-2. **ReAct 格式约束**：ReAct 模式下 LLM 必须严格遵守 Thought/Action/Action Input 格式，否则正则解析失败
+2. **ReAct 格式约束**：ReAct 模式下 LLM 必须严格遵守 <thought>/<action>/<action_input> 标签格式，否则正则解析失败
 3. **会话隔离**：通过 `X-Session-Id` Header 实现会话隔离，`SessionContextHolder` 基于 `InheritableThreadLocal`，需注意线程池场景下的上下文传递
 4. **后台任务上限**：`BackgroundManager` 最多保留 100 条任务记录，超出自动清理非运行任务
 5. **待办事项上限**：`TodoManager` 最多 20 项，且同一时间只能有 1 项处于 in_progress 状态

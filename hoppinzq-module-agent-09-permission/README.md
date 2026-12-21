@@ -23,7 +23,7 @@
 | 闸门 | 命中示例 | 行为 |
 |---|---|---|
 | denyList | `rm -rf /`、`sudo xxx`、`format C:`、`del /f /s /q C:\` | 直接拒绝 |
-| rules | `write_file` 路径越出 ROOT | 直接拒绝 |
+| rules | `write` 路径越出 ROOT | 直接拒绝 |
 | askUser | `rm xxx`、`del xxx`、`git push --force` | `y/N` 确认 |
 
 ## 新增文件

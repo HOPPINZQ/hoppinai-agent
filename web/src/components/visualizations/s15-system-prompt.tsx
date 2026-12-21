@@ -41,14 +41,14 @@ const STEPS = [
 
 const SOURCES = [
   { id: "workspace", label: "工作区", value: "/repo", icon: <Boxes size={16} />, tone: "blue" },
-  { id: "tools", label: "工具", value: "bash, read_file", icon: <Wrench size={16} />, tone: "emerald" },
+  { id: "tools", label: "工具", value: "bash, read", icon: <Wrench size={16} />, tone: "emerald" },
   { id: "memory", label: "记忆", value: "已启用", icon: <Brain size={16} />, tone: "amber" },
   { id: "skills", label: "技能", value: "code-review", icon: <Library size={16} />, tone: "violet" },
 ] as const;
 
 const SECTIONS = [
   { id: "identity", title: "identity", body: "你是一个乐于助人的编码智能体。", owner: "core" },
-  { id: "tools", title: "tools", body: "可用工具：bash、read_file。", owner: "tool registry" },
+  { id: "tools", title: "tools", body: "可用工具：bash、read。", owner: "tool registry" },
   { id: "workspace", title: "workspace", body: "当前工作区：/repo。", owner: "runtime" },
   { id: "memory", title: "memory + skills", body: "加载记忆索引和 code-review 技能。", owner: "context loader" },
 ] as const;

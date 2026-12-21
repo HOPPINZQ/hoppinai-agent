@@ -19,7 +19,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * <p>会话标签取上下文第一条 user 消息的文本——因此只要请求上下文串了会话，
  * 标签、工具入参、最终回复都会跟着变，断言立刻能发现。
  *
- * <p>发起动作的形式由构造参数决定：ReAct 模式回 {@code Action:/Action Input:} 文本，
+ * <p>发起动作的形式由构造参数决定：ReAct 模式回 {@code <thought>/<action>/<action_input>} 文本，
  * 内核模式回原生 tool_calls——与对应循环期望的模型行为一致。
  *
  * @author hoppinzq
@@ -88,7 +88,7 @@ public final class EchoProvider implements LlmProvider {
             return text("done " + tag);
         }
         if (reActText) {
-            return text("Thought: 需要调用工具\nAction: slow_echo\nAction Input: {\"tag\":\"" + tag + "\"}");
+            return text("<thought>需要调用工具</thought>\n<action>slow_echo</action>\n<action_input>{\"tag\":\"" + tag + "\"}</action_input>");
         }
         return LlmResponse.builder()
                 .message(LlmMessage.assistant(null, List.of(new LlmMessage.ToolCall(

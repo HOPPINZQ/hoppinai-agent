@@ -44,7 +44,7 @@ public class TeamsCapability implements Capability {
     private final LlmProvider provider;
     /** 模型名 */
     private final String model;
-    /** teammate 可用的工具子集（由装配方给定，通常 bash/read_file/write_file/send_message） */
+    /** teammate 可用的工具子集（由装配方给定，通常 bash/read/write/send_message） */
     private final List<ToolDefinition> teammateTools;
 
     /** 消息总线（文件邮箱，无状态，onStart 时建目录即"起总线"） */

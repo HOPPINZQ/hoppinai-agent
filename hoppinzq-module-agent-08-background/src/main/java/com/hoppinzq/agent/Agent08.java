@@ -56,13 +56,13 @@ public class Agent08 extends ZQAgent {
                 ## 核心能力
 
                 ## 文件操作
-                - read_file: 读取文件内容
-                - write_file: 写入文件内容
-                - edit_file: 编辑文件（替换字符串）
+                - read: 读取文件内容
+                - write: 写入文件内容
+                - edit: 编辑文件（替换字符串）
                 - glob: 查找文件
 
                 ## 代码搜索
-                - content_search: 使用ripgrep搜索代码内容，支持正则表达式
+                - grep: 使用ripgrep搜索代码内容，支持正则表达式
 
                 ## 命令执行
                 - bash: 执行Shell命令（适用于快速命令）
@@ -79,7 +79,7 @@ public class Agent08 extends ZQAgent {
 
                 1. **优先使用后台任务**: 耗时命令不阻塞对话，完成后结果自动注入
                 2. **合理使用任务管理**: 将大任务分解为小任务，便于跟踪进度
-                3. **充分利用搜索**: 使用 content_search 快速定位代码
+                3. **充分利用搜索**: 使用 grep 快速定位代码
                 4. **对于复杂任务**: 使用 sub_agent 委托处理
 
                 # 技能系统

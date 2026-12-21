@@ -22,7 +22,7 @@ import java.util.Scanner;
  * <p>三重闸门（对应 Python 教程 s03_permission）：
  * <ol>
  *   <li>命中黑名单（rm -rf /、sudo、format、Windows del /f /s /q C:\ 等）→ 直接拒绝</li>
- *   <li>规则检查（write_file/edit_file/read_file 路径不能越出 ROOT）→ 拒绝</li>
+ *   <li>规则检查（write/edit/read 路径不能越出 ROOT）→ 拒绝</li>
  *   <li>破坏性命令（rm / del / git push --force 等）→ 交互式 y/N 确认</li>
  * </ol>
  *

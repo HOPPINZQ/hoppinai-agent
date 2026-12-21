@@ -11,6 +11,7 @@ public/films/lib 也要从 papermorph/site/lib 拷；BGM 是章内本地的）�
 退出码: 0 = 全部通过；1 = 有失败项。
 """
 
+import atexit
 import json
 import os
 import re
@@ -27,6 +28,63 @@ STYLE = os.path.join(HERE, "style_selftest.py")
 EXAMPLE = os.path.join(SKILL, "references", "example-book.json")
 FILM_SRC = os.environ.get("FILM_SRC") or os.path.join(REPO, "papermorph", "site", "agent-02-tooluse")
 LIB_SRC = os.environ.get("FILM_LIB_SRC") or os.path.join(REPO, "papermorph", "site", "lib")
+
+
+def synthetic_fixture():
+    """papermorph/site 在本仓库已移除时的兜底 fixture：只造 validate 会核验的那几样。
+    布局与真片子一致（章内 ../../lib/ 引用共享 lib），幕 id 与 BEATS 常量保持一致。"""
+    root = tempfile.mkdtemp(prefix="film-fixture-")
+    atexit.register(lambda: shutil.rmtree(root, ignore_errors=True))
+    lib = os.path.join(root, "lib")
+    book = os.path.join(root, "agent-02-tooluse")
+    ch = os.path.join(book, CH)
+    audio = os.path.join(ch, "audio", "zh")
+    os.makedirs(lib)
+    os.makedirs(audio)
+    os.makedirs(os.path.join(book, "img"))
+    with open(os.path.join(lib, "engine.css"), "w", encoding="utf-8") as f:
+        f.write("/* synthetic fixture engine.css */\n")
+    with open(os.path.join(book, "img", "cover.webp"), "wb") as f:
+        f.write(b"\x00" * 2048)
+    beats = "\n".join(
+        "  ['%s', '%s', (m, D) => {}, { pre: 0.5 }]," % (bid, title) for bid, title in BEATS)
+    html = """<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>%s</title>
+<link rel="stylesheet" href="../../lib/engine.css">
+</head>
+<body>
+<script>
+'use strict';
+const CHAPTER = { number: 1, title: '六件工具，一个循环', minutes: 2, language: 'zh', lead: false };
+const BEATS = [
+%s
+].map(([id, title, run, extra]) => ({ id, title, run, ...extra }));
+</script>
+</body>
+</html>
+""" % (SLUG, beats)
+    with open(os.path.join(ch, "index.html"), "w", encoding="utf-8") as f:
+        f.write(html)
+    timings = "window.TIMINGS = {\n" + ",\n".join(
+        '  "%s": { "dur": 19.5, "marks": {}, "cues": [] }' % bid for bid, _ in BEATS) + "\n};\n"
+    with open(os.path.join(audio, "timings.js"), "w", encoding="utf-8") as f:
+        f.write(timings)
+    for bid, _ in BEATS:
+        with open(os.path.join(audio, bid + ".mp3"), "wb") as f:
+            f.write(b"\xff\xfb\x90\x00" * 512)
+    return book, lib
+
+
+def ensure_fixture():
+    """FILM_SRC/LIB_SRC 缺失时退回内置合成 fixture（并打印说明）。"""
+    global FILM_SRC, LIB_SRC
+    if os.path.isdir(FILM_SRC) and os.path.isdir(LIB_SRC):
+        return
+    print("… 未找到 papermorph/site fixture，改用内置合成 fixture（validate 核验项相同）")
+    FILM_SRC, LIB_SRC = synthetic_fixture()
 SLUG = "agent-02-tooluse"
 CH = "ch01"
 BEATS = [
@@ -375,9 +433,7 @@ def main():
     except Exception:
         pass
 
-    if not os.path.isdir(FILM_SRC) or not os.path.isdir(LIB_SRC):
-        print("✗ fixture 缺失：%s 或 %s" % (FILM_SRC, LIB_SRC))
-        sys.exit(1)
+    ensure_fixture()
 
     print("—— 正例：真片子镜像 ——")
     case_positive()

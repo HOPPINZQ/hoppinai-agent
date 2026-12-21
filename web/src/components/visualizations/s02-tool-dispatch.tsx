@@ -26,7 +26,7 @@ const TOOLS: ToolDef[] = [
     darkActiveColor: "",
   },
   {
-    name: "read_file",
+    name: "read",
     desc: "读取文件内容",
     color: "border-[#889df0]/40 bg-[#e6eafb]",
     activeColor: "border-[#889df0] bg-[#e6eafb] ring-2 ring-[#889df0]",
@@ -34,7 +34,7 @@ const TOOLS: ToolDef[] = [
     darkActiveColor: "",
   },
   {
-    name: "write_file",
+    name: "write",
     desc: "创建或写入文件",
     color: "border-[#8ac68a]/40 bg-[#e0f0e0]",
     activeColor: "border-[#8ac68a] bg-[#e0f0e0] ring-2 ring-[#8ac68a]",
@@ -42,7 +42,7 @@ const TOOLS: ToolDef[] = [
     darkActiveColor: "",
   },
   {
-    name: "edit_file",
+    name: "edit",
     desc: "编辑（修改）文件",
     color: "border-[#b77dee]/40 bg-[#efe2fb]",
     activeColor: "border-[#b77dee] bg-[#efe2fb] ring-2 ring-[#b77dee]",
@@ -58,9 +58,9 @@ const ACTIVE_TOOL_PER_STEP: number[] = [-1, 0, 1, 2, 3, 4];
 const REQUEST_PER_STEP: (string | null)[] = [
   null,
   '{ name: "bash", input: { cmd: "ls -la" } }',
-  '{ name: "read_file", input: { path: "src/auth.ts" } }',
-  '{ name: "write_file", input: { path: "config.json" } }',
-  '{ name: "edit_file", input: { path: "index.ts" } }',
+  '{ name: "read", input: { path: "src/auth.ts" } }',
+  '{ name: "write", input: { path: "config.json" } }',
+  '{ name: "edit", input: { path: "index.ts" } }',
   null,
 ];
 
@@ -68,9 +68,9 @@ const REQUEST_PER_STEP: (string | null)[] = [
 const STEP_INFO = [
   { title: "分发映射", desc: "把工具名、处理函数做映射，使用AI返回的结构化数据反射调用对应的处理函数，循环代码本身永远不变。" },
   { title: "路由：bash", desc: "tool_call.name -> handlers['bash'](input)。基于名称的路由。" },
-  { title: "路由：read_file", desc: "同样的模式，不同的处理器：校验输入、执行、返 回结果。" },
-  { title: "路由：write_file", desc: "每个工具都会返回一个 tool_result，并回写到 messages[] 里。" },
-  { title: "路由：edit_file", desc: "新增一个工具 = 新增一个映射。" },
+  { title: "路由：read", desc: "同样的模式，不同的处理器：校验输入、执行、返 回结果。" },
+  { title: "路由：write", desc: "每个工具都会返回一个 tool_result，并回写到 messages[] 里。" },
+  { title: "路由：edit", desc: "新增一个工具 = 新增一个映射。" },
   { title: "关键洞察", desc: "while 循环保持不变；你只是在扩展工具，仅此而已。" },
 ];
 

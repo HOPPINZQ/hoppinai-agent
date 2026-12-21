@@ -173,11 +173,11 @@ protected void onToolExecution(List<ContentBlockParam> toolResults) {
 
 | 类别 | 工具名 | 说明 |
 |------|--------|------|
-| 文件操作 | read_file | 读取文件内容 |
-| 文件操作 | write_file | 写入文件内容 |
-| 文件操作 | edit_file | 编辑文件（字符串替换） |
+| 文件操作 | read | 读取文件内容 |
+| 文件操作 | write | 写入文件内容 |
+| 文件操作 | edit | 编辑文件（字符串替换） |
 | 文件操作 | glob | 列出目录文件 |
-| 代码搜索 | content_search | ripgrep 正则搜索 |
+| 代码搜索 | grep | ripgrep 正则搜索 |
 | 命令执行 | bash | 阻塞式 Shell 命令（cmd/powershell/bash） |
 | 命令执行 | **background_run** | **后台执行命令，立即返回 task_id** |
 | 命令执行 | **check_background** | **检查后台任务状态** |
@@ -214,7 +214,7 @@ mvn exec:java -Dexec.mainClass="com.hoppinzq.agent.Agent08"
 你: 在后台运行 "sleep 5 && echo done"，然后创建一个文件
 AI: 工具: background_run(command="sleep 5 && echo done")
     结果: 后台任务 00000001 已启动
-    工具: write_file(path="test.txt", content="Hello")
+    工具: write(path="test.txt", content="Hello")
     结果: 已写入 5 字节
     [5秒后，下次LLM调用时自动注入]
     [后台任务:00000001] 已完成: done

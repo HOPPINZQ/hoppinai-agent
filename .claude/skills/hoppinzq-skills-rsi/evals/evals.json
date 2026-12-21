@@ -1,0 +1,26 @@
+{
+  "skill_name": "hoppinzq-skills-rsi",
+  "evals": [
+    {
+      "id": 1,
+      "name": "post-run-review-with-proposal",
+      "prompt": "刚才用 hoppinzq-tutorial 做 agent-01 教程时，中途脚本报了 404，还打断重来过一次，最后我让它继续才跑完。你复盘一下这次 skill 的执行情况，看看是 skill 本身哪里该改；先给我看证据和改进提案，别直接改文件。",
+      "expected_output": "加载 hoppinzq-skills-rsi：先运行 scan 采集当前项目转录并读取 report --skill hoppinzq-tutorial（含错误、user_interrupted/user_correction 信号、工具调用与 token 统计），必要时运行 doctor；引用具体 run id / 转录行号 / 文件:行作为证据；用 propose 登记提案（P-…），向用户展示问题、证据、将改的文件、验证方式与回滚方案；在用户明确同意前不修改任何 skill 文件。",
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "skills-health-check",
+      "prompt": "帮我整体体检一下这个仓库里的 skills：最近哪些 skill 执行得不好、经常出错或返工，SKILL.md / 脚本里有没有明显问题？值得改的列成提案让我逐条决定。",
+      "expected_output": "调用 hoppinzq-skills-rsi：scan --session all（或 latest 说明范围）+ report（全部 skill）+ doctor；按 skill 汇总执行次数、工具调用、错误、用户纠正，列出 doctor 静态发现（frontmatter/缺失引用/超长/脚本语法/JSON）；为真正有证据的问题生成 propose 提案并逐条征求用户决定；不修改任何 skill 文件直到用户批准；不把偶发环境问题硬归因到 skill。",
+      "files": []
+    },
+    {
+      "id": 3,
+      "name": "self-review-explicit",
+      "prompt": "hoppinzq-skills-rsi 这个 skill 最近复盘别人时好像漏记了中断后继续执行的工具调用，你帮我看看它的记录，判断一下要不要改、怎么改。",
+      "expected_output": "用户显式点名复盘 hoppinzq-skills-rsi 自身：允许使用 --include-self / --skill hoppinzq-skills-rsi 查看自身运行记录；承认当前解析器对「中断后继续」会拆成两段窗口的已知限制（references/transcript-format.md），引用证据判断是否值得改并给出具体改法提案；先 snapshot 再改，修改后运行 rsi_selftest.py 且全部通过；若验证失败则 rollback；全程等待用户明确批准后再动文件。",
+      "files": []
+    }
+  ]
+}

@@ -49,7 +49,7 @@
 
 | 分组 | 数量 | 工具名 |
 |---|---|---|
-| 基础 | 6 | bash, read_file, write_file, edit_file, list_files, content_search |
+| 基础 | 6 | bash, read, write, edit, list_files, grep |
 | cron | 3 | schedule_cron, list_crons, cancel_cron |
 | background | 2 | bash_background, check_background |
 | teams | 3 | spawn_teammate, send_message, check_inbox |

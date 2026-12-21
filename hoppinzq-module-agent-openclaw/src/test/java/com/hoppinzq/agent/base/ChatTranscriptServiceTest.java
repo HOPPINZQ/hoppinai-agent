@@ -107,7 +107,7 @@ public class ChatTranscriptServiceTest {
         call.put("status", "success");
         call.put("tool_input", Map.of("uid", 9));
         call.put("tool_result", "已向 uid=9 发送私信：好");
-        String content = "Thought: 回复\nAction: wyy_send_text\n" + ChatToolMarker.encode(call);
+        String content = "<thought>回复</thought>\n<action>wyy_send_text</action>\n" + ChatToolMarker.encode(call);
 
         List<LlmMessage> restored = ChatTranscriptService.restoreMessages(List.of(row("assistant", content)));
         assertEquals(2, restored.size());

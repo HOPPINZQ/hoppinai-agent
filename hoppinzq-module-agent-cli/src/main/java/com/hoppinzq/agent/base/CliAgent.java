@@ -125,7 +125,7 @@ public class CliAgent {
                 .systemPrompt(systemPrompt)
                 .messages(compactedParams)
                 .maxTokens(MAX_TOKENS);
-        // ReAct 文本协议下不传工具 schema，工具调用走 Action:/Action Input: 文本解析
+        // ReAct 文本协议下不传工具 schema，工具调用走 <action>/<action_input> 文本解析
         if (!REACT_ENABLE && tools != null && !tools.isEmpty()) {
             requestBuilder.tools(tools);
         }
@@ -195,13 +195,13 @@ public class CliAgent {
 
             // 工具循环
             while (true) {
-                // —— ReAct 模式：模型用文本输出 "Action:" / "Action Input:" ——
+                // —— ReAct 模式：模型用文本输出 "<action>" / "<action_input>" ——
                 if (REACT_ENABLE) {
                     String fullText = message.getText() == null ? "" : message.getText();
-                    if (fullText.contains("Action:")) {
-                        String action = extractFirst(fullText, "Action:\\s*([^\\n]+)");
+                    if (fullText.contains("<action>")) {
+                        String action = extractFirst(fullText, "<action>\\s*(.*?)\\s*</action>");
                         String actionInputStr = extractFirst(fullText,
-                                "Action Input:\\s*(\\{.*?\\})(?=\\s*\\n|$)");
+                                "<action_input>\\s*(\\{.*?\\})\\s*</action_input>");
 
                         if (action != null && actionInputStr != null) {
                             // 外层已 add message，这里不再重复入栈
@@ -255,7 +255,7 @@ public class CliAgent {
                         // Action 不完整：当作最终回复
                         break;
                     }
-                    // 没有 Action: 当作最终回复
+                    // 没有 <action> 当作最终回复
                     if (!fullText.isEmpty()) {
                         splitAndRender(fullText);
                     }
@@ -351,9 +351,9 @@ public class CliAgent {
                 messageParams.add(LlmMessage.assistant(resultText, null));
                 splitAndRender(resultText);
 
-                if (resultText.contains("Action:")) {
-                    String action = extractFirst(resultText, "Action:\\s*([^\\n]+)");
-                    String actionInputStr = extractFirst(resultText, "Action Input:\\s*(\\{.*?\\})(?=\\s*\\n|$)");
+                if (resultText.contains("<action>")) {
+                    String action = extractFirst(resultText, "<action>\\s*(.*?)\\s*</action>");
+                    String actionInputStr = extractFirst(resultText, "<action_input>\\s*(\\{.*?\\})\\s*</action_input>");
 
                     if (action != null && actionInputStr != null) {
                         if ("task_completed".equals(action)) {

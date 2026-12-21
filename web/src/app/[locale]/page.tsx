@@ -345,7 +345,7 @@ export default function HomePage() {
                           label: "生产化",
                           color: "#f7cd67",
                           items: [
-                            ["多模态输入", "MessageContent 多类型消息管道，read_file 自动 base64"],
+                            ["多模态输入", "MessageContent 多类型消息管道，read 自动 base64"],
                             ["安全沙箱", "4 层沙箱防护（L1 静态分析 → L2 目录监禁 → L3 OS → L4 容器）"],
                             ["综合集成", "27 工具 + 全部基础设施塞进同一个循环"],
                           ]
@@ -440,7 +440,7 @@ export default function HomePage() {
                       多模态输入
                     </h3>
                     <p className="text-xs leading-relaxed text-[#8a6a2a]">
-                      新增 MessageContent 多类型消息管道，read_file 自动检测图片并 base64 编码，
+                      新增 MessageContent 多类型消息管道，read 自动检测图片并 base64 编码，
                       screenshot 截屏工具，视觉 API 适配与降级策略。
                     </p>
                   </BentoCard>
@@ -632,7 +632,7 @@ export default function HomePage() {
                     </h3>
                     <p className="text-xs leading-relaxed text-[#6a5a40]">
                       增加了 <code className="font-mono text-[11px] font-bold">glob</code>{" "}
-                      和 <code className="font-mono text-[11px] font-bold">content_search</code>{" "}
+                      和 <code className="font-mono text-[11px] font-bold">grep</code>{" "}
                       两个工具，基于 ripgrep 实现高效的文件列表与内容搜索。
                     </p>
                   </BentoCard>

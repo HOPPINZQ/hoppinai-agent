@@ -12,7 +12,7 @@ import static com.hoppinzq.agent.constant.AIConstants.ROOT;
  * <p>
  * 第一闸门 {@link #DENY_LIST}：硬编码的危险命令黑名单（按正则匹配 bash 的 command 字符串）。
  * 第二闸门 {@link #checkRuleBased(String, String)}：按工具名 + 参数做更细致的策略，
- *   例如对 write_file/edit_file/read_file 做路径越界检查（必须在 ROOT 下）。
+ *   例如对 write/edit/read 做路径越界检查（必须在 ROOT 下）。
  *
  * <p>第三闸门 ASK 不放在这里 —— 由 {@link PermissionChecker} 在前两闸门都通过后，
  * 对破坏性命令触发交互式确认。
@@ -70,7 +70,7 @@ public final class PermissionRules {
      */
     public static Decision checkRuleBased(String toolName, String inputJson) {
         switch (toolName) {
-            case "read_file", "write_file", "edit_file" -> {
+            case "read", "write", "edit" -> {
                 String pathStr = extractJsonField(inputJson, "path");
                 if (pathStr == null || pathStr.isEmpty()) {
                     return null;

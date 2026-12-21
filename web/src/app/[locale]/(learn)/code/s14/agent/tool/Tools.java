@@ -639,7 +639,7 @@ public class Tools {
         try {
             inputMap = objectMapper.readValue(actionInput, HashMap.class);
         } catch (Exception e) {
-            return "错误: Action Input 必须是有效的 JSON 对象 - " + e.getMessage();
+            return "错误: <action_input> 必须是有效的 JSON 对象 - " + e.getMessage();
         }
 
         try {

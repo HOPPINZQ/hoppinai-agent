@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T16:37:11Z",
+  "generatedAt": "2026-12-21T13:44:19Z",
   "engineRef": "DozenTwelve/Papermorph@engine-v2.16",
   "files": {
     "assets/scorm/launch.html": {
@@ -48,25 +48,31 @@
       "kind": "pristine",
       "origin": "read",
       "upstream": "assets/sylvaread-app/README.md",
-      "sha256": "8aea1608b67b91ca0bf88f3805f88c29d410d15a628ef7d6401668956de970ce"
+      "sha256": "cabac7eecc44d93a239843b4495bf76fb3b738c1222659690eddc6b16433c3cc"
     },
     "assets/sylvaread-app/index.html": {
       "kind": "pristine",
       "origin": "read",
       "upstream": "assets/sylvaread-app/index.html",
-      "sha256": "e7c75ed56069e7594df58b5a2e7989b2cc9f9eee6036a217bca5390bfa42dea7"
+      "sha256": "846b00f50a9980906603e9a8856430ade09fabc85bacc5fb26f1f6ebdf7d7408"
     },
     "assets/sylvaread-app/package.json": {
       "kind": "pristine",
       "origin": "read",
       "upstream": "assets/sylvaread-app/package.json",
-      "sha256": "7baf8631d610ef340bc045e2a3adb1b8f4ce1ab67d56d5e3aaa6055f0f779b52"
+      "sha256": "a8fbd2863b1116bc43408a054991d7d871eec4e3987f34dc5395b697198eaa14"
+    },
+    "assets/sylvaread-app/scripts/serve.mjs": {
+      "kind": "pristine",
+      "origin": "read",
+      "upstream": "assets/sylvaread-app/scripts/serve.mjs",
+      "sha256": "427e8a396d792c77cb5aee7e90f1eb659bdfac68ff0f2091734411b95c53a712"
     },
     "assets/sylvaread-app/src/App.tsx": {
       "kind": "pristine",
       "origin": "read",
       "upstream": "assets/sylvaread-app/src/App.tsx",
-      "sha256": "176ac70553deb5c8a3e2a49f7744731bfca2d2d7e64e0e1d20f63867db434e5f"
+      "sha256": "3f98a2f8692f74c4297a603536a2ad8339838246e8ac18e5fa291cc98f3edae4"
     },
     "assets/sylvaread-app/src/animal-island-ui.d.ts": {
       "kind": "pristine",
@@ -133,7 +139,7 @@
       "kind": "pristine",
       "origin": "read",
       "upstream": "assets/sylvaread-app/src/components/island.tsx",
-      "sha256": "ae59fb2d48eb3623f71129c84b68307f05bfd17798ed611bcfbf1d42c5518c9d"
+      "sha256": "89d0a20d2db12106c093a8b1bd92d899502b52f2ef571e3b56601068fe9a830b"
     },
     "assets/sylvaread-app/src/data/booksRegistry.ts": {
       "kind": "pristine",
@@ -157,7 +163,7 @@
       "kind": "pristine",
       "origin": "read",
       "upstream": "assets/sylvaread-app/src/index.css",
-      "sha256": "e780c3b36c26cb7229a3e5e0cf4dd9f46a381390f5da7715167e2bef20b50aa4"
+      "sha256": "7c40d99b2de2516082d1af4455320cd0cb31172cf0916b974933f139a049e336"
     },
     "assets/sylvaread-app/src/main.tsx": {
       "kind": "pristine",
@@ -1177,5 +1183,5 @@
       "sha256": "33015ff11d831810afad33f8127ac50c0924359b17fb62e638646e529609af1d"
     }
   },
-  "syncedAt": "2026-12-08T16:02:02Z"
+  "syncedAt": "2026-12-21T13:44:19Z"
 }

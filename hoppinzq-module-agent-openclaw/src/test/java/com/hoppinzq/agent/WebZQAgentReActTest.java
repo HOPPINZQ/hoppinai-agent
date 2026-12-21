@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * 带来两个缺陷——按序号返回脚本的 FakeLlmProvider 抓不到，这里用断言请求形态的方式钉死：
  * <ol>
  *   <li><b>请求形态</b>：内核 chatMessage 恒带原生 {@code tools}，而 ReAct 靠模型输出
- *       {@code Action:/Action Input:} 文本调工具。两种协议同时声明，模型会直接返回 tool_calls
+ *       {@code <action>/<action_input>} 文本调工具。两种协议同时声明，模型会直接返回 tool_calls
  *       而不出 Action 文本，ReAct 循环拿不到任何动作。ReAct 请求必须不声明 tools、带 temperature。</li>
  *   <li><b>多会话隔离</b>：Web 的多个会话共享同一个 WebZQAgent。内核字段 {@code messageParams}
  *       只有一份，ReAct 循环若把会话列表绑到这个共享字段上，并发请求会互相串上下文。

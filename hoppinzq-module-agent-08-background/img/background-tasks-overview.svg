@@ -77,7 +77,7 @@
   <text x="60" y="296" fill="#1e3a5f" font-size="11" font-weight="600">启发式判断:</text>
   <rect x="155" y="284" width="56" height="18" rx="4" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
   <text x="183" y="297" fill="#16a34a" font-size="9" text-anchor="middle">fast</text>
-  <text x="218" y="297" fill="#475569" font-size="9">read_file · git status · glob</text>
+  <text x="218" y="297" fill="#475569" font-size="9">read · git status · glob</text>
   <rect x="360" y="284" width="56" height="18" rx="4" fill="#fff7ed" stroke="#ea580c" stroke-width="1"/>
   <text x="388" y="297" fill="#ea580c" font-size="9" text-anchor="middle">slow</text>
   <text x="423" y="297" fill="#475569" font-size="9">npm install · pip install · pytest (timeout > 30s)</text>

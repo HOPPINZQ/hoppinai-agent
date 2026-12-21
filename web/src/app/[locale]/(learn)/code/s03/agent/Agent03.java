@@ -82,11 +82,11 @@ public class Agent03 extends ZQAgent {
                 # 工具使用指南
                 您可以使用以下工具：
                 - bash: 执行 Shell 命令
-                - edit_file: 编辑文本文件
-                - write_file: 创建或覆盖文件
-                - read_file: 读取文件内容
+                - edit: 编辑文本文件
+                - write: 创建或覆盖文件
+                - read: 读取文件内容
                 - glob: 列出目录内容
-                - content_search: 搜索代码内容
+                - grep: 搜索代码内容
                 - todo: 管理待办事项列表
                 
                 # 任务管理策略

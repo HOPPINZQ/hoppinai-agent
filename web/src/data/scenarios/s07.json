@@ -23,13 +23,13 @@
     {
       "type": "tool_call",
       "content": "schema.sql\n---\nCREATE TABLE users (id SERIAL PRIMARY KEY, email TEXT UNIQUE, password_hash TEXT);",
-      "toolName": "write_file",
+      "toolName": "write",
       "annotation": "正在处理任务#1"
     },
     {
       "type": "tool_result",
       "content": "File written successfully",
-      "toolName": "write_file",
+      "toolName": "write",
       "annotation": "数据库模式已创建"
     },
     {

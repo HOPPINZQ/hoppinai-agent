@@ -11,18 +11,18 @@
 Agent14 是项目中第一个在智能体层面引入推理模式的模块。它通过 `REACT_ENABLE` 配置开关，在同一个 `ZQAgent` 基类中实现两种截然不同的工具调用方式：
 
 - **标准模式**（`REACT_ENABLE=false`）：LLM 通过 Anthropic `tool_use` API 返回结构化工具调用，由 ZQAgent 解析并执行
-- **ReAct 模式**（`REACT_ENABLE=true`）：工具不发送给 API，LLM 以纯文本输出 Thought/Action/Action Input 格式，由 ZQAgent 用正则解析后直接执行工具，再注入 Observation
+- **ReAct 模式**（`REACT_ENABLE=true`）：工具不发送给 API，LLM 以纯文本输出 `<thought>…</thought>` / `<action>…</action>` / `<action_input>…</action_input>` 格式，由 ZQAgent 用正则解析后直接执行工具，再注入 Observation
 
 Agent14 使用**组合模式**（不继承 ZQAgent），与 Agent01、Agent02、Agent13 保持一致的架构风格。
 
 ## 核心特性
 
-- **ReAct 推理模式**：LLM 以 Thought → Action → Action Input 的纯文本格式输出，模拟人类"先想再做"的推理过程
+- **ReAct 推理模式**：LLM 以 `<thought>…</thought>` → `<action>…</action>` → `<action_input>…</action_input>` 的纯文本格式输出，模拟人类"先想再做"的推理过程
 - **双模式切换**：通过 `REACT_ENABLE` 一键切换标准 tool_use 模式和 ReAct 文本解析模式
 - **正则解析引擎**：ZQAgent 使用 `Pattern.compile("Action:\\s*([^\\n]+)")` 和 `Pattern.compile("Action Input:\\s*(\\{.*?\\})(?=\\s*\\n|$)", Pattern.DOTALL)` 从文本中提取工具名和参数
 - **Observation 注入**：工具执行结果以 `Observation:` 前缀注入为用户消息，形成完整的推理闭环
 - **双系统提示词**：根据模式自动选择 `buildReActSystemPrompt()` 或 `buildNormalSystemPrompt()`
-- **6 个基础工具**：与 Agent01-08 相同的基础工具集（bash、read_file、write_file、edit_file、glob、content_search）
+- **6 个基础工具**：与 Agent01-08 相同的基础工具集（bash、read、write、edit、glob、grep）
 
 ## 实现原理
 
@@ -41,8 +41,9 @@ Agent14 使用**组合模式**（不继承 ZQAgent），与 Agent01、Agent02、
                │                  │
                ▼                  ▼
           LLM 输出纯文本      LLM 输出
-          Thought/Action/     tool_use
-          Action Input        结构化响应
+          <thought>…</thought>/ tool_use
+          <action>…</action>/   结构化响应
+          <action_input>…</action_input>
                │                  │
                ▼                  ▼
           正则解析提取        SDK 解析
@@ -78,7 +79,7 @@ main()
   │
   ├─ 3. 判断 REACT_ENABLE
   │     ├─ true  → buildReActSystemPrompt(tools)
-  │     │          └─ 强制 Thought/Action/Action Input/Observation 格式
+  │     │          └─ 强制 <thought>/<action>/<action_input>/Observation 标签格式
   │     │             一次只返回一组，不能私自赋值 Observation
   │     └─ false → buildNormalSystemPrompt(tools)
   │                 └─ 标准工具描述列表
@@ -146,7 +147,7 @@ if (REACT_ENABLE) {
 | 维度 | ReAct 模式 | 标准 tool_use 模式 |
 |------|-----------|-------------------|
 | 工具发送给 API | 否 | 是 |
-| LLM 输出格式 | 纯文本（Thought/Action/Action Input） | 结构化 `tool_use` block |
+| LLM 输出格式 | 纯文本（`<thought>…</thought>`/`<action>…</action>`/`<action_input>…</action_input>`） | 结构化 `tool_use` block |
 | 解析方式 | 正则表达式 | Anthropic SDK 自动解析 |
 | 工具结果注入 | `Observation:` 前缀，作为用户消息 | `ToolResultBlockParam`，作为 tool_result |
 | 推理可见性 | 完整思考过程可见 | 思考过程隐藏在结构化响应中 |
@@ -159,7 +160,7 @@ if (REACT_ENABLE) {
 - Java 17+
 - Maven 3.6+
 - Anthropic API 密钥（或兼容代理服务）
-- ripgrep（用于 content_search 工具）
+- ripgrep（用于 grep 工具）
 
 ### 配置
 
@@ -195,15 +196,15 @@ mvn exec:java -Dexec.mainClass="com.hoppinzq.agent.Agent14"
 你: 请查看当前目录有哪些文件，并读取 README.md 的内容
 
 AI:
-Thought: 用户需要两个操作：先列出目录文件，再读取 README.md。先执行 glob
-Action: glob
-Action Input: {"path":"."}
+<thought>用户需要两个操作：先列出目录文件，再读取 README.md。先执行 glob</thought>
+<action>glob</action>
+<action_input>{"path":"."}</action_input>
 
 Observation: [Agent14.java, ZQAgent.java, ToolDefinition.java, README.md, ...]
 
-Thought: 已获取文件列表，现在读取 README.md
-Action: read_file
-Action Input: {"path":"README.md"}
+<thought>已获取文件列表，现在读取 README.md</thought>
+<action>read</action>
+<action_input>{"path":"README.md"}</action_input>
 
 Observation: # AI智能体 - Module 14 (ReAct推理行动模式)
 基于 Java 的 AI 智能体实现...
@@ -333,7 +334,7 @@ public static final Boolean REACT_ENABLE = false;
 ## 注意事项
 
 1. **API密钥安全**：不要将 API 密钥提交到版本控制系统
-2. **ReAct 格式约束**：ReAct 模式下 LLM 必须严格遵守 Thought/Action/Action Input 格式，否则正则解析失败
+2. **ReAct 格式约束**：ReAct 模式下 LLM 必须严格遵守 `<thought>…</thought>` / `<action>…</action>` / `<action_input>…</action_input>` 格式，否则正则解析失败
 3. **正则解析局限**：Action Input 的正则 `(\\{.*?\\})(?=\\s*\\n|$)` 使用非贪婪匹配，嵌套 JSON 可能解析不完整
 4. **REACT_ENABLE 全局生效**：该开关影响 ZQAgent 的所有调用，不能在同一运行中混用两种模式
 5. **ReActInput 非工具**：`ReActInput.java` 仅定义了 ReAct 数据结构（thought/action/actionInput/observation），不作为工具注册
@@ -369,7 +370,7 @@ MIT License
 
 | 目录 | 职责 |
 |---|---|
-| `capability/react/` | ReAct 提示词约束（Thought / Action / Action Input 三行格式） |
+| `capability/react/` | ReAct 提示词约束（<thought> / <action> / <action_input> 三行标签格式） |
 入口类只负责装配：复制能力目录 + 一行注册。
 
 ```java
