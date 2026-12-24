@@ -46,3 +46,9 @@ web/out/
 
 # Python bytecode from the papermorph helper scripts
 __pycache__/
+
+# 简化后新增
+lib/
+out_tmp/
+.env
+.sessions/

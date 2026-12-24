@@ -1,0 +1,53 @@
+s16: Workflow Runtime — 模型决定单步，脚本决定编排
+provider=openai  model=deepseek-v4-flash
+输入问题回车发送；q 退出
+可用工作流：review-changes
+试试：用 review-changes 工作流审查 README.md 的错别字和链接
+续跑演示：bin/run.sh s16_workflow_runtime resume
+
+s16 >> $ dir README.md 2>nul & echo --- & type README.md | more +0
+驱动器 D 中的卷是 DATA1
+ 卷的序列号是 9613-D10B
+
+ D:\myProject\github\hoppinai-agent 的目录
+
+2026/12/21  23:46             5,746 README.md
+               1 个文件          5,746 字节
+               0 个目录 55,770,034…(截断)
+[tool] workflow {"name":"review-changes","args":{"path":"README.md","dimensions":["错别字","链接"]}}
+  event    async_launched     runId=wf_review-changes_2bbdad99581f39e7 taskId=local_workflow_wf_review-changes_2bbdad99581f39e7
+  event    task_started       workflow=review-changes phases=Review,Verify resume=false
+  progress workflow_phase     title=Review
+  progress workflow_agent     label=audit:typos phase=Review status=done
+  progress workflow_phase     title=Verify
+  progress workflow_agent     label=audit:structure phase=Review status=done
+  progress workflow_agent     label=verify:structure:课程目录表首行 s01 使用英文斜体副标题加破折号的写法，与其余 16 行统一的中文单句格式不一致，表格风格不统一 phase=Verify status=done
+  progress workflow_agent     label=verify:structure:「这门课教什么」把 s11 后台任务、s12 定时调度归入「管理上下文」分组，但这两项主题不属于上下文管理，分组主题与条目内容不匹配 phase=Verify status=done
+  progress workflow_agent     label=verify:structure:快速开始第 2 步同时给出 .env 文件（注释「填入 API_KEY」）与 export 环境变量两种凭据配置方式并标注「或者」，但同一步先要求建立 .env 文件再导出变量，读者难以判断两者是否都必须执行、哪一个是主路径 phase=Verify status=done
+  progress workflow_agent     label=verify:structure:「仓库结构」目录树未列出文末引用的 LICENSE 文件，且 .env 也未列出，正文引用与实际结构清单不一致 phase=Verify status=done
+  progress workflow_agent     label=verify:structure:「安全提示」警示这些代码会执行模型生成的 shell 命令，但被排在「快速开始」操作步骤与代码块之后，读者在照抄命令执行时容易先跳过，位置应更靠前 phase=Verify status=done
+  event    task_notification  status=failed agents=7 tokens=19566 outputFile=.workflows/run-wf_review-changes_2bbdad99581f39e7.output.json
+{"launched":{"status":"async_launched","taskId":"local_workflow_wf_review-changes_2bbdad99581f39e7","taskType":"local_workflow","runId":"wf_review-changes_2bbdad99581f39e7","workflowName":"review-changes"},"result":{"error":"agent(schema) 输出不合法: expected object"},"task":{"taskId":"local_workflow_wf_review-changes_2bbdad99581f39e7","taskType":"local_workflow","runId":"wf_review-changes_2bbdad99581f…(截断)
+[tool] workflow {"name":"review-changes","args":{"path":"README.md"}}
+  event    async_launched     runId=wf_review-changes_cc374f4faed69d10 taskId=local_workflow_wf_review-changes_cc374f4faed69d10
+  event    task_started       workflow=review-changes phases=Review,Verify resume=false
+  progress workflow_phase     title=Review
+  progress workflow_agent     label=audit:links phase=Review status=done
+  progress workflow_phase     title=Verify
+  event    task_notification  status=failed agents=1 tokens=7596 outputFile=.workflows/run-wf_review-changes_cc374f4faed69d10.output.json
+{"launched":{"status":"async_launched","taskId":"local_workflow_wf_review-changes_cc374f4faed69d10","taskType":"local_workflow","runId":"wf_review-changes_cc374f4faed69d10","workflowName":"review-changes"},"result":{"error":"agent(schema) 输出不合法: expected object"},"task":{"taskId":"local_workflow_wf_review-changes_cc374f4faed69d10","taskType":"local_workflow","runId":"wf_review-changes_cc374f4faed6…(截断)
+$ chcp 65001 >nul & python -c "
+import re,os
+s=open('README.md',encoding='utf-8').read()
+for m in re.finditer(r'\[([^\]]+)\]\(([^)]+)\)',s):
+    t,u=m.groups()
+    loc=u.split('#')[0]
+    if u.startswith('http'): print('REMOTE',u); continue
+    print(('OK  ' if os.path.exists(loc) else 'MISS'),repr(u),os.path.exists(loc))
+" 2>nul || echo no-python
+(无输出)
+$ where python & where node & where powershell
+C:\Users\Administrator\AppData\Local\Programs\Python\Python314\python.exe
+C:\Users\Administrator\AppData\Local\Programs\Python\Python311\python.exe
+C:\Users\Administrator\AppData\Local\Microsoft\Win…(截断)
+$ powershell -NoProfile -Command "$s=Get-Content -Raw -Encoding UTF8 README.md; [regex]::Matches($s,'\[([^\]]+)\]\(([^)]+)\)') | ForEach-Object { $u=$_.Groups[2].Value; $p=($u -split '#')[0]; if($u -match '^http'){ 'REMOTE ' + $u } elseif(Test-Path -LiteralPath $p){ 'OK     ' + $u } else { 'MISS   ' + $u } }"

@@ -1,0 +1,9 @@
+[ {
+  "id" : "cron_c310e89f",
+  "cron" : "53 23 * * *",
+  "prompt" : "运行 date 并简短报告当前时间",
+  "recurring" : false,
+  "durable" : true,
+  "pendingDelivery" : true,
+  "lastFired" : "2026-12-21 23:53"
+} ]

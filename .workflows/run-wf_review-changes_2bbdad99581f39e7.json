@@ -1,0 +1,61 @@
+{
+  "runId" : "wf_review-changes_2bbdad99581f39e7",
+  "workflowName" : "review-changes",
+  "args" : {
+    "path" : "README.md",
+    "dimensions" : [ "错别字", "链接" ]
+  },
+  "task" : {
+    "taskId" : "local_workflow_wf_review-changes_2bbdad99581f39e7",
+    "taskType" : "local_workflow",
+    "runId" : "wf_review-changes_2bbdad99581f39e7",
+    "workflowName" : "review-changes",
+    "status" : "failed",
+    "usage" : {
+      "agents" : 7,
+      "tokens" : 19566
+    },
+    "progress" : [ {
+      "type" : "workflow_phase",
+      "title" : "Review"
+    }, {
+      "type" : "workflow_agent",
+      "label" : "audit:typos",
+      "phase" : "Review",
+      "status" : "done"
+    }, {
+      "type" : "workflow_phase",
+      "title" : "Verify"
+    }, {
+      "type" : "workflow_agent",
+      "label" : "audit:structure",
+      "phase" : "Review",
+      "status" : "done"
+    }, {
+      "type" : "workflow_agent",
+      "label" : "verify:structure:课程目录表首行 s01 使用英文斜体副标题加破折号的写法，与其余 16 行统一的中文单句格式不一致，表格风格不统一",
+      "phase" : "Verify",
+      "status" : "done"
+    }, {
+      "type" : "workflow_agent",
+      "label" : "verify:structure:「这门课教什么」把 s11 后台任务、s12 定时调度归入「管理上下文」分组，但这两项主题不属于上下文管理，分组主题与条目内容不匹配",
+      "phase" : "Verify",
+      "status" : "done"
+    }, {
+      "type" : "workflow_agent",
+      "label" : "verify:structure:快速开始第 2 步同时给出 .env 文件（注释「填入 API_KEY」）与 export 环境变量两种凭据配置方式并标注「或者」，但同一步先要求建立 .env 文件再导出变量，读者难以判断两者是否都必须执行、哪一个是主路径",
+      "phase" : "Verify",
+      "status" : "done"
+    }, {
+      "type" : "workflow_agent",
+      "label" : "verify:structure:「仓库结构」目录树未列出文末引用的 LICENSE 文件，且 .env 也未列出，正文引用与实际结构清单不一致",
+      "phase" : "Verify",
+      "status" : "done"
+    }, {
+      "type" : "workflow_agent",
+      "label" : "verify:structure:「安全提示」警示这些代码会执行模型生成的 shell 命令，但被排在「快速开始」操作步骤与代码块之后，读者在照抄命令执行时容易先跳过，位置应更靠前",
+      "phase" : "Verify",
+      "status" : "done"
+    } ]
+  }
+}

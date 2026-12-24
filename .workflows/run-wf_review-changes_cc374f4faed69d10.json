@@ -1,0 +1,30 @@
+{
+  "runId" : "wf_review-changes_cc374f4faed69d10",
+  "workflowName" : "review-changes",
+  "args" : {
+    "path" : "README.md"
+  },
+  "task" : {
+    "taskId" : "local_workflow_wf_review-changes_cc374f4faed69d10",
+    "taskType" : "local_workflow",
+    "runId" : "wf_review-changes_cc374f4faed69d10",
+    "workflowName" : "review-changes",
+    "status" : "failed",
+    "usage" : {
+      "agents" : 1,
+      "tokens" : 7596
+    },
+    "progress" : [ {
+      "type" : "workflow_phase",
+      "title" : "Review"
+    }, {
+      "type" : "workflow_agent",
+      "label" : "audit:links",
+      "phase" : "Review",
+      "status" : "done"
+    }, {
+      "type" : "workflow_phase",
+      "title" : "Verify"
+    } ]
+  }
+}
