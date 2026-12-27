@@ -676,7 +676,7 @@ def cmd_new(a):
     book_path = wd / 'app' / 'src' / 'data' / 'imported-books' / f'{a.name}.book.json'
     if not book_path.exists():
         write_json(book_path, book_scaffold(a.name, repo, a.title))
-        say(f'书卷骨架：{book_path}（正文需要照 hoppinzq-read 的五阶段补写）')
+        say(f'书卷骨架：{book_path}（正文按 references/granularity.md 的 zread 页面清单/粒度补写）')
     else:
         say(f'书卷已存在，保留：{book_path}')
 
@@ -706,12 +706,14 @@ def cmd_new(a):
     man.setdefault('films', [])
     man.setdefault('upstream', {'skill': 'hoppinzq-tutorial', 'engine': 'engine/engine.js'})
     man.setdefault('trackSite', None)
+    man['granularity'] = 'zread'
     save_manifest(wd, man)
 
     say(f'工作目录：{wd}')
     say(f'  app/ 快照 {copied} 个文件（已有文件不覆盖）')
     say('  下一步：npm install --legacy-peer-deps（在 app/ 里；new 不装依赖）')
     say('  注意：必须带 --legacy-peer-deps。esbuild ^0.25.0 与 vite@8 的 peer 冲突，裸 install 会 ERESOLVE。')
+    say(f'  先写页面清单：books/{a.name}/plan.md（zread 粒度：20–24 页，每页 8–14 节 + 每节 sources 行号）')
     say(f'  然后：python scripts/tutorial.py embed {a.name} --from <site/书目录> --workdir {wd}')
 
 

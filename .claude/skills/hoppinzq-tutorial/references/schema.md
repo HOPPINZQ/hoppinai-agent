@@ -76,21 +76,36 @@
 | `updatedAt` | ✅ | `YYYY-MM-DD` |
 | `hasBotanicalBanner` | 可选 | true 时页眉叠加植物冠盖插画横幅；每章门面文章建议 true |
 | `leadSummary` | ✅ | 页首导读段。**纯文本渲染**——出现 `**`/`` ` `` 会原样显示（`plaintext_markdown` ERROR）；15–90 字、一句钩子，禁「本节将/在…之前」式开场（`lead_opening`、`lead_length`） |
-| `sections` | ✅ | 非空数组，见下 |
-| `relatedFiles` | ✅ | `{path, role}[]`，可为 `[]` 但**不能缺字段**（App 直接 `.length`）。path 真实存在，点击跳文件树定位 |
-| `prevArticleId` / `nextArticleId` | 可选 | 页脚"上一节/下一节"翻页卡片；必须指向存在的文章 id |
+| `pageType` | 粒度闸必填 | 页面类型：`overview` / `quick-start` / `pipeline` / `architecture` / `database` / `domain` / `reference` / `decisions` / `buzz`。决定该页的节数/图/表/代码/来源下限，见 `granularity.md` |
+| `difficulty` | 粒度闸必填 | `Beginner` / `Intermediate` / `Advanced`；页面头部显示难度标签 |
+| `sections` | ✅ | 非空数组，见下；zread 粒度要求 deep dive 页 ≥10 节（H2 ≥6） |
+| `relatedFiles` | ✅ | `{path, role}[]`，可为 `[]` 但**不能缺字段**（App 直接 `.length`）。path 真实存在，点击跳文件树定位；zread 粒度要求 ≥4 条 |
+| `prevArticleId` / `nextArticleId` | 粒度闸必填 | 页脚"上一节/下一节"翻页卡片；必须按页面清单顺序组成完整链，指向存在的文章 id |
 
 ## 正文 Section 与 Block
 
 ### ArticleSection
 
 ```jsonc
-{ "id": "sec-arch", "title": "系统全景架构", "level": 2, "blocks": [ ... ] }
+{
+  "id": "sec-arch",
+  "title": "系统全景架构",
+  "level": 2,
+  "sources": [
+    { "path": "crates/utopia-server/src/main.rs", "startLine": 103, "endLine": 180, "note": "服务启动与装配" },
+    { "path": "Cargo.toml", "startLine": 1, "endLine": 12 }
+  ],
+  "blocks": [ ... ]
+}
 ```
 
 - `id` **全局唯一**（成为 DOM 元素 id，右侧"本文目录"与 scrollspy 靠 `getElementById` 定位，
   重复 id 会导致锚点跳到错误位置）。
-- `level`: 2 → H2 带叶形图标 + 下边框；3 → H3 且目录缩进。只能是 2 或 3。
+- `level`: 2 → H2 带叶形图标 + 下边框；3 → H3 且目录缩进。只能是 2 或 3；H3 必须跟在同级 H2 之后。
+- `sources`：**zread 粒度必填**，数组元素 `{path, startLine, endLine, note?}`；渲染在每节正文末尾
+  （「Sources」行，点击定位源码）。`path` 必须是仓库中真实存在的文件，`startLine ≥ 1`、
+  `endLine ≥ startLine` 且不超过文件总行数。`granularity_sources` 要求每节至少 1 条（只含
+  `film_embed` 的短片节除外），deep dive 页 ≥8 条、全书 ≥80 条。`note` 是纯文本，不写 markdown。
 
 ### Block 类型 1：`prose`
 
@@ -303,6 +318,17 @@
 - `term` 衬线大字、`category` 灰色小标签、`definition` 正文、`sourceFile` 点击跳文件树（真实路径）。
 - `setupSteps.command` 进入"复制命令"按钮，写**可直接执行**的真实命令（从 README/脚本里核实）。
 - 术语 8–20 条：优先收项目自造的"黑话"（领域模型名、内部框架约定），不要收业界通识。
+
+## 生成粒度字段与校验（zread 档）
+
+- 新增字段：`BookArticle.pageType`、`BookArticle.difficulty`、`ArticleSection.sources[]`。
+- 生成前先按 `granularity.md` §三 建页面清单（`books/<书>/plan.md`），再逐页写；页面数、每页节数、
+  图/表/代码/来源数量由 `validate_book.py --granularity zread`（默认）硬性核验。
+- 机器规则：`granularity_pages` / `granularity_coverage` / `granularity_sections` /
+  `granularity_length` / `granularity_blocks` / `granularity_diagrams` / `granularity_tables` /
+  `granularity_code` / `granularity_sources` / `granularity_source_refs` / `granularity_related` /
+  `granularity_navigation` / `granularity_reading`。`--list-granularity-rules` 可查完整表。
+- `--granularity standard` 仅用于旧书卷与自测 fixture；新交付必须过 `zread` 档。
 
 ## 渲染行为陷阱清单
 

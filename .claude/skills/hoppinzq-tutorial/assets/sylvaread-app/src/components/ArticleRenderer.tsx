@@ -315,6 +315,14 @@ export const ArticleRenderer: React.FC<ArticleRendererProps> = ({
                 {article.scopeLabel}
               </span>
             </Tag>
+            {article.difficulty && (
+              <Tag size="small" variant="soft" color="app-teal">
+                <span className="inline-flex items-center gap-1">
+                  <BookOpenIcon size={13} />
+                  {article.difficulty}
+                </span>
+              </Tag>
+            )}
             <span className="font-medium">更新于 {article.updatedAt}</span>
           </div>
         </div>
@@ -343,6 +351,23 @@ export const ArticleRenderer: React.FC<ArticleRendererProps> = ({
             <div className="space-y-4">
               {section.blocks.map((block, bIdx) => renderBlock(block, bIdx))}
             </div>
+
+            {section.sources && section.sources.length > 0 && (
+              <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1.5 text-[12px] leading-relaxed text-[var(--island-ink-soft)]">
+                <span className="font-bold uppercase tracking-wider shrink-0">Sources</span>
+                {section.sources.map((src, sIdx) => (
+                  <button
+                    key={`${src.path}-${src.startLine}-${sIdx}`}
+                    type="button"
+                    onClick={() => onInspectFile(src.path)}
+                    title={src.note ? `${src.note}（点击定位源码）` : `点击定位 ${src.path}`}
+                    className="font-code text-[11.5px] px-1.5 py-0.5 rounded-[10px] bg-[var(--island-surface-soft)] border border-[var(--island-line-light)] hover:border-[var(--island-accent)] transition-colors text-left max-w-full truncate"
+                  >
+                    {src.path}#L{src.startLine}-L{src.endLine}
+                  </button>
+                ))}
+              </div>
+            )}
           </section>
         ))}
       </div>

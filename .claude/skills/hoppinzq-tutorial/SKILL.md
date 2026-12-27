@@ -19,7 +19,8 @@ description: >
 - **是**：`hoppinzq-read` 与 `hoppinzq-video` 的**合并副本**（自包含）。两边的脚本、引擎、模板、参考文档都在这里，命令照原样能用。上游仍是权威源，改动由 `scripts/sync_upstream.py` 管（见 `NOTICE.md`）。
 - **是**：把两者粘起来的那一层——`film_embed` 正文块、搬运器、postMessage 桥、编排器 `tutorial.py`、`tutorial.json` manifest。
 - **不是**：新的动画引擎、新的渲染框架。画面能力不够就回上游改，别在这里造第二套。
-- **不做**：部署、上架、账号、CDN。交付的是一个能直接 `npm run dev` / `npm run build` 的静态目录。
+- **不做**：替你执行线上部署、账号、CDN。但**包含**打包/构建/部署文档、一键打包脚本与 Docker/Nginx 模板：
+  见 [references/deploy.md](references/deploy.md) 与 `assets/deploy/`。交付物是一个能直接 `npm run dev` / `npm run build` 的静态目录。
 
 ## 三条流水线与模式
 
@@ -35,18 +36,37 @@ description: >
 
 三条流水线的细节与合并点见 [references/tutorial.md](references/tutorial.md)。
 
+## 生成粒度：对齐 zread（强制标准）
+
+书卷不是「几篇概览」，而是一套按主题分组的阅读体系。完整规格与实测基准见
+[references/granularity.md](references/granularity.md)，摘要：
+
+- **页面规模**：大型仓库目标 20–24 页（utopia 的 zread 为 24 页），最低 12 页；至少 3 个一级章节、2 个 `subGroups`。
+- **必备覆盖**：`overview`、`quick-start`、`pipeline`、`architecture`、`database`、`decisions` 各 ≥1 页，
+  `domain` 深挖 ≥6 页；每个核心子系统/模块都必须有独立页面（知识模型、摄取抽取、推理治理、检索交互、平台专题）。
+- **每页密度**：8–14 个 H2（可带 H3）；deep dive ≥3,500 字；≥2 张图（architecture_diagram/call_flow）、
+  ≥2 张表且表行 ≥20、≥2 段 code_walkthrough、≥2 个 callout、≥8 段 prose；全书 ≥60,000 字、表行 ≥200、
+  代码走读 ≥20。
+- **每节证据**：每个 `section` 末尾必须有 `sources[]`（真实文件 + `startLine`/`endLine` 行号区间）；
+  deep dive 页 ≥8 条、全书 ≥80 条；所有数字/阈值/常量必须能追到来源行或 `tools/<书>/` 运行日志。
+- **先清单后动笔**：plan 阶段先写 `books/<书>/plan.md`（逐页 `pageType`/标题/targetFiles/节/图/表/代码/来源/片幕），
+  再逐页 Read 代码后写作；页面清单缺项 = 不合格。
+- **机器闸**：`validate_book.py` 默认启用 `--granularity zread`（`--list-granularity-rules` 查看规则）；
+  `--granularity standard` 只用于旧书卷与自测 fixture。
+
 ## 一页流程
 
 ```
 1  选目标仓库 → 读它（规模、入口、能不能真跑测试） → 定模式/MP4/语言/音色
 2  tutorial.py new <书> --repo <路径> --mode <模式>      # 建工作目录：app 快照 + site/ + books/ + content/ + tools/
-3  plan：一份合并写作计划（每章 sections 要点 ↔ 该章幕表 ↔ 源码文件/行号）
-4  书卷：按 hoppinzq-read 的五阶段写 <id>.book.json → validate_book.py --repo <目标仓库> → 0 ERROR
+3  plan：先写 books/<书>/plan.md —— zread 页面清单（pageType/标题/targetFiles/8–14 节/图/表/代码/来源 ↔ 片幕）
+4  书卷：逐页 Read targetFiles → 按 zread 粒度写 <id>.book.json（每节带 sources 行号）→ validate_book.py --repo（默认 zread 粒度闸）→ 0 ERROR
 5  片子：按 references/video 的纪录片档做每章一支 → lint.py / check.py / 审片轮 → 通过
 6  tutorial.py embed：片子镜像进 app/public/films/ + 注桥 + 自动生成分幕清单 + 更新 manifest
 7  往书卷对应章插入 film_embed block → 再跑 validate_book.py --public-root（这次会查片子资源闭包）
 8  tutorial.py build → npm run build → 浏览器实测（画面、声音、跳幕、控制台 0 错误）
 9  交付：一个目录，含书卷 JSON、public/films/（提交进 git）、以及可选 export/ 的 MP4
+10 打包/部署（见 references/deploy.md）：package.py 打 dist zip → Nginx 静态 / Docker / 对象存储 / 零依赖 Node
 ```
 
 ## 关键约定
@@ -65,13 +85,29 @@ python scripts/sync_upstream.py --check          # pristine 副本与上游逐�
 python scripts/style_selftest.py                 # 文风规则与 content-guide 同步、金标准书 0/0
 python scripts/film_selftest.py                  # film_embed 校验分支的正反例
 python scripts/validate_book.py app/src/data/imported-books/<id>.book.json \
-    --repo <目标仓库> --public-root app/public    # 结构 + 文风 + 片子资源闭包
+    --repo <目标仓库> --public-root app/public    # 结构 + 文风 + 粒度(zread) + 片子资源闭包
+python scripts/validate_book.py --list-granularity-rules   # 查看粒度门禁规则表
 python scripts/lint.py app/public/films/<书>      # 片子侧：全局名、语法、幕、标记、音频
 python scripts/tutorial.py check <书> --browser   # 浏览器实测：404、页面错误、桥握手、声音真解锁
 python scripts/tutorial.py build <书>             # npm run build + dist/films 齐全
 ```
 
 「有声音」必须被机器验一次：桥回的状态里 `afail===false` 且 `AudioContext.state==='running'`。人耳在自动化里不可靠，静默的片子比粗糙的片子更糟。
+
+## 打包、构建与部署
+
+完整指南见 [references/deploy.md](references/deploy.md)，模板在 `assets/deploy/`（Dockerfile、nginx.conf、docker-compose.yml、dockerignore）：
+
+```bash
+# 构建（自动 npm run build + 校验 dist/films 闭包）
+python scripts/tutorial.py build <书> --workdir <目录>
+# 打包成可直接部署的 zip（dist/ 内容在 zip 根目录，附 DEPLOY.txt 与 sha256）
+python scripts/package.py <书>-tutorial --out ./release
+```
+
+要点：纯静态 SPA，无后端；`app/dist/` 即站点产物；必须 HTTP(S) 且书页与 `films/` 同源；
+服务器要支持 Range（音频拖动）；`assets/` 可永久缓存、`index.html` 与 `films/` 用 `no-cache`；
+子路径部署先在 `vite.config.ts` 设 `base` 再构建；上线前按 deploy.md §五 清单实测（首页 200、音频 206、桥握手、声音 running、控制台 0 错误）。
 
 ## Windows 事实（本机已踩）
 
@@ -88,10 +124,10 @@ python scripts/tutorial.py build <书>             # npm run build + dist/films 
 
 ```
 SKILL.md  NOTICE.md
-references/  tutorial.md（融合流程）  schema.md（含第 8 种块 film_embed）  content-guide.md  example-book.json  video/（上游全档）
-scripts/     tutorial.py（编排）  sync_upstream.py  validate_book.py（fork）  film_selftest.py  style_selftest.py  + 上游 48 个
+references/  tutorial.md（融合流程）  granularity.md（zread 粒度标准）  deploy.md（打包/构建/部署）  schema.md（含 sources 与第 8 种块 film_embed）  content-guide.md  example-book.json  video/（上游全档）
+scripts/     tutorial.py（编排）  package.py（打 Web 发布 zip）  sync_upstream.py  validate_book.py（fork）  film_selftest.py  style_selftest.py  + 上游 48 个
 assets/      sylvaread-app/（阅读器，含 fork 的 bookSchema/ArticleRenderer 与新 FilmEmbed）
-             embed-bridge.js  film_e2e.py  workdir.gitignore  templates/  scorm/
+             embed-bridge.js  film_e2e.py  workdir.gitignore  templates/  scorm/  deploy/（Dockerfile / nginx.conf / compose / dockerignore）
 engine/      上游片子引擎（离线内置）
 vendor/      UPSTREAM.json（权威源与哈希）  base/（fork 底本，供三方合并）
 ```

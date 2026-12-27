@@ -121,10 +121,19 @@ export type ArticleBlock =
       credit?: string; // 素材/音乐/来源致谢（片子离开原页面也要带）
     };
 
+export interface BookSource {
+  path: string;
+  startLine: number;
+  endLine: number;
+  note?: string;
+}
+
 export interface ArticleSection {
   id: string;
   title: string;
   level: 2 | 3;
+  /** 本节来源：真实文件 + 行号区间（zread 粒度要求每节至少一条） */
+  sources?: BookSource[];
   blocks: ArticleBlock[];
 }
 
@@ -140,6 +149,9 @@ export interface BookArticle {
   updatedAt: string;
   hasBotanicalBanner?: boolean;
   leadSummary: string;
+  /** 页面类型：overview/quick-start/pipeline/architecture/database/domain/reference/decisions/buzz */
+  pageType?: string;
+  difficulty?: 'Beginner' | 'Intermediate' | 'Advanced';
   sections: ArticleSection[];
   relatedFiles: {
     path: string;

@@ -20,16 +20,19 @@
 
 两条线各自的中间产物都要留在交付目录里（`books/` 分镜与风格锚点、`content/` 旁白、`tools/` 真实运行日志），因为**它们是可复现的证据**，不是垃圾。
 
-## 合并点：plan 阶段的对齐表
+## 合并点：plan 阶段的页面清单与对齐表
 
-`tutorial.py plan`（或手写）产出一张表，**章、文章、幕、源码**四列对齐：
+`tutorial.py plan`（或手写）先按 [granularity.md](granularity.md) 产出 `books/<书>/plan.md` 页面清单：
+逐页 `pageType`、标题、targetFiles、8–14 节要点、图/表/代码/来源数量；再产出一张
+**页、幕、源码**对齐表：
 
 | 章 | 文章 | 片子幕 id | 讲的什么 | 证据（文件:行 / 日志行） |
 |---|---|---|---|---|
-| ch01 工具循环 | 循环只有一个 | `loop` | while 里那四步 | `Agent01.java:88–104`；`tools/…/run-module.log:12` |
-| ch01 工具循环 | 工具的注册表 | `tools` | 六个 `tools.add` | 同上 `:22–33` |
+| page: chunking-embedding | 循环只有一个 | `loop` | while 里那四步 | `Agent01.java:88–104`；`tools/…/run-module.log:12` |
+| page: chunking-embedding | 工具的注册表 | `tools` | 六个 `tools.add` | 同上 `:22–33` |
 
-这张表是后面所有核对的依据：写旁白时只能引用表里的文件与数字；`film_embed.beats[].id` 必须能在表里找到对应幕；`check --facts` 拿它反查。
+这张表是后面所有核对的依据：写旁白时只能引用表里的文件与数字；`film_embed.beats[].id` 必须能在表里找到对应幕；
+书卷每节的 `sources[]` 行号也必须落在这张表的证据里（`validate_book.py --repo` 会核对路径与行号存在性）。
 
 **为什么必须先有表**：两边分开做时，最常见的失败不是动画不好看，而是**书说 A、片子说 B**——同一个函数一边写 `run_tool_loop` 一边念「工具循环」，或者片子引用了一行已被删掉的代码。
 
@@ -37,7 +40,7 @@
 
 `both` 模式按三层来，各层能抓的错不同：
 
-1. **锚点表**（`tutorial.py anchors` 从书卷 JSON 抽）：`relatedFiles[].path`、`code_walkthrough.filePath/startLine`、`call_flow.steps[].functionName`、正文里的数字字面量。旁白与分镜只能引用这张表里的名字与数字。
+1. **锚点表**（`tutorial.py anchors` 从书卷 JSON 抽）：`relatedFiles[].path`、`section.sources[].path/startLine/endLine`、`code_walkthrough.filePath/startLine`、`call_flow.steps[].functionName`、正文里的数字字面量。旁白与分镜只能引用这张表里的名字与数字。
 2. **静态核对**（`check --facts`）：`narration` 与 `storyboard` 里出现的文件路径必须在目标仓库真实存在；出现的数字必须在锚点表或源文件里能找到。对不上的列成清单交人判断。
 3. **语义核对**（导演审片轮）：机械检查抓得住名字与数字漂移，**抓不住释义错误**。旁白说「超时就杀进程」而代码是「超时后返回错误字符串」，只有读代码的人能发现。所以审片轮要在片子上，也要在书卷上各走一遍。
 

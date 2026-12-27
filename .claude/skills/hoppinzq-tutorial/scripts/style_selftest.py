@@ -112,7 +112,7 @@ GOOD = [
      "eager: true 让每个 JSON 在构建期就被打包成静态模块，避免首屏再发一轮网络请求；"
      "代价是书卷全部进入 bundle，体积随书卷数量线性增长。"),
     ("否决方案对比+数字", "prose",
-     "每篇文章只有 2–4 个 section，线性测量比维护 observer 与清除时机更简单；"
+     "每个弹层只保留 2–4 个观测点，线性测量比维护 observer 与清除时机更简单；"
      "代价是每次滚动都触发一次 layout 读取，但页面长度有限。"),
     ("具体系数（prose 可用行内代码）", "prose",
      "像 `formatDate` 这类只有被引用、没有下游依赖的叶子节点虽然入度很高，但并非架构核心，"
@@ -205,6 +205,19 @@ def check_doc_sync():
         print("✗ 以下 %d 个规则 ID 未出现在 content-guide.md：%s" % (len(missing), "、".join(missing)))
         return len(missing)
     print("✓ content-guide.md 覆盖全部 %d 个规则 ID" % len(vb.STYLE_RULES))
+    # 粒度规则同步：references/granularity.md 必须覆盖 GRANULARITY_RULES 全部 ID
+    gran = os.path.join(HERE, "..", "references", "granularity.md")
+    try:
+        with open(gran, "r", encoding="utf-8") as f:
+            gdoc = f.read()
+    except OSError:
+        print("✗ 找不到 granularity.md: %s" % gran)
+        return 1
+    missing_g = [rid for rid in vb.GRANULARITY_RULES if rid not in gdoc]
+    if missing_g:
+        print("✗ 以下 %d 个粒度规则 ID 未出现在 granularity.md：%s" % (len(missing_g), "、".join(missing_g)))
+        return len(missing_g)
+    print("✓ granularity.md 覆盖全部 %d 个粒度规则 ID" % len(vb.GRANULARITY_RULES))
     return 0
 
 

@@ -197,7 +197,9 @@ def write_book(path, book):
 
 
 def run_validate(book_path, public_root=None):
-    cmd = [sys.executable, VALIDATE, book_path]
+    # 自测 fixture 与金标准是「schema/文风」最小书卷，不是 zread 粒度产物：
+    # 显式关闭粒度闸，只验证 film_embed 分支与文风回归。
+    cmd = [sys.executable, VALIDATE, book_path, "--granularity", "standard"]
     if public_root:
         cmd += ["--public-root", public_root]
     env = dict(os.environ, PYTHONIOENCODING="utf-8")

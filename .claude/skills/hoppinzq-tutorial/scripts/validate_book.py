@@ -83,6 +83,57 @@ STYLE_RULES = {
     "flow_io_short":        ("WARN", "input/output 太短或没有状态信号，写值形态"),
 }
 
+# ==================== 生成粒度门禁（zread profile） ====================
+# 与文风硬闸独立：文风管「怎么写」，粒度管「写多细、覆盖多全、证据多实」。
+# 规格见 references/granularity.md；--granularity standard 可关闭（仅旧书卷/自测 fixture）。
+GRANULARITY_RULES = {
+    "granularity_pages":       ("ERROR", "文章数、章节数、subGroups 数未达 zread 粒度下限（>=12 篇 / >=3 章 / >=2 subGroups）"),
+    "granularity_coverage":    ("ERROR", "pageType/difficulty 缺失或必备页面类型不全（overview/quick-start/pipeline/architecture/database/decisions + domain>=6）"),
+    "granularity_sections":    ("ERROR", "单篇总节数或 H2 节数未达该 pageType 的下限"),
+    "granularity_length":      ("ERROR", "单篇正文字数或全书总字数未达下限（deep dive>=3500，全书>=60000）"),
+    "granularity_blocks":      ("ERROR", "单篇内容单元/段落/callout 数量不足"),
+    "granularity_diagrams":    ("ERROR", "单篇 architecture_diagram + call_flow 数量不足"),
+    "granularity_tables":      ("ERROR", "单篇 comparison_table 数量或表行数不足，或全书表行不足"),
+    "granularity_code":        ("ERROR", "单篇 code_walkthrough 数量不足或全书代码走读不足"),
+    "granularity_sources":     ("ERROR", "section.sources 缺失或单篇/全书来源条数不足"),
+    "granularity_source_refs": ("ERROR", "section.sources 的 path/行号非法（不存在、倒置或超出文件行数）"),
+    "granularity_related":     ("ERROR", "单篇 relatedFiles 少于 4 条"),
+    "granularity_navigation":  ("WARN",  "prev/next 链不完整或最后一节缺少「下一站」线索"),
+    "granularity_reading":     ("WARN",  "deep dive 篇 readingMinutes < 8 或与页面密度不匹配"),
+}
+
+PAGE_TYPES = {"overview", "quick-start", "pipeline", "architecture", "database", "domain", "reference", "decisions", "buzz"}
+DIFFICULTIES = {"Beginner", "Intermediate", "Advanced"}
+
+# 每类页面的最低要求：sections_total, sections_h2, text_chars, diagrams, table_rows, code, sources, reading_min
+PAGE_QUOTAS = {
+    "overview":      {"sections": 10, "h2": 5, "chars": 2000, "diagrams": 2, "table_rows": 20, "code": 1, "sources": 6, "reading": 5},
+    "quick-start":   {"sections": 8,  "h2": 5, "chars": 2000, "diagrams": 1, "table_rows": 20, "code": 1, "sources": 6, "reading": 5},
+    "pipeline":      {"sections": 10, "h2": 6, "chars": 3500, "diagrams": 2, "table_rows": 20, "code": 2, "sources": 8, "reading": 8},
+    "architecture":  {"sections": 10, "h2": 6, "chars": 3500, "diagrams": 2, "table_rows": 20, "code": 2, "sources": 8, "reading": 8},
+    "database":      {"sections": 10, "h2": 6, "chars": 3500, "diagrams": 1, "table_rows": 20, "code": 2, "sources": 8, "reading": 8},
+    "domain":        {"sections": 10, "h2": 6, "chars": 3500, "diagrams": 2, "table_rows": 20, "code": 2, "sources": 8, "reading": 8},
+    "reference":     {"sections": 8,  "h2": 5, "chars": 2500, "diagrams": 1, "table_rows": 12, "code": 1, "sources": 6, "reading": 6},
+    "decisions":     {"sections": 8,  "h2": 5, "chars": 2500, "diagrams": 1, "table_rows": 12, "code": 1, "sources": 6, "reading": 6},
+    "buzz":          {"sections": 4,  "h2": 2, "chars": 600,  "diagrams": 0, "table_rows": 0,  "code": 0, "sources": 1, "reading": 2},
+}
+GRANULARITY_BOOK = {
+    "min_articles": 12, "min_chapters": 3, "min_subgroups": 2, "min_domain": 6,
+    "min_book_chars": 60000, "min_book_rows": 200, "min_book_code": 20, "min_book_sources": 80,
+    "min_book_sections": 120, "min_related": 4, "min_prose_paras": 8, "min_units": 18, "min_units_light": 12,
+    "min_callouts": 2, "min_tables": 2,
+}
+# 按仓库规模分档（以 quickMetrics.filesAnalyzed 为准）：对齐 zread 在 utopia（979 文件 / 24 页）的实测
+GRANULARITY_SCALES = [
+    (300, {"min_articles": 20, "min_domain": 10, "min_book_chars": 90000, "min_book_rows": 320,
+           "min_book_code": 32, "min_book_sources": 140, "min_book_sections": 180, "label": "大型仓库"}),
+    (100, {"min_articles": 16, "min_domain": 8, "min_book_chars": 75000, "min_book_rows": 260,
+           "min_book_code": 26, "min_book_sources": 110, "min_book_sections": 150, "label": "中型仓库"}),
+    (0,   {"min_articles": 12, "min_domain": 6, "min_book_chars": 60000, "min_book_rows": 200,
+           "min_book_code": 20, "min_book_sources": 80, "min_book_sections": 120, "label": "小型仓库"}),
+]
+REQUIRED_PAGE_TYPES = ("overview", "quick-start", "pipeline", "architecture", "database", "decisions")
+
 INLINE_CODE_RE = re.compile(r"`[^`]+`")
 BOLD_RE = re.compile(r"\*\*([^*]+)\*\*")
 
@@ -214,6 +265,10 @@ class Validator:
         self.style_warnings = []
         self.style_counts = {}
         self._style_articles = []  # 每篇文章的统计累加器
+        # 生成粒度通道（独立计数；--granularity standard 时不启用）
+        self.granularity_errors = []
+        self.granularity_warnings = []
+        self.granularity_counts = {}
 
     def err(self, where, msg):
         self.errors.append("ERROR %s: %s" % (where, msg))
@@ -232,6 +287,16 @@ class Validator:
         else:
             self.style_warnings.append(line)
         self.style_counts[rule_id] = self.style_counts.get(rule_id, 0) + 1
+
+    def granularity(self, rule_id, where, msg):
+        """粒度门禁上报。--granularity standard 时不会调用到这里。"""
+        level = GRANULARITY_RULES[rule_id][0]
+        line = "%s [granularity:%s] %s: %s" % ("ERROR" if level == "ERROR" else "WARN ", rule_id, where, msg)
+        if level == "ERROR":
+            self.granularity_errors.append(line)
+        else:
+            self.granularity_warnings.append(line)
+        self.granularity_counts[rule_id] = self.granularity_counts.get(rule_id, 0) + 1
 
     # ---------- helpers ----------
     def read_repo_file(self, rel):
@@ -254,6 +319,13 @@ class Validator:
             return True  # 无法核验时放行，由其他检查兜底
         norm = rel.replace("\\", "/").lstrip("/")
         return os.path.isfile(os.path.join(self.repo, norm))
+
+    def repo_line_count(self, rel):
+        """返回仓库文件总行数；无 --repo 或文件不存在时返回 None。"""
+        text = self.read_repo_file(rel)
+        if text is None:
+            return None
+        return len(text.splitlines())
 
     def check_str(self, obj, key, where, required=True, allow_empty=False):
         val = obj.get(key)
@@ -433,6 +505,12 @@ def validate_article(v, art, where, article_ids, section_ids, tree_paths, chapte
     minutes = art.get("readingMinutes")
     if not isinstance(minutes, (int, float)) or isinstance(minutes, bool) or minutes <= 0:
         v.err(where, "readingMinutes 应为正数")
+    pt = art.get("pageType")
+    if pt is not None and pt not in PAGE_TYPES:
+        v.err(where, "pageType \"%s\" 不在枚举内（%s）" % (pt, "/".join(sorted(PAGE_TYPES))))
+    diff = art.get("difficulty")
+    if diff is not None and diff not in DIFFICULTIES:
+        v.err(where, "difficulty \"%s\" 只能是 Beginner/Intermediate/Advanced" % diff)
 
     for nav_key in ("prevArticleId", "nextArticleId"):
         ref = art.get(nav_key)
@@ -474,6 +552,9 @@ def validate_article(v, art, where, article_ids, section_ids, tree_paths, chapte
         v.check_str(sec, "title", swhere)
         if sec.get("level") not in (2, 3):
             v.err(swhere, "level 只能是 2 或 3")
+        srcs = sec.get("sources")
+        if srcs is not None and not isinstance(srcs, list):
+            v.err(swhere, "sources 必须是数组（[{path,startLine,endLine,note?}]）")
         blocks = sec.get("blocks")
         if not isinstance(blocks, list) or len(blocks) == 0:
             v.err(swhere, "blocks 必须是非空数组")
@@ -1361,6 +1442,9 @@ def _scan_article(v, art):
         swhere = "%s.sections[%d]" % (where, si)
         sec_buf = []
         _scan_text(v, swhere + ".title", sec.get("title"), "pure", acc, sec_buf)
+        for sj, src in enumerate(sec.get("sources") or []):
+            if isinstance(src, dict) and isinstance(src.get("note"), str):
+                _scan_text(v, "%s.sources[%d].note" % (swhere, sj), src.get("note"), "pure", acc, sec_buf)
         for bi, blk in enumerate(sec.get("blocks") or []):
             _scan_block(v, blk, "%s.blocks[%d]" % (swhere, bi), acc, sec_buf)
         joined = " ".join(sec_buf)
@@ -1433,6 +1517,311 @@ def style_scan_book(v, book):
                 "%d 篇文章只有 %d 篇出现取舍/代价/失败场景——整本在报菜名" % (n, with_tradeoff))
 
 
+def _art_text_chars(art):
+    """正文可读字符数：统计叙述/表格/批注文字，不计源码、路径、id 等噪音字段。"""
+    parts = []
+
+    def add(x):
+        if isinstance(x, str):
+            parts.append(x)
+
+    add(art.get("title")); add(art.get("subtitle")); add(art.get("leadSummary"))
+    for sec in art.get("sections") or []:
+        if not isinstance(sec, dict):
+            continue
+        add(sec.get("title"))
+        for blk in sec.get("blocks") or []:
+            if not isinstance(blk, dict):
+                continue
+            t = blk.get("type")
+            if t == "prose":
+                for para in blk.get("paragraphs") or []:
+                    add(para)
+            elif t == "callout":
+                add(blk.get("title")); add(blk.get("body"))
+            elif t == "architecture_diagram":
+                for k in ("title", "subtitle", "caption"):
+                    add(blk.get(k))
+                for layer in blk.get("layers") or []:
+                    if not isinstance(layer, dict):
+                        continue
+                    add(layer.get("label")); add(layer.get("role"))
+                    for node in layer.get("nodes") or []:
+                        if isinstance(node, dict):
+                            for k in ("title", "subtitle", "responsibility"):
+                                add(node.get(k))
+                for conn in blk.get("connections") or []:
+                    if isinstance(conn, dict):
+                        add(conn.get("label"))
+            elif t == "code_walkthrough":
+                add(blk.get("title")); add(blk.get("summary"))
+                for ann in blk.get("annotations") or []:
+                    if isinstance(ann, dict):
+                        add(ann.get("title")); add(ann.get("explanation"))
+            elif t == "call_flow":
+                add(blk.get("title")); add(blk.get("trigger"))
+                for st in blk.get("steps") or []:
+                    if isinstance(st, dict):
+                        for k in ("title", "functionName", "inputSummary", "outputSummary", "description"):
+                            add(st.get(k))
+            elif t == "comparison_table":
+                add(blk.get("title"))
+                for h in blk.get("headers") or []:
+                    add(h)
+                for row in blk.get("rows") or []:
+                    if isinstance(row, list):
+                        for cell in row:
+                            add(cell)
+            elif t == "file_responsibility_list":
+                add(blk.get("title"))
+                for item in blk.get("items") or []:
+                    if isinstance(item, dict):
+                        for k in ("symbol", "role", "keyDetail"):
+                            add(item.get(k))
+            elif t == "film_embed":
+                for k in ("title", "caption", "credit"):
+                    add(blk.get(k))
+                for b in blk.get("beats") or []:
+                    if isinstance(b, dict):
+                        add(b.get("title"))
+    return len(re.sub(r"\s", "", "".join(parts)))
+
+
+def _article_stats(art):
+    st = {
+        "sections": 0, "h2": 0, "h3": 0, "blocks": 0, "units": 0,
+        "prose_paras": 0, "callouts": 0, "diagrams": 0, "tables": 0,
+        "table_rows": 0, "code": 0, "sources": 0, "film_only": 0,
+        "related": len(art.get("relatedFiles") or []) if isinstance(art.get("relatedFiles"), list) else 0,
+        "sections_needing_sources": 0, "sections_rel": [],
+    }
+    for sec in art.get("sections") or []:
+        if not isinstance(sec, dict):
+            continue
+        st["sections"] += 1
+        if sec.get("level") == 2:
+            st["h2"] += 1
+        elif sec.get("level") == 3:
+            st["h3"] += 1
+        blocks = [b for b in (sec.get("blocks") or []) if isinstance(b, dict)]
+        is_film_only = bool(blocks) and all(b.get("type") == "film_embed" for b in blocks)
+        if is_film_only:
+            st["film_only"] += 1
+        else:
+            st["sections_needing_sources"] += 1
+            st["sections_rel"].append((sec, len(sec.get("sources") or []) if isinstance(sec.get("sources"), list) else 0))
+        for blk in blocks:
+            t = blk.get("type")
+            if t == "film_embed":
+                continue
+            st["blocks"] += 1
+            if t == "prose":
+                n = len(blk.get("paragraphs") or [])
+                st["prose_paras"] += n
+                st["units"] += n
+            elif t == "callout":
+                st["callouts"] += 1
+                st["units"] += 1
+            elif t in ("architecture_diagram", "call_flow"):
+                st["diagrams"] += 1
+                st["units"] += 1
+            elif t == "comparison_table":
+                st["tables"] += 1
+                st["units"] += 1
+                st["table_rows"] += len(blk.get("rows") or [])
+            elif t == "code_walkthrough":
+                st["code"] += 1
+                st["units"] += 1
+            elif t == "file_responsibility_list":
+                st["units"] += 1
+        srcs = sec.get("sources")
+        if isinstance(srcs, list):
+            st["sources"] += len(srcs)
+    return st
+
+
+def _validate_sources(v, art, where, a_id):
+    """校验 section.sources 的形状与指向（--repo 时核对存在性与行号）。"""
+    for si, sec in enumerate(art.get("sections") or []):
+        if not isinstance(sec, dict):
+            continue
+        swhere = "%s.sections[%d]" % (where, si)
+        srcs = sec.get("sources")
+        if srcs is None:
+            continue
+        if not isinstance(srcs, list):
+            v.granularity("granularity_sources", swhere, "sources 必须是数组")
+            continue
+        if len(srcs) == 0:
+            continue
+        for sj, src in enumerate(srcs):
+            rwhere = "%s.sources[%d]" % (swhere, sj)
+            if not isinstance(src, dict):
+                v.granularity("granularity_source_refs", rwhere, "source 必须是对象 {path,startLine,endLine,note?}")
+                continue
+            path = src.get("path")
+            if not isinstance(path, str) or not path.strip():
+                v.granularity("granularity_source_refs", rwhere, "缺少非空 path")
+                continue
+            sl, el = src.get("startLine"), src.get("endLine")
+            if not (isinstance(sl, int) and not isinstance(sl, bool) and sl >= 1):
+                v.granularity("granularity_source_refs", rwhere, "startLine 必须是 >=1 的整数")
+            if not (isinstance(el, int) and not isinstance(el, bool) and el >= 1):
+                v.granularity("granularity_source_refs", rwhere, "endLine 必须是 >=1 的整数")
+            if isinstance(sl, int) and isinstance(el, int) and el < sl:
+                v.granularity("granularity_source_refs", rwhere, "endLine(%d) < startLine(%d)" % (el, sl))
+            if v.repo and not v.path_exists(path):
+                v.granularity("granularity_source_refs", rwhere, "来源文件 \"%s\" 在目标仓库中不存在" % path)
+            elif v.repo and isinstance(el, int) and el >= sl:
+                n = v.repo_line_count(path)
+                if n is not None and el > n:
+                    v.granularity("granularity_source_refs", rwhere,
+                                  "endLine %d 超过 \"%s\" 的总行数 %d" % (el, path, n))
+
+
+def granularity_scan_book(v, book, ordered):
+    """zread 粒度硬门禁（规格见 references/granularity.md）。"""
+    articles = [art for art, _ in ordered if isinstance(art, dict)]
+    chapters = [ch for ch in (book.get("chapters") or []) if isinstance(ch, dict)]
+    qm = book.get("quickMetrics") if isinstance(book.get("quickMetrics"), dict) else {}
+    files_n = qm.get("filesAnalyzed") if isinstance(qm.get("filesAnalyzed"), (int, float)) else 0
+    scale = next(sc for threshold, sc in GRANULARITY_SCALES if files_n >= threshold)
+    bq = dict(GRANULARITY_BOOK)
+    bq.update({k: v_ for k, v_ in scale.items() if k != "label"})
+    n_articles = len(articles)
+    if n_articles < bq["min_articles"]:
+        v.granularity("granularity_pages", "book",
+                      "%s（filesAnalyzed=%s）只有 %d 篇文章；zread 粒度至少 %d 篇（目标 20–24 篇）"
+                      % (scale["label"], files_n, n_articles, bq["min_articles"]))
+    if len(chapters) < GRANULARITY_BOOK["min_chapters"]:
+        v.granularity("granularity_pages", "chapters",
+                      "只有 %d 个一级章节；至少需要 %d 个（快速开始 / 深入解析 / 参考与决策）"
+                      % (len(chapters), GRANULARITY_BOOK["min_chapters"]))
+    subgroups = sum(len(ch.get("subGroups") or []) for ch in chapters)
+    if subgroups < GRANULARITY_BOOK["min_subgroups"]:
+        v.granularity("granularity_pages", "chapters",
+                      "只有 %d 个 subGroups；深入解析至少要按 %d 个子组划分（知识模型/摄取抽取/推理治理/检索交互）"
+                      % (subgroups, GRANULARITY_BOOK["min_subgroups"]))
+
+    types = []
+    total_chars = total_rows = total_code = total_sources = total_sections = 0
+    deep_types = {"pipeline", "architecture", "database", "domain", "decisions"}
+    for art, loc in ordered:
+        if not isinstance(art, dict):
+            continue
+        aid = art.get("id") or "?"
+        where = "article[%s]" % aid
+        pt = art.get("pageType")
+        if not isinstance(pt, str) or pt not in PAGE_TYPES:
+            v.granularity("granularity_coverage", where,
+                          "缺少合法 pageType（%s）；每个页面必须声明类型" % "/".join(sorted(PAGE_TYPES)))
+            pt = "domain"
+        else:
+            types.append(pt)
+        diff = art.get("difficulty")
+        if not isinstance(diff, str) or diff not in DIFFICULTIES:
+            v.granularity("granularity_coverage", where, "缺少合法 difficulty（Beginner/Intermediate/Advanced）")
+        q = PAGE_QUOTAS.get(pt, PAGE_QUOTAS["domain"])
+        st = _article_stats(art)
+        chars = _art_text_chars(art)
+        total_chars += chars
+        total_rows += st["table_rows"]
+        total_code += st["code"]
+        total_sources += st["sources"]
+        total_sections += st["sections"]
+
+        if st["sections"] < q["sections"] or st["h2"] < q["h2"]:
+            v.granularity("granularity_sections", where,
+                          "共 %d 节（H2 %d / H3 %d）；pageType=%s 要求至少 %d 节、H2 >= %d"
+                          % (st["sections"], st["h2"], st["h3"], pt, q["sections"], q["h2"]))
+        if chars < q["chars"]:
+            v.granularity("granularity_length", where,
+                          "正文 %d 字；pageType=%s 要求至少 %d 字" % (chars, pt, q["chars"]))
+        min_units = GRANULARITY_BOOK["min_units"] if pt in deep_types else GRANULARITY_BOOK["min_units_light"]
+        if pt != "buzz":
+            if st["units"] < min_units or st["prose_paras"] < GRANULARITY_BOOK["min_prose_paras"] or st["callouts"] < GRANULARITY_BOOK["min_callouts"]:
+                v.granularity("granularity_blocks", where,
+                              "内容单元 %d（要求 >=%d）、prose 段落 %d（要求 >=%d）、callout %d（要求 >=%d）"
+                              % (st["units"], min_units, st["prose_paras"],
+                                 GRANULARITY_BOOK["min_prose_paras"], st["callouts"], GRANULARITY_BOOK["min_callouts"]))
+            if st["diagrams"] < q["diagrams"]:
+                v.granularity("granularity_diagrams", where,
+                              "图（architecture_diagram + call_flow）%d 张；pageType=%s 要求至少 %d 张"
+                              % (st["diagrams"], pt, q["diagrams"]))
+            min_tables = 0 if pt == "buzz" else GRANULARITY_BOOK["min_tables"]
+            if st["tables"] < min_tables or st["table_rows"] < q["table_rows"]:
+                v.granularity("granularity_tables", where,
+                              "comparison_table %d 张（要求 >=%d）、表行 %d 行（要求 >=%d）"
+                              % (st["tables"], min_tables, st["table_rows"], q["table_rows"]))
+            if st["code"] < q["code"]:
+                v.granularity("granularity_code", where,
+                              "code_walkthrough %d 段；pageType=%s 要求至少 %d 段"
+                              % (st["code"], pt, q["code"]))
+            if st["related"] < GRANULARITY_BOOK["min_related"]:
+                v.granularity("granularity_related", where,
+                              "relatedFiles 只有 %d 条；至少 %d 条" % (st["related"], GRANULARITY_BOOK["min_related"]))
+            mins = art.get("readingMinutes")
+            if isinstance(mins, (int, float)) and not isinstance(mins, bool) and mins < q["reading"]:
+                v.granularity("granularity_reading", where,
+                              "readingMinutes=%s 低于 pageType=%s 的密度下限 %s" % (mins, pt, q["reading"]))
+
+        # 每节 Sources（纯 film 节除外）
+        for sec, n_src in st["sections_rel"]:
+            if n_src < 1:
+                v.granularity("granularity_sources", "%s.sections[\"%s\"]" % (where, sec.get("id", "?")),
+                              "本节缺少 sources；zread 粒度要求每节末尾给出来源文件与行号")
+        if st["sources"] < q["sources"]:
+            v.granularity("granularity_sources", where,
+                          "来源 %d 条；pageType=%s 要求至少 %d 条" % (st["sources"], pt, q["sources"]))
+        _validate_sources(v, art, where, aid)
+
+    for req in REQUIRED_PAGE_TYPES:
+        if req not in types:
+            v.granularity("granularity_coverage", "book", "缺少必备页面类型 pageType=%s" % req)
+    if types.count("domain") < bq["min_domain"]:
+        v.granularity("granularity_coverage", "book",
+                      "domain 深挖页只有 %d 篇；至少需要 %d 篇覆盖各核心子系统"
+                      % (types.count("domain"), bq["min_domain"]))
+
+    if total_chars < bq["min_book_chars"]:
+        v.granularity("granularity_length", "book",
+                      "全书正文 %d 字；zread 粒度要求至少 %d 字" % (total_chars, bq["min_book_chars"]))
+    if total_rows < bq["min_book_rows"]:
+        v.granularity("granularity_tables", "book",
+                      "全书表行 %d 行；至少 %d 行" % (total_rows, bq["min_book_rows"]))
+    if total_code < bq["min_book_code"]:
+        v.granularity("granularity_code", "book",
+                      "全书 code_walkthrough %d 段；至少 %d 段" % (total_code, bq["min_book_code"]))
+    if total_sources < bq["min_book_sources"]:
+        v.granularity("granularity_sources", "book",
+                      "全书 sources %d 条；至少 %d 条" % (total_sources, bq["min_book_sources"]))
+    if total_sections < bq["min_book_sections"]:
+        v.granularity("granularity_sections", "book",
+                      "全书共 %d 节；至少 %d 节" % (total_sections, bq["min_book_sections"]))
+
+    # 导航链与「下一站」
+    ids = [art.get("id") for art, _ in ordered if isinstance(art, dict)]
+    for i, (art, _) in enumerate(ordered):
+        if not isinstance(art, dict):
+            continue
+        aid = art.get("id")
+        exp_prev = ids[i - 1] if i > 0 else None
+        exp_next = ids[i + 1] if i + 1 < len(ids) else None
+        if art.get("prevArticleId") != exp_prev:
+            v.granularity("granularity_navigation", "article[%s]" % aid,
+                          "prevArticleId=%r，期望 %r" % (art.get("prevArticleId"), exp_prev))
+        if art.get("nextArticleId") != exp_next:
+            v.granularity("granularity_navigation", "article[%s]" % aid,
+                          "nextArticleId=%r，期望 %r" % (art.get("nextArticleId"), exp_next))
+    last = articles[-1] if articles else None
+    if last and last.get("pageType") != "buzz":
+        secs = last.get("sections") or []
+        last_title = secs[-1].get("title", "") if secs and isinstance(secs[-1], dict) else ""
+        if not re.search(r"下一站|下一篇|延伸阅读|收束|Next|Where to Go|What to Read", last_title, re.I):
+            v.granularity("granularity_navigation", "article[%s]" % last.get("id"),
+                          "最后一节标题「%s」没有给出「下一站/收束」线索" % last_title)
+
+
 def main():
     try:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -1448,7 +1837,19 @@ def main():
     ap.add_argument("--style-report-only", action="store_true",
                     help="所有文风 ERROR 降级为 WARN——仅用于对既有书卷做基线标定，非常规交付方式")
     ap.add_argument("--list-style-rules", action="store_true", help="列出文风硬闸规则表")
+    ap.add_argument("--granularity", choices=("zread", "standard"), default="zread",
+                    help="生成粒度门禁：zread（默认，规格见 references/granularity.md）或 standard（关闭粒度闸，仅旧书卷/自测）")
+    ap.add_argument("--list-granularity-rules", action="store_true", help="列出生成粒度门禁规则表")
     args = ap.parse_args()
+
+    if args.list_granularity_rules:
+        try:
+            sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
+        for rid, (lv, desc) in sorted(GRANULARITY_RULES.items(), key=lambda kv: (kv[1][0], kv[0])):
+            print("%-26s %-5s %s" % (rid, lv, desc))
+        sys.exit(0)
 
     if args.list_style_rules:
         try:
@@ -1550,6 +1951,10 @@ def main():
     # 文风硬闸（独立通道，不依赖 --repo）
     style_scan_book(v, book)
 
+    # 生成粒度门禁（zread 档默认开启；standard 关闭）
+    if args.granularity == "zread":
+        granularity_scan_book(v, book, ordered)
+
     # 阅读时长一致性
     if isinstance(qm, dict):
         total = sum(a.get("readingMinutes", 0) for a, _ in ordered
@@ -1591,19 +1996,32 @@ def main():
         print(line)
     for line in v.style_warnings:
         print(line)
+    if args.granularity == "zread":
+        print("—— 生成粒度闸（zread） ——")
+        if not v.granularity_errors and not v.granularity_warnings:
+            print("无")
+        for line in v.granularity_errors:
+            print(line)
+        for line in v.granularity_warnings:
+            print(line)
     print("=" * 46)
     n_se, n_sw = len(v.style_errors), len(v.style_warnings)
+    n_ge, n_gw = len(v.granularity_errors), len(v.granularity_warnings)
     counts_str = ", ".join("%s×%d" % kv for kv in sorted(v.style_counts.items())) or "无"
-    print("结构: ERROR %d · WARN %d　｜　文风: ERROR %d · WARN %d（%s）"
-          % (len(v.errors), len(v.warnings), n_se, n_sw, counts_str))
-    if v.errors or v.style_errors:
-        print("✗ 未通过：%d 个 ERROR（结构 %d / 文风 %d），%d 个 WARN。"
-              % (len(v.errors) + n_se, len(v.errors), n_se, len(v.warnings) + n_sw))
+    gcounts_str = ", ".join("%s×%d" % kv for kv in sorted(v.granularity_counts.items())) or "无"
+    print("结构: ERROR %d · WARN %d　｜　文风: ERROR %d · WARN %d（%s）　｜　粒度: ERROR %d · WARN %d（%s）"
+          % (len(v.errors), len(v.warnings), n_se, n_sw, counts_str, n_ge, n_gw, gcounts_str))
+    if v.errors or v.style_errors or v.granularity_errors:
+        print("✗ 未通过：%d 个 ERROR（结构 %d / 文风 %d / 粒度 %d），%d 个 WARN。"
+              % (len(v.errors) + n_se + n_ge, len(v.errors), n_se, n_ge, len(v.warnings) + n_sw + n_gw))
         if n_se:
             print("  文风 ERROR 请改写原句，不要靠删小节绕过——校验器还按 anchor_ratio/tradeoff_ratio 反查信息密度。")
-        print("  逐条修复后重新运行（--list-style-rules 查规则，--ignore-style 仅用于确属误报）。")
+        if n_ge:
+            print("  粒度 ERROR 按 references/granularity.md 补齐页面/节/图/表/代码/来源；--list-granularity-rules 查规则。")
+        print("  逐条修复后重新运行（--list-style-rules 查文风规则，--ignore-style 仅用于确属误报）。")
         sys.exit(1)
-    print("✓ 校验通过（结构 WARN %d + 文风 WARN %d，建议逐条过目）" % (len(v.warnings), n_sw))
+    print("✓ 校验通过（结构 WARN %d + 文风 WARN %d + 粒度 WARN %d，建议逐条过目）"
+          % (len(v.warnings), n_sw, n_gw))
     sys.exit(0)
 
 

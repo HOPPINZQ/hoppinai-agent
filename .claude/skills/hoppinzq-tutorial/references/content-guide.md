@@ -5,13 +5,33 @@
 §6 的自检清单与 `validate_book.py` 的文风硬闸规则 ID 一一对应——**每条都能被机器检查或人工判断**，
 交付前 ERROR 必须清零。
 
+## 生成粒度总则（zread 档，强制）
+
+本书卷按 [granularity.md](granularity.md) 的 zread 基准生成，不是「几篇概览」：
+
+- **页面**：大型仓库目标 20–24 页，至少 12 页；至少 3 个一级章节、2 个 subGroups；必须覆盖
+  `overview` / `quick-start` / `pipeline` / `architecture` / `database` / `decisions` 与 ≥6 篇 `domain`。
+- **每页**：8–14 个 H2（可带 4–12 个 H3）；正文 deep dive ≥3,500 字、其他 ≥2,000 字；全书 ≥60,000 字。
+- **每页的硬货**：≥2 张图（architecture_diagram/call_flow）、≥2 张表且表行 ≥20、deep dive ≥2 段
+  code_walkthrough、≥2 个 callout、≥8 段 prose 段落；每节末尾必须有 `sources`（真实文件 + 行号区间）。
+- **每页的证据**：≥8 条 sources（overview/quick-start 等 ≥6 条），全书 ≥80 条；所有数字、常量、
+  阈值必须能追到来源行或 tools 运行日志。
+- **页面清单先行**：先写 `books/<书>/plan.md`，逐页定 `pageType` / 标题 / targetFiles / 节清单 /
+  图 / 表 / 代码 / 来源，再动笔；缺页 = 不合格。
+
+机器闸：`validate_book.py --granularity zread`（默认）。文风（怎么写）与粒度（写多细、覆盖多全）
+是两组独立规则，二者都要 0 ERROR。
+
 ## 〇、动笔前先回答三个问题
 
 1. 这个项目最聪明的三处设计是什么？（写进 insight callout 与批注）
 2. 动哪个文件会炸？（写进 warning callout）
 3. 读者接手后第一个 PR 改哪里？（写进开发指南章节）
 
-答不出就去读代码，不要先动笔。
+4. 这一页是 zread 页面清单里的哪一页（`pageType`、标题、targetFiles、行号区间）？它的 8–14 节分别讲什么？
+   末节指向的「下一站」是哪一页？
+
+答不出就去读代码（并按 `granularity.md` 先写 `books/<书>/plan.md`），不要先动笔。
 
 **两阶段纪律**：先写写作计划（SKILL.md 阶段 3.5）——每篇一句话论题 + 2–6 个 `targetFiles` +
 必备清单落在哪节；再逐篇 Read 全部 targetFiles 后开写。写不出一句话论题的篇目，合并或删。
@@ -162,8 +182,29 @@
 - 表格列写真实维度，不做"方案/优点/缺点"模板。
 - 节点 responsibility 写"它在链路里决定什么"，caption 写"哪条请求穿过哪三层"。
 - 一节的全部文字若既无符号也无数字，读者等于在读散文（`section_anchor`）。
+- 粒度要求：每页 `comparison_table` ≥2 张、表行合计 ≥20；deep dive 每页
+  `architecture_diagram` + `call_flow` ≥2 张；表要装字段契约、不变量、参数表、错误码、基准数字，
+  不要用表复述 prose。
 
-## 四·五、每篇文章的必备内容清单（7 项，覆盖 ≥5 项才算合格）
+### sources（ArticleSection 级字段，不是 block）
+
+每节末尾写 `sources`：
+
+```jsonc
+"sources": [
+  { "path": "crates/utopia-ingest/src/chunker.rs", "startLine": 38, "endLine": 45, "note": "300 token 预算与实测注释" },
+  { "path": "docs/decisions/0039-a-chunk-is-what-extraction-sees.md", "startLine": 1, "endLine": 60 }
+]
+```
+
+- 每节至少 1 条；只含 `film_embed` 的短片节可省。deep dive 每页 ≥8 条、全书 ≥80 条。
+- `path` 必须真实存在；`startLine ≥ 1`、`endLine ≥ startLine`、`endLine ≤ 文件总行数`（`--repo` 核验）。
+- `note` 是纯文本，不写 markdown；写清"这段行号支撑了本节哪一句结论"。
+- 引用源码片段所在节时，必须引用 `code_walkthrough.filePath` 与对应行区间；引用数字/阈值时，
+  必须引用定义它的文件与行号，或 `tools/<书>/` 下的运行日志。
+- 写法参考 zread 的 `Sources: [file](file#L38-L45)`：一节 1–4 条，宁准勿多。
+
+## 四·五、每篇文章的必备内容清单（zread 粒度：9 项，覆盖 ≥7 项才算合格）
 
 内容量由真实素材决定，不靠凑字。每篇动笔前对照一次，写完再对照一次：
 
@@ -174,40 +215,40 @@
 5. **边界与失败模式**：什么输入/状态会出错，至少一条 `warning` callout 或批注。
 6. **扩展点**：读者要加功能/改行为，动哪个文件、改哪个函数、会牵动什么。
 7. **验证方式**：怎么确认改对了（命令、测试、日志、页面现象）。
+8. **图表证据**：至少 1 张机制图（调用链用 `call_flow`，分层拓扑用 `architecture_diagram`）、
+   2 张以上对比/契约表（字段、不变量、参数、权限、基准），表行合计 ≥20 行。
+9. **来源引用**：每节末尾 `sources[]` 指向真实文件 + 行号区间；本篇 ≥8 条（概览/快速开始 ≥6 条），
+   代码走读所在节必须引用对应文件与行号。
 
 合上一页，读者能不能说出"这段代码在防什么坑、我要改哪里"？说不出就是没写透——
-回去补 targetFiles 的阅读和素材，而不是加一句总结。
+回去补 targetFiles 的阅读和素材，而不是加一句总结。页面是深挖页时，读者还应能顺着
+`Sources` 在五分钟内逐条核对文中的数字与结论。
 
-## 五、章节编排模板（按项目类型）
+## 五、页面编排模板（zread 页面类型）
 
-**快速开始篇只交代框架、装配与启动命令，不贴源码**——读者刚打开书，需要的是全景和"怎么跑起来"，
-不是逐行代码。逐行拆解从「深入解析」开始，那里才动用 `code_walkthrough`。
+先按 `granularity.md` §三 产出页面清单（`books/<书>/plan.md`），每页声明 `pageType` 与 `difficulty`。
+默认章节骨架：
 
-### 后端服务（Spring Boot / Nest / Django 等）
+- **快速开始**（Get Started）：`overview` · `quick-start` · `pipeline`
+- **深入解析**（Deep Dive，按 subGroups 分组）：
+  - 知识模型（本体词表 / 双时态账本 / 实体消解）
+  - 摄取与抽取（连接器 / 切块嵌入 / 开放抽取与对齐）
+  - 推理与治理（公理规则 / 治理队列 / 冲突解决）
+  - 检索与交互（混合检索与 RAG / 对话循环与工具 / MCP）
+  - 平台专题（时间模型 / 审计台账 / 查询与 SQL / 架构 / 数据库 / ADR）
+- **项目动态**（Buzz，可选）：最近更新 / Issue 与反馈 / 贡献者
+- **参考与决策**（按需）：配置、CLI、错误码、ADR 汇编
 
-- 快速开始：一条请求/命令的全景（架构图 + 3 个入口文件）· 本地启动与配置剖面（comparison_table: 多环境对比）
-- 深入解析：subGroup「请求运行时」(过滤器链 call_flow + Token 过滤器 walkthrough) ·
-  subGroup「领域核心」(1-2 个算法/状态机 walkthrough) · 数据层与缓存（架构图 + 对比表）
-- 开发指南：新模块脚手架（file_responsibility_list）· 测试与踩坑
+每页结构模板（详见 `granularity.md` §五）：
 
-### 前端工程（Vue / React / Vite）
+- `overview`：能力表 → 架构图 → 端到端管线 → 数据库概览 → Web/入口 → 设计哲学 → 目录职责 → 部署 → 下一站
+- `quick-start`：前置条件矩阵 → 启动架构图 → 路径 A/B/C → 配置表 → 首次运行流程 → 生产清单 → CLI → 排障表 → 下一站
+- `pipeline`：端到端图 → 逐阶段（每阶段：机制 + 不变量表 + 丢弃/失败模式 + code_walkthrough）→ 配置表 → 下一站
+- `architecture` / `database`：拓扑/ER 图 → 逐个模块/表/迁移的职责表与代码走读 → 不变量/约束 → 下一站
+- `domain`：开篇结论 → 机制图 → 契约表 → 2–4 个机制节（代码/图/表）→ 失败模式 → 参数与基准 → 取舍 → ADR 线索 → 下一站
+- `reference` / `decisions`：清单表 → 字段/参数详解 → 示例 → 交叉引用 → 下一站
 
-- 快速开始：概述（构建产物视角架构图：源码→Vite→运行时）· 目录即架构（file_responsibility_list）
-- 深入解析：subGroup「启动链路」(main.ts → 插件 → 挂载 call_flow) ·
-  subGroup「状态与路由」(store 设计 walkthrough) · 请求层与鉴权（call_flow + 拦截器批注）
-- 开发指南：加一个页面的完整清单 · 组件约定与样式令牌
-
-### CLI / 库 / 基础设施
-
-- 快速开始：概述 · 30 秒跑通第一个命令（entryGuide 呼应）
-- 深入解析：命令解析 → 执行编排（call_flow）· 核心算法 2-3 个 walkthrough ·
-  配置与插件机制（comparison_table: 内置 vs 扩展）
-- 开发指南：如何加一条子命令（file_responsibility_list 指路）
-
-### monorepo
-
-第一章必须有一张「包/模块拓扑」架构图（layer 按包分组）；"深入解析"的 subGroup 按**机制**
-而非包划分（跨包的链路才是读者学不到的东西）。
+每页最低配额（节数 / 图 / 表行 / 代码 / 来源）由 `granularity.md` §三 表格规定，机器闸校验。
 
 ## 六、交付前自检清单（与校验器规则 ID 一一对应）
 
@@ -223,6 +264,18 @@
 - [ ] call_flow 每步 input/output 是状态快照，且互不相同 — `flow_io_generic`
 - [ ] 长段落多数有锚点 — `anchor_ratio`（书级）
 - [ ] 多数文章出现取舍/代价/失败场景 — `tradeoff_ratio`（书级）
+
+生成粒度闸（`granularity_*`，ERROR，`validate_book.py --granularity zread` 默认启用）：
+
+- [ ] 页面数 ≥12、章节 ≥3、subGroups ≥2；必备 `pageType` 齐全 + `domain` ≥6
+- [ ] 每页节数 / H2 数达 pageType 下限（deep dive ≥10 节、H2 ≥6）
+- [ ] 每页正文字数达下限（deep dive ≥3,500），全书 ≥60,000 字
+- [ ] 每页内容单元、prose 段落 ≥8、callout ≥2
+- [ ] 每页图（architecture_diagram + call_flow）达下限（deep dive ≥2）
+- [ ] 每页表 ≥2 张且表行 ≥20；全书表行 ≥200
+- [ ] 每页 code_walkthrough 达下限（deep dive ≥2）；全书 ≥20
+- [ ] 每节 `sources` 非空（纯 film 节除外）；每页来源达下限；全书 ≥80；所有 path/行号真实合法
+- [ ] 每篇 relatedFiles ≥4；prev/next 链完整；末节给出「下一站」或收束
 
 人工判断项（WARN，逐条过目）：
 
@@ -253,3 +306,8 @@
 - 数字只有两个来源：源文件里的字面量，或你亲手跑过的命令输出。不用"约""若干""大量"糊过去；
   不确定就回去读代码。
 - 宁缺毋滥：一篇有 2 个高质量 walkthrough 的文章，胜过 6 个泛泛而谈的。
+- **行号引用只有两个来源**：动手 `nl -ba` / `sed -n` 读到的真实行号，或 `wc -l` 得到的文件总行数。
+  写 `sources` 前核对一次；`--repo` 会检查文件存在与 `endLine ≤ 总行数`，但不会替你判断
+  这段行号是否真的支撑了那句话——语义核对仍然靠你读代码。
+- **每页「下一站」写因果**：不是「接下来看 X」，而是「读完本页的 HNSW 维度分片，下一页 X 解释
+  检索结果如何进入对话循环」。
